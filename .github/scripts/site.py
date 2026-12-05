@@ -47,6 +47,11 @@ MOVED = {
     "games/realmfall": "realmfall",
 }
 
+# Friendly top-level URLs. The game itself is published under games/.
+ALIASES = {
+    "archery": "games/archery",
+}
+
 # Still published at their URLs, but only linked from the small list at the bottom
 # of the index, under the label given here.
 ARCHIVED = {
@@ -163,6 +168,8 @@ def main(site: Path, dirs: list[str]) -> None:
     for old, new in MOVED.items():
         stub(old, f"/{new}/")
         stub(f"scratch/{old}", f"/{new}/")
+    for old, new in ALIASES.items():
+        stub(old, f"/{new}/")
 
 
 if __name__ == "__main__":
