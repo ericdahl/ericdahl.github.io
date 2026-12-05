@@ -1,0 +1,15 @@
+{
+  "name": "Corebreach · a sci-fi arena shooter",
+  "short_name": "Corebreach",
+  "description": "Hold the reactor hall against waves of rogue security drones.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
