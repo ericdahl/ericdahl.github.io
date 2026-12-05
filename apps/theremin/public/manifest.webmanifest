@@ -1,0 +1,15 @@
+{
+  "name": "Theremin · play music with your hands",
+  "short_name": "Theremin",
+  "description": "Play music by waving your hands at the camera, or by dragging on the screen.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0e0a1c",
+  "theme_color": "#0e0a1c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
