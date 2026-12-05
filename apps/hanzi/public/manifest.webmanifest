@@ -1,0 +1,14 @@
+{
+  "name": "写字 Hanzi · Stroke-order writing practice",
+  "short_name": "写字",
+  "description": "Write Chinese characters by hand, stroke by stroke, with spaced review.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f2e6",
+  "theme_color": "#f8f2e6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
