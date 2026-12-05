@@ -40,7 +40,7 @@ test('starting counts down, then the clock runs', async ({ page }) => {
 test('holding to draw and releasing shoots an arrow into a target', async ({ page, isMobile }) => {
   await begin(page, '&freeze');
   await trackTargets(page, 0);
-  await shoot(page, 1300, isMobile);
+  await shoot(page, isMobile);
   await expect.poll(() => hook(page, (h) => h.game.stats.hits), { timeout: 30_000 }).toBe(1);
   const s = await hook(page, (h) => h.game.stats);
   expect(s.arrows).toBe(1);
@@ -58,7 +58,7 @@ test('left click shoots even in browsers that send no mousedown after a pointerd
   });
   await begin(page, '&freeze');
   await trackTargets(page, 0);
-  await shoot(page, 1300);
+  await shoot(page);
   await expect.poll(() => hook(page, (h) => h.game.stats.hits), { timeout: 30_000 }).toBe(1);
 });
 
@@ -82,7 +82,7 @@ test('clearing a station adds time and opens the next one', async ({ page, isMob
   await begin(page, '&freeze');
   await trackTargets(page, 0);
   for (let i = 1; i <= 3; i++) {
-    await shoot(page, 1250);
+    await shoot(page);
     await expect.poll(() => hook(page, (h) => h.game.stats.hits), { timeout: 30_000 }).toBe(i);
     // Wait for the next arrow to be nocked.
     await expect.poll(() => hook(page, (h) => h.game.bow.state), { timeout: 10_000 }).toBe('ready');
@@ -136,7 +136,7 @@ test('hitting the last target finishes the course with a time bonus', async ({ p
     f.game.station = 7;
   });
   await trackTargets(page, 7);
-  await shoot(page, 1300);
+  await shoot(page);
   await expect(page.getByRole('heading', { name: 'Course complete' })).toBeVisible({ timeout: 40_000 });
   await expect(page.locator('[data-stats]')).toContainText('Time bonus');
   expect(await hook(page, (h) => [h.game.finished, h.game.stats.stations])).toEqual([true, 1]);

@@ -28,9 +28,12 @@ export async function frames(page: Page, n: number): Promise<void> {
   await expect.poll(() => hook(page, (h) => h.frames), { timeout: 40_000 }).toBeGreaterThanOrEqual(start + n);
 }
 
-/** Starts a run and waits out the countdown. */
+/**
+ * Starts a run and waits out the countdown. Low graphics: SwiftShader draws High at a
+ * couple of frames a second, and the game advances at most 0.1 s per frame.
+ */
 export async function begin(page: Page, query = ''): Promise<void> {
-  await page.goto(`/?nolock${query}`);
+  await page.goto(`/?nolock&quality=low${query}`);
   // The menu is plain HTML, so it can be clicked before the game has finished loading.
   await page.waitForFunction(() => (window as unknown as { fletchwood?: { frames: number } }).fletchwood?.frames, null, { timeout: 60_000 });
   await page.getByRole('button', { name: 'Take up the bow' }).click();
@@ -59,19 +62,20 @@ export async function trackTargets(page: Page, station: number): Promise<void> {
   }, station);
 }
 
-/** Holds the draw for `ms`, then lets go: with the mouse, or the DRAW button on touch screens. */
-export async function shoot(page: Page, ms: number, touch = false): Promise<void> {
+/** Holds the draw until the bow is fully drawn, then lets go: with the mouse, or the DRAW button on touch screens. */
+export async function shoot(page: Page, touch = false): Promise<void> {
+  const full = () => expect.poll(() => hook(page, (h) => h.game.bow.pull), { timeout: 30_000 }).toBe(1);
   if (touch) {
     const box = (await page.getByRole('button', { name: 'Hold to draw, release to shoot' }).boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
     const pt = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 3 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] });
-    await page.waitForTimeout(ms);
+    await full();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.mouse.move(640, 360);
     await page.mouse.down();
-    await page.waitForTimeout(ms);
+    await full();
     await page.mouse.up();
   }
 }
