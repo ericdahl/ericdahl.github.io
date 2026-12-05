@@ -51,6 +51,8 @@ export class Renderer {
     s.fogMode = Scene.FOGMODE_EXP2;
     s.fogDensity = 0.011;
     s.fogColor = new Color3(0.02, 0.03, 0.05);
+    // Input is handled by Controls; Babylon's own pointer and keyboard handling isn't used.
+    s.detachControl();
     s.skipPointerMovePicking = true;
     s.autoClear = true;
 

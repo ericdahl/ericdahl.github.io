@@ -63,6 +63,33 @@ test('holding fire on a drone destroys it and scores', async ({ page, isMobile }
   expect(await hook(page, (h) => h.game.weapon.heat)).toBeGreaterThan(0);
 });
 
+test('left click fires even in browsers that send no mousedown after a pointerdown', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse only');
+  // Firefox and Safari don't send mousedown/mouseup when pointerdown was cancelled.
+  // Swallow them here so the game has to rely on pointer events, as it does there.
+  await page.addInitScript(() => {
+    for (const t of ['mousedown', 'mouseup']) addEventListener(t, (e) => e.stopImmediatePropagation(), true);
+  });
+  await page.goto('/?nolock&seed=8&god');
+  await page.getByRole('button', { name: 'Deploy' }).click();
+  await droneInFront(page, 'wasp', 0, 2.5, -17);
+  await page.mouse.move(640, 360);
+  await page.mouse.down();
+  await expect.poll(() => hook(page, (h) => h.game.stats.kills), { timeout: 30_000 }).toBe(1);
+  await page.mouse.up();
+  // Releasing stops the fire.
+  const fired = await hook(page, (h) => h.game.stats.shotsFired);
+  await page.waitForTimeout(500);
+  expect(await hook(page, (h) => h.game.stats.shotsFired)).toBe(fired);
+  // Right click (with left held, too) fires the rail shot.
+  await droneInFront(page, 'wasp', 0, 2.5, -17);
+  await page.mouse.down();
+  await page.mouse.down({ button: 'right' });
+  await expect.poll(() => hook(page, (h) => h.game.stats.kills), { timeout: 30_000 }).toBe(2);
+  await page.mouse.up({ button: 'right' });
+  await page.mouse.up();
+});
+
 test('the rail shot kills a wasp in one hit', async ({ page, isMobile }) => {
   await page.goto('/?nolock&seed=4&god');
   await page.getByRole('button', { name: 'Deploy' }).click();

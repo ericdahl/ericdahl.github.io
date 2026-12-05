@@ -50,18 +50,26 @@ export class Controls {
       this.dx += e.movementX;
       this.dy += e.movementY;
     });
-    document.addEventListener('mousedown', (e) => {
-      if (!this.enabled || !this.active()) return;
-      if (e.button === 0) this.mouseLeft = true;
-      if (e.button === 2) {
-        this.mouseRight = true;
-        this.railEdge = true;
+    // Buttons come from pointer events, not mouse events: a cancelled pointerdown
+    // (which Babylon.js and others do) stops the matching mousedown in browsers that
+    // follow the Pointer Events spec, such as Firefox and Safari. A second button
+    // pressed while one is held only shows up as a change in `buttons` on pointermove,
+    // so every pointer event re-reads the whole set.
+    const buttons = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      if (!this.enabled || !this.active()) {
+        this.mouseLeft = this.mouseRight = false;
+        return;
       }
-    });
-    document.addEventListener('mouseup', (e) => {
-      if (e.button === 0) this.mouseLeft = false;
-      if (e.button === 2) this.mouseRight = false;
-    });
+      const left = (e.buttons & 1) !== 0;
+      const right = (e.buttons & 2) !== 0;
+      if (right && !this.mouseRight) this.railEdge = true;
+      this.mouseLeft = left;
+      this.mouseRight = right;
+    };
+    document.addEventListener('pointerdown', buttons);
+    document.addEventListener('pointerup', buttons);
+    document.addEventListener('pointermove', buttons);
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     if (this.touch) this.buildTouch();
   }
