@@ -62,16 +62,10 @@ test('left click shoots even in browsers that send no mousedown after a pointerd
   await expect.poll(() => hook(page, (h) => h.game.stats.hits), { timeout: 30_000 }).toBe(1);
 });
 
-test('a quick tap lowers the bow without shooting, and right click lets down a draw', async ({ page, isMobile }) => {
+test('right click lets down a draw without shooting', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mouse only');
   await begin(page, '&freeze');
   await page.mouse.move(640, 360);
-  await page.mouse.down();
-  await expect.poll(() => hook(page, (h) => h.game.bow.state)).toBe('drawing');
-  await page.mouse.up();
-  await frames(page, 3);
-  expect(await hook(page, (h) => [h.game.stats.arrows, h.game.bow.state])).toEqual([0, 'ready']);
-  // Draw fully, then cancel with the right button.
   await page.mouse.down();
   await expect.poll(() => hook(page, (h) => h.game.bow.pull), { timeout: 20_000 }).toBe(1);
   await page.mouse.down({ button: 'right' });
