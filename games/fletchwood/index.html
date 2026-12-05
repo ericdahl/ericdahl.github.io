@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#1c2a17" />
+    <meta name="description" content="A first-person archery course through a sunlit forest. Hold to draw the bow, release to shoot, and race the clock from station to station hitting boards, swinging targets, sliders and bells. Built with Babylon.js." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Fletchwood" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <title>Fletchwood · a forest archery course</title>
+  </head>
+  <body>
+    <canvas id="view" tabindex="0"></canvas>
+    <div id="ui">
+      <section class="screen title" data-screen="title">
+        <div class="panel">
+          <p class="kicker">Eight stations · one clock</p>
+          <h1>Fletch<span>wood</span></h1>
+          <p class="tag">Run the forest archery course. Clear each station's targets, then follow the light to the next before time runs out. Good shots buy you more time.</p>
+          <button class="primary" data-action="start">Take up the bow</button>
+          <p class="best" data-best></p>
+          <div class="controls desktop">
+            <div><kbd>Hold</kbd> left click: draw</div>
+            <div><kbd>Release</kbd> to shoot</div>
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run</div>
+            <div><kbd>Right click</kbd> lower the bow</div>
+            <div><kbd>Space</kbd> jump · <kbd>R</kbd> restart</div>
+            <div><kbd>Esc</kbd> pause · <kbd>M</kbd> mute</div>
+          </div>
+          <div class="controls touchonly">
+            <div>Left thumb: walk · drag on the right: aim</div>
+            <div>Hold DRAW, drag to aim, let go to shoot</div>
+            <div>Best in landscape</div>
+          </div>
+          <ul class="tips">
+            <li>A full draw takes about a second and shoots flattest. Hold too long and your arm starts to shake.</li>
+            <li>Arrows drop over distance and drift in the wind: aim a little high, and into the wind.</li>
+            <li>Gold +4 s · red +3 s · blue +2 s · bells +3 s · each station cleared +10 s</li>
+          </ul>
+          <details class="settings">
+            <summary>Settings</summary>
+            <label>Mouse sensitivity <input type="range" min="0.2" max="3" step="0.05" data-setting="sens" /><output data-out="sens"></output></label>
+            <label>Volume <input type="range" min="0" max="1" step="0.05" data-setting="volume" /><output data-out="volume"></output></label>
+            <label>Invert Y <input type="checkbox" data-setting="invert" /></label>
+            <label>Graphics <select data-setting="quality"><option value="high">High</option><option value="low">Low (faster)</option></select></label>
+          </details>
+        </div>
+      </section>
+      <section class="screen pause" data-screen="paused" hidden>
+        <div class="panel">
+          <h2>Paused</h2>
+          <button class="primary" data-action="resume">Resume</button>
+          <button data-action="quit">Leave the course</button>
+          <p class="hint" data-lockhint hidden>Click Resume to capture the mouse again.</p>
+          <div class="settings-slot"></div>
+        </div>
+      </section>
+      <section class="screen over" data-screen="over" hidden>
+        <div class="panel">
+          <p class="kicker" data-over-kicker></p>
+          <h2 data-over-title>Course complete</h2>
+          <div class="final"><span data-final>0</span><small>points</small></div>
+          <div class="medal" data-medal hidden><i></i><span>Gold medal</span></div>
+          <p class="next" data-next></p>
+          <dl class="stats" data-stats></dl>
+          <p class="best" data-newbest hidden>New best score</p>
+          <button class="primary" data-action="restart">Run it again</button>
+          <button data-action="menu">Main menu</button>
+        </div>
+      </section>
+      <div class="error" data-error hidden></div>
+    </div>
+    <noscript><p style="padding: 24px; color: #ccc">Fletchwood needs JavaScript and WebGL.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
