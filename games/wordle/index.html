@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wordle Coach</title>
+  <meta name="description" content="Paste a screenshot of your Wordle and get hints: what you know, the best next guess, and the words still possible.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121213" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='14' height='14' rx='2' fill='%23538d4e'/%3E%3Crect x='17' y='1' width='14' height='14' rx='2' fill='%23b59f3b'/%3E%3Crect x='1' y='17' width='14' height='14' rx='2' fill='%23787c7e'/%3E%3Crect x='17' y='17' width='14' height='14' rx='2' fill='%23538d4e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Wordle Coach</h1>
+    <nav class="top-actions">
+      <button id="btn-import" class="primary" title="Import a board (screenshot or typed rows)">Import</button>
+      <button id="btn-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+      <button id="btn-clear" title="Clear the board">Clear</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="board-col">
+      <div id="banner" class="banner" hidden></div>
+      <div id="board" class="board" role="grid" aria-label="Wordle board"></div>
+      <p class="small muted board-help">Type your guesses, then <b>tap a tile</b> to set its colour (grey → yellow → green). Long-press or right-click a tile to retype it.</p>
+      <div id="keyboard" class="keyboard" aria-label="Keyboard"></div>
+    </section>
+
+    <section class="side-col">
+      <div id="status" class="card status"></div>
+
+      <div id="know-card" class="card" hidden>
+        <h2>What you know</h2>
+        <div id="know"></div>
+      </div>
+
+      <div id="guess-card" class="card" hidden>
+        <h2>Next guess</h2>
+        <div id="guess-hidden">
+          <p class="small muted">The guess that narrows things down most, on average.</p>
+          <button id="btn-show-guess" class="primary">Suggest a guess</button>
+        </div>
+        <div id="guess" hidden></div>
+        <label class="toggle small"><input type="checkbox" id="opt-only"> Only suggest words that could be the answer (hard mode)</label>
+      </div>
+
+      <div id="answers-card" class="card" hidden>
+        <h2>Possible answers</h2>
+        <div id="answers-hidden">
+          <p class="small muted" id="answers-teaser"></p>
+          <button id="btn-show-answers">Show the words</button>
+        </div>
+        <div id="answers" hidden></div>
+      </div>
+
+      <div id="empty-help" class="card muted">
+        <p><b>Get your board in:</b> paste a screenshot anywhere on this page (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>V</kbd>), drop an image, or choose one under <a href="#" id="link-import">Import</a>. Or type your guesses on the board and tap tiles to colour them.</p>
+        <p class="small">Then take as much help as you want: what you know so far, a suggested next guess, or the list of words that still fit.</p>
+      </div>
+      <p class="small muted keys">Keys: <kbd>A</kbd>–<kbd>Z</kbd> type · <kbd>Space</kbd> change the colour at the cursor · <kbd>⌫</kbd> erase · arrows move · <kbd>Enter</kbd> next row</p>
+    </section>
+  </main>
+
+  <dialog id="import-dlg" class="dlg">
+    <form method="dialog" class="dlg-head">
+      <h2>Import a board</h2>
+      <button class="icon" aria-label="Close">✕</button>
+    </form>
+    <div id="drop" class="drop" tabindex="0">
+      <div class="drop-big">📋 Paste a screenshot</div>
+      <div class="small">Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>V</kbd> here (or anywhere), or drop an image file.</div>
+      <label class="file-btn">Choose image / photo<input type="file" id="file" accept="image/*" hidden></label>
+      <div class="small muted">Reads the letters and colours, in light, dark or high-contrast mode. Everything runs in your browser.</div>
+    </div>
+    <div class="dlg-sec">
+      <h3>Type rows</h3>
+      <p class="small">One guess per line: the word, then its colours as <code>g</code>/<code>y</code>/<code>b</code> (green, yellow, blank), <code>2</code>/<code>1</code>/<code>0</code>, or the share emoji 🟩🟨⬛.</p>
+      <textarea id="rows-text" rows="4" spellcheck="false" placeholder="rouse bbbbg&#10;paint bybbb"></textarea>
+      <div class="row-btns">
+        <button id="btn-load-rows" class="primary">Load</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
