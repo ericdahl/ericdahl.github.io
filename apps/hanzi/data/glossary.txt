@@ -1,0 +1,649 @@
+# Short English glosses and example words for every character in the decks.
+#
+#   字 =reading,other gloss | 例词 English · 例词 English
+#
+# Readings after = are only given where pinyin-pro's reading needs help (polyphones such as 长,
+# 觉, 干): the first is the one shown large, the others are listed as "also". Without them, the
+# reading comes from the character's first example word. Example words are optional: without
+# them, HSK words that contain the character are used.
+#
+# Tīngdú: 我的一家
+我 I; me | 我们 we; us · 自己 oneself
+的 =de,dí possessive particle ('s); of | 我的 my · 好的 OK
+一 =yī one; a | 一个 one; a · 一起 together
+家 home; family | 家人 family · 大家 everyone
+叫 to be called; to call; to shout | 叫做 to be called · 大叫 to shout
+乐 =lè,yuè happy; (yuè) music | 快乐 happy · 音乐 music
+今 now; this (day, year) | 今天 today · 今年 this year
+年 year | 今年 this year · 过年 to celebrate New Year
+六 six | 六岁 six years old · 星期六 Saturday
+岁 years (of age) | 几岁 how old · 六岁 six years old
+有 to have; there is | 没有 not have · 有名 famous
+五 five | 五口人 five people · 五月 May
+口 mouth; opening | 人口 population · 门口 doorway
+人 person; people | 大人 grown-up · 人们 people
+爸 dad | 爸爸 dad
+妈 mom | 妈妈 mom
+奶 grandma (father's mother); milk | 奶奶 grandma · 牛奶 milk
+妹 younger sister | 妹妹 younger sister · 姐妹 sisters
+和 =hé,huo and; with; peace | 我和你 you and me · 和平 peace
+们 plural ending for people | 我们 we · 他们 they
+还 =hái,huán still; also; (huán) to give back | 还有 there's also · 还是 still; or
+只 =zhī,zhǐ measure word for animals; (zhǐ) only | 一只狗 a dog · 只有 only
+小 small; little | 小狗 puppy · 小时 hour
+白 white | 白天 daytime · 白云 white cloud
+狗 dog | 小狗 puppy · 狗年 Year of the Dog
+它 it | 它们 they (things, animals)
+豆 bean | 豆子 bean · 土豆 potato
+很 very | 很好 very good · 很多 many
+高 tall; high | 高兴 happy · 很高 very tall
+他 he; him | 他们 they · 他的 his
+每 every; each | 每天 every day · 每年 every year
+天 day; sky | 今天 today · 天上 in the sky
+开 to open; to drive; to start | 开车 to drive · 开门 to open the door
+车 car; vehicle | 开车 to drive · 汽车 car
+去 to go | 去年 last year · 出去 to go out
+上 up; on; to go up | 上班 to go to work · 上面 on top
+班 shift; class | 上班 to go to work · 下班 to finish work
+是 to be; yes | 不是 is not · 就是 is exactly
+老 old | 老师 teacher · 老虎 tiger
+师 teacher; master | 老师 teacher
+她 she; her | 她们 they (women) · 她的 her
+喜 to like; happy | 喜欢 to like · 欢喜 joyful
+欢 joyful | 喜欢 to like · 欢迎 welcome
+唱 to sing | 唱歌 to sing
+歌 song | 唱歌 to sing · 儿歌 children's song
+会 can; know how to; meeting | 不会 can't · 开会 to have a meeting
+做 to do; to make | 做饭 to cook · 做好 to finish
+好 =hǎo,hào good; well; (hào) to like | 你好 hello · 好吃 tasty
+吃 to eat | 好吃 tasty · 吃饭 to have a meal
+饺 dumpling | 饺子 dumplings
+子 child; seed; noun ending | 孩子 child · 儿子 son
+两 two (of something) | 两个 two · 两岁 two years old
+了 =le,liǎo particle: done, or a change | 好了 done; ready · 来了 here it comes
+最 most | 最好 best · 最后 last
+起 to rise; to start | 一起 together · 起床 to get up
+玩 to play | 好玩 fun · 玩具 toy
+晚 evening; late | 晚上 evening · 很晚 very late
+饭 cooked rice; meal | 吃饭 to eat a meal · 米饭 rice
+完 to finish; whole | 吃完 to finish eating · 完了 finished
+给 to give; for | 给你 for you · 送给 to give as a present
+讲 to tell; to speak | 讲故事 to tell a story · 讲话 to speak
+故 old; reason | 故事 story · 故乡 hometown
+事 matter; thing | 故事 story · 事情 matter
+爱 to love | 爱人 spouse · 可爱 cute
+# Tīngdú: 小熊的生日
+熊 bear | 小熊 little bear · 熊猫 panda
+生 to be born; life; raw | 生日 birthday · 学生 student
+日 day; sun | 生日 birthday · 日子 day; life
+早 early; morning | 早上 morning · 很早 very early
+就 just; then; right away | 就是 that is · 就要 about to
+床 bed | 起床 to get up · 床前 by the bed
+想 to think; to want; to miss | 想想 to think about it · 我想 I think
+朋 friend | 朋友 friend
+友 friend | 朋友 friend · 友好 friendly
+来 to come | 来了 here it comes · 回来 to come back
+吗 question particle | 好吗 OK? · 是吗 really?
+咚 thump; knock (sound) | 咚咚 knock knock
+敲 to knock; to tap | 敲门 to knock at the door
+门 door; gate | 开门 to open the door · 出门 to go out
+兔 rabbit | 兔子 rabbit · 小白兔 little white rabbit
+送 to give (a gift); to see off | 送给 to give as a present · 送礼物 to give a present
+个 general measure word | 一个 one · 个子 height
+大 big | 大家 everyone · 大人 grown-up
+萝 radish; trailing plants | 萝卜 radish
+卜 =bǔ,bo to divine; (bo) in 萝卜 | 萝卜 radish
+猴 monkey | 猴子 monkey
+三 three | 三个 three · 三月 March
+香 fragrant | 香蕉 banana · 很香 smells good
+蕉 banana; broad-leaved plants | 香蕉 banana
+鸟 bird | 小鸟 little bird · 鸟儿 bird
+也 also; too | 也是 also is · 也好 that's fine too
+首 head; measure word for songs and poems | 一首歌 a song · 首都 capital city
+说 to say; to speak | 说话 to talk · 小说 novel
+谢 to thank | 谢谢 thank you · 感谢 to thank
+你 you | 你们 you (plural) · 你好 hello
+可 can; but | 可是 but · 可以 may
+没 not; no | 没有 not have · 没关系 it doesn't matter
+准 accurate; to allow | 准备 to prepare · 不准 not allowed
+备 to prepare | 准备 to prepare
+蛋 egg | 鸡蛋 egg · 蛋糕 cake
+糕 cake | 蛋糕 cake · 年糕 New Year rice cake
+笑 to laugh; to smile | 大笑 to laugh out loud · 笑话 joke
+关 to close; to concern | 关门 to close the door · 没关系 it doesn't matter
+系 to tie; system; connection | 关系 relationship · 没关系 it doesn't matter
+吧 particle: let's…; …right? | 走吧 let's go · 好吧 all right
+用 to use | 不用 no need · 有用 useful
+蜂 bee | 蜜蜂 bee · 蜂蜜 honey
+蜜 honey | 蜂蜜 honey · 甜蜜 sweet
+特 special | 特别 special; especially
+别 don't; other | 别人 other people · 特别 special
+吹 to blow | 吹灭 to blow out · 吹风 to be in the wind
+灭 to put out; to go out (a fire) | 吹灭 to blow out
+蜡 wax | 蜡烛 candle
+烛 candle | 蜡烛 candle
+许 to allow; to promise | 许愿 to make a wish · 也许 maybe
+愿 wish; willing | 愿望 wish · 愿意 to be willing
+望 to look towards; to hope | 希望 to hope · 愿望 wish
+什 =shén what (in 什么) | 什么 what · 为什么 why
+么 particle in 什么, 怎么 | 什么 what · 怎么 how
+呢 particle: and…?; still | 你呢 and you? · 在哪儿呢 where is it?
+希 to hope; rare | 希望 to hope
+都 =dōu,dū all; both; (dū) capital city | 都是 all are · 首都 capital city
+能 can; be able to | 能力 ability · 不能 cannot
+在 at; in; to be (somewhere) | 现在 now · 在家 at home
+# Tīngdú: 小雨点去旅行
+雨 rain | 下雨 to rain · 雨点 raindrop
+点 dot; drop; o'clock | 雨点 raindrop · 一点儿 a little
+旅 to travel | 旅行 to travel · 旅游 tourism
+行 =xíng,háng to go; OK; (háng) row; firm | 旅行 to travel · 银行 bank
+朵 measure word for flowers and clouds | 一朵花 a flower · 花朵 flower
+云 cloud | 白云 white cloud · 云朵 cloud
+里 in; inside | 家里 at home · 这里 here
+住 to live (somewhere); to stay | 住在 to live in · 记住 to remember
+着 =zhe,zháo particle: ongoing state; (zháo) to touch | 看着 watching · 睡着 to fall asleep
+多 many; much | 很多 a lot · 多少 how many
+下 down; below; next | 下面 below · 下雨 to rain
+面 face; side; noodles | 下面 below · 面条 noodles
+看 to look; to watch; to read | 看见 to see · 好看 good-looking
+风 wind | 大风 strong wind · 风雨 wind and rain
+变 to change; to become | 变成 to turn into · 变化 change
+黑 black; dark | 黑色 black · 天黑 it gets dark
+跳 to jump | 跳舞 to dance · 跳下 to jump down
+哗 =huā,huá crash; splash (sound) | 哗啦 splash; crash
+啦 =la particle: excitement; (sound) | 哗啦啦 splish-splash · 好啦 OK then
+落 =luò,là to fall; to drop | 落下 to fall · 落叶 fallen leaves
+红 red | 红色 red · 红花 red flower
+色 colour | 颜色 colour · 红色 red
+花 flower; to spend | 花儿 flower · 花钱 to spend money
+儿 child; son; ending -r | 儿子 son · 花儿 flower
+正 just (now); upright; correct | 正在 in the middle of · 正好 just right
+渴 thirsty | 口渴 thirsty
+从 from | 从前 once upon a time · 从来 always
+滑 slippery; to slide | 滑下来 to slide down · 滑冰 to skate
+流 to flow | 流进 to flow into · 河流 river
+进 to enter; to go in | 进来 to come in · 进去 to go in
+河 river | 小河 stream · 河水 river water
+鱼 fish | 小鱼 little fish · 金鱼 goldfish
+游 to swim; to travel | 游泳 to swim · 旅游 to travel
+鸭 duck | 鸭子 duck · 小鸭子 duckling
+啊 ah; oh (particle) | 好啊 sure! · 是啊 yes, right
+海 sea | 大海 sea · 海边 seaside
+太 too; very; greatest | 太阳 sun · 太好了 great!
+阳 sun; sunshine | 太阳 sun · 阳光 sunlight
+出 to go out; to come out | 出来 to come out · 出门 to go out
+气 air; breath; anger | 天气 weather · 生气 angry
+热 hot | 很热 very hot · 热闹 lively
+觉 =jué,jiào to feel; (jiào) sleep | 觉得 to feel; to think · 睡觉 to sleep
+得 =de,dé,děi particle after a verb; (dé) to get | 觉得 to feel · 得到 to get
+自 self; from | 自己 oneself · 自然 nature
+己 oneself | 自己 oneself
+轻 light (not heavy); gentle | 很轻 very light · 年轻 young
+慢 slow | 慢慢 slowly · 很慢 very slow
+地 =de,dì particle: -ly; (dì) ground; land | 慢慢地 slowly · 地上 on the ground
+飞 to fly | 飞机 plane · 飞上天 to fly up into the sky
+又 again; both… and… | 又来了 here again · 又大又红 big and red
+回 to go back; time (occurrence) | 回家 to go home · 回来 to come back
+到 to arrive; to; until | 回到 to return to · 看到 to see
+这 this | 这个 this one · 这里 here
+次 time (occurrence); next | 这次 this time · 一次 once
+真 really; true | 真的 really · 认真 serious
+# Tīngdú: 守株待兔
+守 to guard; to keep | 守门 to keep the gate · 守株待兔 wait by the stump for a rabbit
+株 tree trunk; stump | 守株待兔 wait by the stump for a rabbit
+待 to wait; to treat | 等待 to wait · 待人 to treat people
+久 long (time) | 很久 a long time · 多久 how long
+以 by means of; so as to | 以前 before · 可以 can
+前 front; before | 以前 before; long ago · 前面 in front
+农 farming | 农夫 farmer · 农民 farmer
+夫 man; husband | 农夫 farmer · 丈夫 husband
+田 field | 田里 in the field · 种田 to farm
+干 =gàn,gān to do; (gān) dry | 干活 to work · 干净 clean
+活 to live; work; alive | 干活 to work · 生活 life
+忙 busy | 很忙 very busy · 帮忙 to help
+忽 suddenly | 忽然 suddenly
+然 so; like that | 忽然 suddenly · 然后 then
+草 grass | 草地 lawn · 小草 grass
+跑 to run | 跑步 to run · 跑出来 to run out
+快 fast; quick | 快乐 happy · 很快 very quickly
+撞 to bump into; to crash | 撞上 to crash into
+树 tree | 大树 big tree · 树叶 leaf
+桩 stake; post | 树桩 tree stump
+倒 =dǎo,dào to fall over; (dào) to pour | 倒下 to fall down · 倒水 to pour water
+再 again; then | 再见 goodbye · 再来 come again
+不 =bù not; no | 不是 is not · 不要 don't
+动 to move | 动物 animal · 运动 sport
+兴 =xìng,xīng mood; (xīng) to flourish | 高兴 happy
+极 extremely; pole | 好极了 excellent · 北极 the North Pole
+那 that | 那个 that one · 那里 there
+种 =zhǒng,zhòng kind; type; (zhòng) to plant | 这种 this kind · 种地 to farm
+坐 to sit; to take (a bus) | 坐下 to sit down · 坐车 to take a bus
+旁 side | 旁边 beside
+边 side; edge | 旁边 beside · 海边 seaside
+等 to wait; and so on | 等等 wait a moment · 等着 to wait for
+过 to pass; (have) ever done | 过去 to go over; the past · 过年 to celebrate New Year
+十 ten | 十个 ten · 十月 October
+越 to cross; the more… | 越来越 more and more · 越过 to cross
+长 =cháng,zhǎng long; (zhǎng) to grow | 很长 very long · 长大 to grow up
+庄 village; farm | 庄稼 crops · 村庄 village
+稼 to sow grain; crops | 庄稼 crops
+死 to die; dead | 死了 dead · 枯死 to wither and die
+告 to tell | 告诉 to tell
+诉 to tell; to complain | 告诉 to tell
+东 east | 东西 thing · 东边 east side
+西 west | 东西 thing · 西瓜 watermelon
+掉 to drop; to fall | 掉下来 to fall down · 吃掉 to eat up
+要 to want; will; must | 不要 don't · 要是 if
+靠 to lean on; to rely on | 靠自己 to rely on yourself · 可靠 reliable
+努 to exert oneself | 努力 to try hard
+力 strength; power | 努力 to try hard · 力气 strength
+# Tīngdú: 和奶奶去买菜
+买 to buy | 买菜 to buy groceries · 买东西 to go shopping
+菜 vegetables; dish | 青菜 greens · 买菜 to buy groceries
+星 star | 星星 star · 星期 week
+期 period; to expect | 星期 week · 星期六 Saturday
+跟 to follow; with; heel | 跟着 to follow · 跟我来 come with me
+拿 to take; to hold | 拿着 to hold · 拿走 to take away
+篮 basket | 篮子 basket · 篮球 basketball
+市 market; city | 市场 market · 城市 city
+场 =chǎng,cháng ground; open space | 市场 market · 机场 airport
+非 not; wrong | 非常 very
+常 often; ordinary | 非常 very · 常常 often
+闹 noisy; to make a fuss | 热闹 lively; bustling · 闹钟 alarm clock
+卖 to sell | 卖菜 to sell vegetables · 买卖 business
+水 water | 河水 river water · 水果 fruit
+果 fruit; result | 水果 fruit · 苹果 apple
+先 first; before | 先生 Mr; sir · 首先 first of all
+方 square; direction; place | 地方 place · 方法 method
+问 to ask | 问题 question · 问好 to say hello
+柿 persimmon | 柿子 persimmon · 西红柿 tomato
+少 =shǎo,shào few; little; (shào) young | 多少 how many · 很少 very few
+钱 money | 多少钱 how much? · 花钱 to spend money
+斤 jin (half a kilogram) | 一斤 one jin · 公斤 kilogram
+阿 prefix for names and family words | 阿姨 auntie
+姨 aunt (mother's sister) | 阿姨 auntie
+块 piece; lump; yuan (money) | 一块 one piece; one yuan · 五块钱 five yuan
+把 to hold; measure word for handfuls and things with handles | 一把 a handful · 把手 handle
+青 blue-green; green | 青菜 greens · 青蛙 frog
+后 behind; after | 然后 then · 后来 afterwards
+苹 apple | 苹果 apple
+黄 yellow | 黄色 yellow · 黄瓜 cucumber
+紫 purple | 紫色 purple
+葡 grape | 葡萄 grape
+萄 grape | 葡萄 grape
+选 to choose | 选一个 to choose one · 选择 choice
+样 shape; kind; way | 一样 the same · 怎么样 how is it?
+哦 oh (particle) | 好哦 OK then
+路 road; way | 马路 road · 走路 to walk
+重 =zhòng,chóng heavy; important; (chóng) again | 很重 very heavy · 重要 important
+帮 to help | 帮忙 to help · 帮助 help
+孩 child | 孩子 child · 女孩 girl
+# Tīngdú: 年的故事
+怪 strange; monster | 怪兽 monster · 奇怪 strange
+兽 beast | 怪兽 monster · 野兽 wild animal
+名 name; famous | 名字 name · 有名 famous
+字 character; word | 名字 name · 写字 to write characters
+头 head | 头发 hair · 抬头 to look up
+角 =jiǎo,jué horn; corner; (jué) role | 牛角 ox horn · 角色 role
+怕 to fear | 害怕 afraid · 可怕 frightening
+冬 winter | 冬天 winter
+村 village | 村子 village · 村庄 village
+伤 to hurt; wound | 伤害 to harm · 受伤 to be hurt
+害 harm; to harm | 害怕 afraid · 伤害 to harm
+躲 to hide | 躲进 to hide in · 躲开 to dodge
+山 mountain; hill | 山里 in the mountains · 上山 to go up the mountain
+位 place; polite measure word for people | 一位 one (person) · 座位 seat
+发 =fā,fà to send out; (fà) hair | 头发 hair · 发现 to discover
+爷 grandpa (father's father) | 爷爷 grandpa · 老爷爷 old man
+办 to do; to handle | 办法 way; method · 怎么办 what to do?
+法 method; law | 办法 way · 方法 method
+赶 to drive away; to hurry | 赶走 to drive away · 赶快 quickly
+走 to walk; to leave | 走路 to walk · 赶走 to drive away
+见 to see; to meet | 看见 to see · 再见 goodbye
+贴 to stick; to paste | 贴上 to stick on · 贴纸 sticker
+纸 paper | 红纸 red paper · 报纸 newspaper
+吓 =xià,hè to scare | 吓一跳 to get a fright · 吓人 scary
+时 time; hour | 时候 time; when · 小时 hour
+候 time; to wait | 时候 time; when · 等候 to wait
+院 courtyard | 院子 courtyard · 医院 hospital
+突 sudden; to burst out | 突然 suddenly
+噼 crackle (sound) | 噼里啪啦 crackle and pop
+啪 bang; crack (sound) | 噼里啪啦 crackle and pop
+响 to make a sound; loud | 响声 noise · 很响 loud
+原 original; plain | 原来 so it was…; originally
+烧 to burn; to cook | 烧火 to light a fire · 发烧 to have a fever
+竹 bamboo | 竹子 bamboo · 竹林 bamboo forest
+屋 room; house | 屋子 room · 房屋 house
+灯 lamp; light | 灯笼 lantern · 开灯 to turn on the light
+火 fire | 火光 firelight · 大火 big fire
+通 through; to connect | 灯火通明 brightly lit · 交通 traffic
+明 bright; clear | 明天 tomorrow · 明月 bright moon
+穿 to wear; to pass through | 穿衣服 to get dressed · 穿上 to put on
+衣 clothes | 衣服 clothes · 毛衣 sweater
+服 clothes; to obey | 衣服 clothes · 服务 service
+哈 ha (laughter) | 哈哈 ha ha
+转 =zhuǎn,zhuàn to turn | 转身 to turn round · 转动 to turn
+身 body | 转身 to turn round · 身体 body; health
+敢 to dare | 不敢 not dare · 勇敢 brave
+光 light; bare | 火光 firelight · 阳光 sunlight
+声 sound; voice | 响声 noise · 大声 loudly
+户 household; door | 家家户户 every household · 窗户 window
+放 to put; to let go; to set off | 放下 to put down · 放鞭炮 to set off firecrackers
+鞭 whip | 鞭炮 firecrackers
+炮 =pào cannon; firecracker | 鞭炮 firecrackers · 放炮 to set off firecrackers
+笼 cage | 灯笼 lantern · 鸟笼 birdcage
+互 mutual | 互相 each other
+相 =xiāng,xiàng each other; (xiàng) appearance | 互相 each other · 相信 to believe
+# Tīngdú: 十二生肖
+二 two | 十二 twelve · 二月 February
+肖 =xiào to resemble | 生肖 Chinese zodiac animal
+知 to know | 知道 to know
+道 road; way; to say | 知道 to know · 道路 road
+怎 how; why | 怎么 how · 怎么样 how is it?
+记 to remember; to note | 记住 to remember · 日记 diary
+份 part; share | 年份 year · 一份 a portion
+玉 jade | 玉皇大帝 the Jade Emperor · 玉米 corn
+皇 emperor | 皇帝 emperor · 玉皇大帝 the Jade Emperor
+帝 emperor; god | 皇帝 emperor · 天帝 the Lord of Heaven
+让 to let; to make (someone do) | 让开 to get out of the way · 让我来 let me
+物 thing; matter | 动物 animal · 礼物 present
+比 to compare; than | 比赛 race; match · 比一比 to compare
+赛 race; contest | 比赛 race; match
+代 to stand in for; generation | 代表 to represent · 时代 era
+表 to show; watch (clock) | 代表 to represent · 手表 wristwatch
+猫 cat | 小猫 kitten · 熊猫 panda
+鼠 mouse; rat | 老鼠 mouse; rat
+悄 quiet | 悄悄 quietly
+宽 wide | 很宽 very wide
+急 urgent; rapid; anxious | 着急 worried · 很急 in a hurry
+泳 to swim | 游泳 to swim
+牛 ox; cow | 老牛 old ox · 牛奶 milk
+背 =bèi,bēi back; (bēi) to carry on the back | 背上 on the back · 背包 backpack
+稳 steady | 很稳 very steady
+第 ordinal prefix: number… | 第一 first · 第二 second
+岸 shore; bank | 上岸 to go ashore · 河岸 riverbank
+抢 to snatch; to grab | 抢走 to snatch away
+接 to receive; to meet; to connect | 接着 next; then · 接人 to pick someone up
+虎 tiger | 老虎 tiger
+龙 dragon | 龙年 Year of the Dragon · 龙舟 dragon boat
+蛇 snake | 大蛇 big snake
+马 horse | 马上 at once · 马路 road
+羊 sheep; goat | 小羊 lamb · 羊肉 mutton
+鸡 chicken | 鸡蛋 egg · 小鸡 chick
+猪 pig | 小猪 piglet · 猪肉 pork
+醒 to wake up | 醒来 to wake up · 叫醒 to wake someone
+已 already | 已经 already
+经 to pass through; classic book | 已经 already · 经过 to pass by
+结 =jié,jiē knot; to tie; (jiē) to bear fruit | 结束 to end · 结果 result
+束 to bind; bundle | 结束 to end · 一束花 a bunch of flowers
+抓 to grab; to catch | 抓住 to catch hold of
+属 =shǔ to belong to; born in the year of | 属什么 which zodiac animal are you?
+# Tīngdú: 狐假虎威
+狐 fox | 狐狸 fox
+假 =jiǎ,jià false; to borrow; (jià) holiday | 狐假虎威 the fox borrows the tiger's might · 放假 to go on holiday
+威 power; might | 威风 imposing
+森 forest; dense | 森林 forest
+林 woods | 森林 forest · 竹林 bamboo grove
+饿 hungry | 饿了 hungry · 很饿 very hungry
+找 to look for | 找到 to find · 找人 to look for someone
+狸 fox; raccoon dog | 狐狸 fox
+心 heart; mind | 心里 in one's heart · 小心 careful
+但 but | 但是 but
+眼 eye | 眼睛 eye · 眼珠 eyeball
+珠 pearl; bead | 眼珠 eyeball · 珍珠 pearl
+派 to send; group | 派来 to send here
+管 to manage; tube | 管理 to manage · 不管 no matter
+理 reason; to manage | 管理 to manage · 道理 reason
+百 hundred | 一百 one hundred · 百兽 all the animals
+听 to listen | 听话 to do as you're told · 好听 nice to hear
+话 speech; words | 说话 to talk · 听话 obedient
+信 to believe; letter | 相信 to believe · 写信 to write a letter
+于 at; in; to | 于是 so; thereupon
+鹿 deer | 小鹿 fawn
+洞 hole; cave | 山洞 cave · 洞里 in the hole
+爬 to climb; to crawl | 爬山 to climb a mountain · 爬树 to climb a tree
+惊 to startle; surprised | 吃惊 to be surprised · 惊喜 nice surprise
+底 bottom; base | 到底 after all · 海底 seabed
+谁 =shéi,shuí who | 是谁 who is it?
+而 and; but | 而是 but rather · 而且 and also
+# Tīngdú: 团团的新朋友
+团 group; round; ball | 团团 Tuantuan (a name) · 一团 a lump
+新 new | 新年 New Year · 新朋友 new friend
+片 slice; flat piece; measure word for leaves | 一片叶子 a leaf · 照片 photo
+分 =fēn,fèn to divide; minute; point | 分开 to separate · 分明 distinct
+圆 round; circle | 圆圆的 round · 团圆 reunion
+滚 to roll | 圆滚滚 round and chubby · 滚动 to roll
+羞 shy; ashamed | 害羞 shy
+传 =chuán,zhuàn to pass on; to spread | 传来 to come (of a sound) · 传说 legend
+音 sound | 声音 sound; voice · 音乐 music
+呀 particle: surprise | 你好呀 hi there!
+抬 to lift; to raise | 抬头 to look up
+棕 brown; palm tree | 棕色 brown
+条 strip; measure word for long things | 一条 one (long thing) · 面条 noodles
+尾 tail; end | 尾巴 tail
+巴 to hope for; tail end | 尾巴 tail · 下巴 chin
+圈 circle; ring | 一圈 a circle · 圆圈 circle
+纹 lines; pattern | 花纹 pattern · 条纹 stripes
+像 to look like; image | 好像 to seem · 不像 unlike
+睡 to sleep | 睡觉 to sleep · 午睡 nap
+叶 leaf | 叶子 leaf · 竹叶 bamboo leaf
+成 to become; to succeed | 成为 to become · 变成 to turn into
+晒 to dry in the sun; to bask | 晒太阳 to sunbathe
+现 now; to appear | 现在 now · 发现 to discover
+交 to hand over; to make (friends) | 交朋友 to make friends · 交给 to hand to
+其 its; that | 其实 actually · 其他 other
+实 real; solid | 其实 actually · 真实 true
+难 =nán,nàn difficult | 难过 sad · 不难 not hard
+# Tīngdú: 嫦娥奔月
+嫦 used in the name 嫦娥 | 嫦娥 Chang'e, the moon goddess
+娥 beautiful; used in the name 嫦娥 | 嫦娥 Chang'e, the moon goddess
+奔 =bēn,bèn to run; to rush | 奔跑 to run · 嫦娥奔月 Chang'e flies to the moon
+月 moon; month | 月亮 moon · 月饼 mooncake
+被 by (passive); quilt | 被子 quilt
+枯 withered; dry | 枯死 to wither and die · 枯叶 dead leaf
+辛 hard; bitter | 辛苦 hard; toilsome
+苦 bitter; hardship | 辛苦 hard work · 很苦 very bitter
+羿 used in the name 后羿, the archer | 后羿 Houyi, the archer
+英 hero; outstanding | 英雄 hero · 英文 English
+雄 male; mighty | 英雄 hero
+拉 to pull | 拉开 to pull open · 拉手 to hold hands
+神 god; spirit | 神仙 immortal · 神奇 magical
+弓 bow (for arrows) | 弓箭 bow and arrow
+射 to shoot | 射下 to shoot down · 射箭 archery
+九 nine | 九个 nine · 九月 September
+此 this | 从此 from then on · 因此 so
+凉 cool; cold | 凉快 nice and cool · 凉水 cold water
+感 to feel | 感谢 to thank · 感觉 feeling
+美 beautiful | 美丽 beautiful · 美国 America
+丽 beautiful | 美丽 beautiful
+善 kind; good | 善良 kind-hearted
+良 good | 善良 kind-hearted
+妻 wife | 妻子 wife
+王 king | 王母娘娘 the Queen Mother of the West · 国王 king
+母 mother | 母亲 mother · 王母娘娘 the Queen Mother of the West
+娘 mother; young woman | 姑娘 girl · 王母娘娘 the Queen Mother of the West
+包 to wrap; bag; bun | 一包 a packet · 书包 school bag
+仙 immortal; fairy | 神仙 immortal · 仙药 elixir
+药 medicine | 吃药 to take medicine · 仙药 elixir
+为 =wèi,wéi for; (wéi) to become | 为什么 why · 成为 to become
+舍 =shě,shè to give up; (shè) house | 舍不得 can't bear to part with
+离 to leave; away from | 离开 to leave · 离家 away from home
+保 to protect; to keep | 保管 to look after · 保护 to protect
+坏 bad; broken | 坏人 bad person · 坏了 broken
+件 measure word for clothes and matters | 一件事 a matter · 一件衣服 a piece of clothing
+打 to hit; to play | 打猎 to hunt · 打开 to open
+猎 to hunt | 打猎 to hunt · 猎人 hunter
+闯 to rush; to charge in | 闯进 to burst in
+意 meaning; idea; wish | 愿意 to be willing · 意思 meaning
+吞 to swallow | 吞下去 to swallow
+体 body | 身体 body; health · 体育 sport
+飘 to float; to drift | 飘出 to drift out · 飘落 to drift down
+窗 window | 窗外 outside the window · 窗户 window
+外 outside | 外面 outside · 窗外 outside the window
+向 towards; direction | 向上 upwards · 方向 direction
+停 to stop | 停下 to stop · 停车 to park
+间 between; room | 人间 the human world · 时间 time
+近 near | 很近 very close · 最近 recently; nearest
+亮 bright; light | 月亮 moon · 亮光 light
+摆 to put out; to swing | 摆上 to set out
+思 to think; to miss | 思念 to miss · 意思 meaning
+念 to miss; to read aloud | 思念 to miss · 想念 to miss
+八 eight | 八月 August · 八个 eight
+赏 to admire; to enjoy | 赏月 to admire the moon · 欣赏 to enjoy
+饼 round flat cake | 月饼 mooncake · 饼干 biscuit
+中 =zhōng,zhòng middle; in; among | 中秋节 Mid-Autumn Festival · 中国 China
+秋 autumn | 秋天 autumn · 中秋节 Mid-Autumn Festival
+节 festival; section | 节日 festival · 春节 Spring Festival
+# Tang poems
+静 quiet; still | 安静 quiet · 静夜思 Quiet Night Thoughts
+夜 night | 夜里 at night · 半夜 midnight
+疑 to doubt; to suspect | 怀疑 to doubt
+霜 frost | 冰霜 ice and frost
+举 to raise; to lift | 举头 to raise one's head · 举手 to raise a hand
+低 low; to lower | 低头 to lower one's head · 很低 very low
+乡 countryside; home village | 故乡 hometown · 家乡 hometown
+春 spring | 春天 spring · 春节 Spring Festival
+晓 dawn; to know | 春晓 Spring Dawn · 知晓 to know
+眠 to sleep | 春眠 spring sleep · 失眠 insomnia
+处 =chù,chǔ place; (chǔ) to deal with | 处处 everywhere · 到处 everywhere
+闻 to hear; to smell | 新闻 news · 闻一闻 to have a sniff
+啼 to cry; to crow; to sing (birds) | 啼鸟 singing birds
+咏 to chant; to sing the praises of | 咏鹅 Ode to the Goose
+鹅 goose | 大白鹅 big white goose
+曲 =qū,qǔ bent; (qǔ) tune | 弯曲 curved · 歌曲 song
+项 back of the neck; item | 曲项 arched neck · 项目 project; item
+毛 hair; feather; fur | 白毛 white feathers · 毛衣 sweater
+浮 to float | 浮在水上 to float on the water
+绿 green | 绿色 green · 绿水 green water
+掌 palm; sole | 手掌 palm · 红掌 red feet (of a goose)
+拨 to push aside; to stir | 拨开 to push aside
+清 clear; clean | 清水 clear water · 清楚 clear
+波 wave | 波浪 wave · 清波 clear ripples
+悯 to pity | 悯农 Pity the Farmers
+锄 hoe; to hoe | 锄头 hoe · 锄地 to hoe the soil
+禾 standing grain; rice plant | 禾苗 young crops
+当 =dāng,dàng to act as; just at; (dàng) suitable | 当时 at that time · 当午 at noon
+午 noon | 中午 noon · 下午 afternoon
+汗 sweat | 出汗 to sweat · 汗水 sweat
+滴 drop; to drip | 一滴 a drop · 滴下 to drip down
+土 soil; earth | 土地 land · 泥土 earth
+盘 plate; dish | 盘子 plate · 一盘菜 a plate of food
+餐 meal | 午餐 lunch · 中餐 Chinese food
+粒 grain; measure word for small round things | 米粒 grain of rice · 粒粒 every grain
+皆 all; each and every | 皆大欢喜 everyone is happy
+# HSK 1 and 2 characters not in the stories
+杯 cup; glass | 杯子 cup · 一杯水 a glass of water
+北 north | 北京 Beijing · 北方 the north
+京 capital city | 北京 Beijing · 南京 Nanjing
+本 root; origin; measure word for books | 一本书 a book · 本子 notebook
+客 guest | 客人 guest · 不客气 you're welcome
+茶 tea | 喝茶 to drink tea · 茶杯 teacup
+租 to rent | 出租车 taxi · 租房 to rent a flat
+电 electricity | 电话 telephone · 电脑 computer
+脑 brain | 电脑 computer · 大脑 brain
+视 to look at | 电视 television
+影 shadow; image | 电影 film · 影子 shadow
+读 to read; to study | 读书 to read; to study · 读者 reader
+对 right; correct; towards | 对不起 sorry · 不对 wrong
+店 shop | 商店 shop · 饭店 restaurant
+机 machine; opportunity | 飞机 plane · 手机 mobile phone
+钟 clock; bell | 分钟 minute · 闹钟 alarm clock
+工 work; worker | 工作 work · 工人 worker
+作 to do; to make; work | 工作 work · 作业 homework
+汉 Han Chinese | 汉语 Chinese (language) · 汉字 Chinese character
+语 language; words | 汉语 Chinese (language) · 英语 English
+号 =hào,háo number; day of the month | 几号 what date? · 号码 number
+喝 to drink | 喝水 to drink water · 喝茶 to drink tea
+几 how many; a few | 几个 how many · 几天 a few days
+冷 cold | 很冷 very cold · 冷水 cold water
+米 rice; metre | 米饭 cooked rice · 大米 rice
+哪 which | 哪儿 where · 哪个 which one
+女 woman; female | 女儿 daughter · 女孩 girl
+漂 =piào,piāo pretty (in 漂亮); (piāo) to float | 漂亮 pretty
+七 seven | 七月 July · 七个 seven
+请 please; to invite | 请进 come in, please · 请问 excuse me, may I ask
+认 to recognise | 认识 to know (someone) · 认真 serious
+识 to know | 认识 to know (someone) · 知识 knowledge
+商 trade; business | 商店 shop · 商人 merchant
+书 book | 书包 school bag · 读书 to study
+四 four | 四个 four · 四月 April
+同 same; together | 同学 classmate · 一同 together
+学 to study; to learn | 学习 to study · 学校 school
+喂 hello (on the phone); to feed | 喂 hello? · 喂猫 to feed the cat
+姐 older sister | 姐姐 older sister · 小姐 Miss
+些 some | 一些 some · 这些 these
+写 to write | 写字 to write characters · 写信 to write a letter
+习 to practise | 学习 to study · 习惯 habit
+校 school | 学校 school · 校长 headteacher
+医 doctor; medicine | 医生 doctor · 医院 hospital
+椅 chair | 椅子 chair
+国 country | 中国 China · 国家 country
+桌 table; desk | 桌子 table
+昨 yesterday | 昨天 yesterday
+助 to help | 帮助 to help
+报 newspaper; to report | 报纸 newspaper · 报告 report
+宾 guest | 宾馆 hotel
+馆 building for guests or exhibits | 宾馆 hotel · 图书馆 library
+错 wrong | 不错 not bad · 错了 wrong
+球 ball | 打篮球 to play basketball · 足球 football
+弟 younger brother | 弟弟 younger brother · 兄弟 brothers
+懂 to understand | 懂了 got it · 看懂 to understand (by reading)
+房 house; room | 房间 room · 房子 house
+务 task; business | 服务员 waiter · 任务 task
+员 member; person doing a job | 服务员 waiter · 员工 staff
+哥 older brother | 哥哥 older brother
+公 public; male (animal) | 公司 company · 公园 park
+共 together; shared | 公共汽车 bus · 一共 altogether
+汽 steam; vapour | 汽车 car · 汽水 fizzy drink
+司 to manage | 公司 company · 司机 driver
+贵 expensive; noble | 很贵 very expensive · 贵姓 your surname?
+迎 to welcome | 欢迎 welcome
+答 to answer | 回答 to answer · 答案 answer
+教 =jiāo,jiào to teach; (jiào) teaching | 教书 to teach · 教室 classroom
+室 room | 教室 classroom · 办公室 office
+介 between; to introduce | 介绍 to introduce
+绍 to carry on; to introduce | 介绍 to introduce
+咖 used in 咖啡 | 咖啡 coffee
+啡 used in 咖啡 | 咖啡 coffee
+始 to begin | 开始 to begin
+考 to test; to examine | 考试 exam
+试 to try; test | 考试 exam · 试一试 to give it a try
+课 lesson; class | 上课 to go to class · 下课 class is over
+累 tired | 很累 very tired · 累了 tired
+零 zero | 零下 below zero · 零钱 small change
+男 male; man | 男孩 boy · 男人 man
+您 you (polite) | 您好 hello (polite)
+步 step; pace | 跑步 to run; to jog · 散步 to take a walk
+便 =biàn,pián convenient; (pián) in 便宜 | 方便 convenient · 便宜 cheap
+宜 suitable | 便宜 cheap
+票 ticket | 车票 ticket · 门票 entrance ticket
+千 thousand | 一千 one thousand · 千万 ten million; be sure to
+铅 lead (metal) | 铅笔 pencil
+笔 pen; brush | 铅笔 pencil · 毛笔 writing brush
+晴 sunny; clear | 晴天 sunny day
+病 illness | 生病 to fall ill · 看病 to see a doctor
+情 feeling; situation | 事情 matter · 心情 mood
+手 hand | 手机 mobile phone · 手表 wristwatch
+虽 although | 虽然 although
+踢 to kick | 踢足球 to play football
+足 foot; enough | 足球 football · 满足 satisfied
+题 question; problem; topic | 问题 question · 题目 title; question
+舞 dance | 跳舞 to dance
+往 towards; to go | 往前走 to go straight on · 以往 in the past
+瓜 melon | 西瓜 watermelon · 黄瓜 cucumber
+洗 to wash | 洗手 to wash one's hands · 洗澡 to bathe
+姓 surname | 姓名 full name · 贵姓 your surname?
+休 to rest | 休息 to rest
+息 breath; news; to rest | 休息 to rest · 消息 news
+雪 snow | 下雪 to snow · 雪人 snowman
+颜 face; colour | 颜色 colour
+睛 eyeball | 眼睛 eye
+肉 meat | 羊肉 mutton · 牛肉 beef
+因 cause; because | 因为 because
+所 place; so that | 所以 so; therefore · 厕所 toilet
+阴 overcast; shade; yin | 阴天 cloudy day
+右 right (side) | 右边 right side · 左右 about; roughly
+远 far | 很远 far away · 远处 the distance
+运 to transport; luck | 运动 sport · 好运 good luck
+丈 senior man; measure of length | 丈夫 husband
+左 left (side) | 左边 left side · 左手 left hand
