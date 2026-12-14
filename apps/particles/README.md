@@ -48,7 +48,7 @@ Each particle is 32 bytes (position, velocity, age, lifetime, a random seed) in 
 
 ## Privacy
 
-Nothing leaves the device and there is no analytics. The camera starts only when you tap Stir, and its frames go straight from the video element to a GPU texture. They aren't drawn to a page canvas, stored or uploaded. If camera access is blocked, the app says how to allow it. Settings are kept in `localStorage`.
+The picture never leaves the device. The app sends an anonymous ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits, and nothing else. The camera starts only when you tap Stir, and its frames go straight from the video element to a GPU texture. They aren't drawn to a page canvas, stored or uploaded. If camera access is blocked, the app says how to allow it. Settings are kept in `localStorage`.
 
 ## Development
 
