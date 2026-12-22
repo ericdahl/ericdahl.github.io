@@ -1,0 +1,11 @@
+{
+  "name": "great-crawl-shots",
+  "private": true,
+  "type": "module",
+  "description": "Plays the real game in Node and takes pictures of it, for checking without a browser. Not part of the site build.",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2",
+    "gl": "^10.0.0-rc.3"
+  }
+}
