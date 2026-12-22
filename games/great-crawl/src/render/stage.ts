@@ -8,8 +8,8 @@ import { Post } from './post';
 export type Quality = 'low' | 'medium' | 'high';
 const KEYS: { t: number; sun: number; pow: number; sky: number; gnd: number; amb: number; fog: number }[] = [
   { t: 0, sun: 0x6f86d8, pow: 0.75, sky: 0x4a5a9c, gnd: 0x2b2a4a, amb: 0.85, fog: 0x1c2040 }, { t: 5.4, sun: 0x7d8cd8, pow: 0.75, sky: 0x4f5f9f, gnd: 0x2e2c4c, amb: 0.85, fog: 0x20244a },
-  { t: 6.6, sun: 0xffb27a, pow: 1.9, sky: 0xc9b0c4, gnd: 0x7a5a4c, amb: 1.3, fog: 0xc99a8a }, { t: 9, sun: 0xffe2b0, pow: 2.7, sky: 0xe6eef2, gnd: 0xa98663, amb: 1.6, fog: 0xe6d9c2 },
-  { t: 14, sun: 0xffecc8, pow: 2.8, sky: 0xeaf0f2, gnd: 0xb08f6c, amb: 1.65, fog: 0xe8dfcc }, { t: 18, sun: 0xffbe7c, pow: 2.5, sky: 0xe6c9b8, gnd: 0x99694c, amb: 1.4, fog: 0xe0ac84 },
+  { t: 6.6, sun: 0xffb27a, pow: 1.9, sky: 0xd6bccb, gnd: 0x9a7462, amb: 1.6, fog: 0xc99a8a }, { t: 9, sun: 0xffe2b0, pow: 2.7, sky: 0xf2f4f2, gnd: 0xd9bb98, amb: 2.15, fog: 0xe6d9c2 },
+  { t: 14, sun: 0xffecc8, pow: 2.8, sky: 0xf4f6f4, gnd: 0xdcc09e, amb: 2.2, fog: 0xe8dfcc }, { t: 18, sun: 0xffbe7c, pow: 2.5, sky: 0xf0d6c4, gnd: 0xbd8a68, amb: 1.8, fog: 0xe0ac84 },
   { t: 20, sun: 0xf08a6a, pow: 1.5, sky: 0x9a83ad, gnd: 0x5f4652, amb: 1.1, fog: 0x8a6680 }, { t: 21.2, sun: 0x6f86d8, pow: 0.75, sky: 0x4a5a9c, gnd: 0x2b2a4a, amb: 0.85, fog: 0x1c2040 }, { t: 24, sun: 0x6f86d8, pow: 0.75, sky: 0x4a5a9c, gnd: 0x2b2a4a, amb: 0.85, fog: 0x1c2040 },
 ];
 const A = new THREE.Color(), B = new THREE.Color();
@@ -20,9 +20,9 @@ export class Stage {
   sun = new THREE.DirectionalLight(0xffffff, 2); hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1); lamps: THREE.PointLight[] = [];
   post: Post; w = 1; h = 1; q: Quality = 'high'; shake = 0; time = 0; focus = 12;
   // where the camera sits around Alex
-  yaw = 0.6; pitch = 0.42; far = 11; private seen = 11; look = new THREE.Vector3(); private drop = 0;
+  yaw = 0.6; pitch = 0.42; far = 9; private seen = 9; look = new THREE.Vector3(); private drop = 0;
   constructor(public r: THREE.WebGLRenderer) {
-    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.92; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     initMats(); this.scene.add(this.sun, this.sun.target, this.hemi); this.sun.castShadow = true; const c = this.sun.shadow.camera; c.left = c.bottom = -46; c.right = c.top = 46; c.near = 10; c.far = 260; this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.12; this.sun.shadow.mapSize.set(2048, 2048);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffffff, 0, 60, 1.4); this.lamps.push(l); this.scene.add(l); }
     this.scene.fog = new THREE.Fog(0xe6d9c2, 90, 420); this.post = new Post(r);

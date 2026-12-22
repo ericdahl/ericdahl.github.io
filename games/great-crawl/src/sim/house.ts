@@ -18,11 +18,11 @@ export interface Window { x: number; z: number; y: number; w: number; h: number;
 export interface Spot { x: number; z: number; y: number }
 
 export const ROOMS: Room[] = [
-  { id: 'nursery', name: 'The Nursery', x0: 0, z0: 0, x1: 120, z1: 110, wall: 0x9cc9c0, trim: 0xf6efdf, floor: 0xc98f56, mat: 'boards' },
+  { id: 'nursery', name: 'The Nursery', x0: 0, z0: 0, x1: 120, z1: 110, wall: 0x9cc9c0, trim: 0xf6efdf, floor: 0xe0b483, mat: 'boards' },
   { id: 'bath', name: 'The Great Flood', x0: 123, z0: 0, x1: 215, z1: 110, wall: 0x8fc3dc, trim: 0xf4f7f7, floor: 0xd9ecee, mat: 'tile' },
   { id: 'laundry', name: 'The Laundry', x0: 218, z0: 0, x1: 340, z1: 110, wall: 0x9a8fb0, trim: 0xe4dcec, floor: 0xa9a3b5, mat: 'tile' },
-  { id: 'hall', name: 'The Long Hall', x0: 0, z0: 113, x1: 340, z1: 147, wall: 0xb9c39a, trim: 0xf7f1de, floor: 0xa9713f, mat: 'boards' },
-  { id: 'living', name: 'The Rug Lands', x0: 0, z0: 150, x1: 185, z1: 290, wall: 0xe0b48c, trim: 0xfaf0e0, floor: 0xb67a45, mat: 'boards' },
+  { id: 'hall', name: 'The Long Hall', x0: 0, z0: 113, x1: 340, z1: 147, wall: 0xb9c39a, trim: 0xf7f1de, floor: 0xcf9a68, mat: 'boards' },
+  { id: 'living', name: 'The Rug Lands', x0: 0, z0: 150, x1: 185, z1: 290, wall: 0xe0b48c, trim: 0xfaf0e0, floor: 0xd6a273, mat: 'boards' },
   { id: 'kitchen', name: 'The Kitchen', x0: 188, z0: 150, x1: 340, z1: 290, wall: 0xf0d489, trim: 0xfffaf0, floor: 0xf1e6d2, mat: 'check' },
 ];
 export const roomAt = (x: number, z: number): Room => {
