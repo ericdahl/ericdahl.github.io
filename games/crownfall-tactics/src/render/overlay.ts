@@ -3,7 +3,7 @@ import { DX, DY, type BattleMap, type Dir } from '../sim/types';
 import { floorY } from './terrain';
 
 export type Layer = 'danger' | 'move' | 'range' | 'aim' | 'goal';
-const COLOR: Record<Layer, [string, number]> = { danger: ['#c23a5a', 0.16], move: ['#4fa8ff', 0.34], range: ['#ffc04a', 0.22], aim: ['#ff5a3c', 0.46], goal: ['#ffe68a', 0.3] };
+const COLOR: Record<Layer, [string, number]> = { danger: ['#c23a5a', 0.16], move: ['#3f9cff', 0.44], range: ['#ffc04a', 0.22], aim: ['#ff5a3c', 0.46], goal: ['#ffe68a', 0.3] };
 
 /** Tile highlights, the cursor, the path and the facing arrows. */
 export class Overlay {

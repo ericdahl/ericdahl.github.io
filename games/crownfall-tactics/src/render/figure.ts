@@ -64,6 +64,7 @@ export class Figure {
     else this.animal();
     this.root.scale.setScalar(this.scale);
     this.tall *= this.scale;
+    this.mat.color.setScalar(1.22);
     const col = ghost(this.tint);
     const add: [THREE.Object3D, THREE.Mesh][] = [];
     this.root.traverse((o) => {

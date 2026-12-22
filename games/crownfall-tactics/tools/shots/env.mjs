@@ -15,7 +15,7 @@ for (const f of ['alegreya', 'alegreya-sans', 'grenze-gotisch']) {
   const d = resolve(root, 'node_modules/@fontsource', f, 'files');
   const fam = { alegreya: 'Alegreya', 'alegreya-sans': 'Alegreya Sans', 'grenze-gotisch': 'Grenze Gotisch' }[f];
   if (!existsSync(d)) continue;
-  for (const w of ['400-normal', '500-normal', '700-normal', '800-normal', '400-italic', '500-italic', '700-italic']) {
+  for (const w of ['400-normal', '500-normal', '700-normal', '800-normal']) {
     const p = resolve(d, `${f}-latin-${w}.woff2`);
     if (existsSync(p)) GlobalFonts.registerFromPath(p, fam);
   }

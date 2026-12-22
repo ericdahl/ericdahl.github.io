@@ -16,7 +16,7 @@ export const MOODS: Record<Sky, Mood> = {
   day: { sun: '#fff0cf', sunPow: 2.9, dir: [-0.55, 1, 0.42], up: '#bcd9f2', down: '#7f8a5c', amb: 1.35, top: '#7fb4cc', low: '#e8dcb4', lift: [0.01, 0.01, 0.03], gain: [1.03, 1.0, 0.95], sat: 1.08, vig: 0.28, bloom: 0.35, lamps: 0.25, water: '#ffffff' },
   dawn: { sun: '#ffd3a8', sunPow: 2.6, dir: [0.8, 0.7, 0.4], up: '#b7c4ea', down: '#8a7a68', amb: 1.25, top: '#7d8fc0', low: '#f4c9a0', lift: [0.02, 0.01, 0.04], gain: [1.05, 0.98, 0.96], sat: 1.05, vig: 0.3, bloom: 0.5, lamps: 0.5, water: '#ffe6d0' },
   dusk: { sun: '#ffab66', sunPow: 2.9, dir: [-0.9, 0.62, 0.3], up: '#8a8ac8', down: '#6d5048', amb: 1.15, top: '#3d3566', low: '#e58a5a', lift: [0.03, 0.0, 0.05], gain: [1.08, 0.96, 0.92], sat: 1.08, vig: 0.38, bloom: 0.6, lamps: 0.9, water: '#f0b8a0' },
-  night: { sun: '#8fb0ff', sunPow: 1.25, dir: [0.5, 1, 0.35], up: '#4a5c9a', down: '#2c2a44', amb: 1.15, top: '#0c1230', low: '#2a3566', lift: [0.0, 0.01, 0.045], gain: [0.96, 0.98, 1.1], sat: 1.0, vig: 0.45, bloom: 0.8, lamps: 1.15, water: '#6d88c8', stars: true },
+  night: { sun: '#8fb0ff', sunPow: 1.25, dir: [0.5, 1, 0.35], up: '#5a6cac', down: '#37344f', amb: 1.4, top: '#0c1230', low: '#2a3566', lift: [0.0, 0.01, 0.045], gain: [0.96, 0.98, 1.1], sat: 1.0, vig: 0.45, bloom: 0.8, lamps: 1.15, water: '#6d88c8', stars: true },
   fog: { sun: '#dfe6d8', sunPow: 1.5, dir: [-0.3, 1, 0.5], up: '#c2d2cc', down: '#5c6a58', amb: 1.6, top: '#5f7a78', low: '#b4c2ae', lift: [0.03, 0.05, 0.05], gain: [0.95, 1.0, 0.96], sat: 0.82, vig: 0.35, bloom: 0.5, lamps: 0.9, water: '#a8c0b0', haze: '#a9bcae' },
   snow: { sun: '#fff4e4', sunPow: 2.3, dir: [-0.6, 0.9, 0.5], up: '#c4d8f6', down: '#8a94ae', amb: 1.35, top: '#8aa6c8', low: '#e6ecf4', lift: [0.01, 0.02, 0.05], gain: [0.98, 1.0, 1.05], sat: 0.95, vig: 0.28, bloom: 0.4, lamps: 0.5, water: '#dbe8f6' },
   storm: { sun: '#a9b8dc', sunPow: 1.5, dir: [0.4, 1, 0.55], up: '#6a7ca6', down: '#3a3f55', amb: 1.25, top: '#1b2338', low: '#4d5c7a', lift: [0.0, 0.015, 0.04], gain: [0.94, 0.99, 1.08], sat: 0.88, vig: 0.42, bloom: 0.6, lamps: 1, water: '#7f98c0' },
@@ -295,7 +295,7 @@ void main() {
     c *= 1.0 + 0.3 * lit;
     c *= 1.0 - 0.22 * cave;
     c = mix(c, c * vec3(0.2, 0.17, 0.26), ink * 0.85);
-    if (haze.a > 0.5) c = mix(c, haze.rgb, 0.12 + 0.3 * smoothstep(0.35, 0.8, n(uv * vec2(3.0, 6.0) + vec2(t * 0.05, t * 0.01))));
+    if (haze.a > 0.5) c = mix(c, haze.rgb, 0.07 + 0.24 * smoothstep(0.35, 0.8, n(uv * vec2(3.0, 6.0) + vec2(t * 0.05, t * 0.01))));
   }
   c += texture2D(b, uv).rgb * bloom;
   c = c * gain + lift * 0.35;

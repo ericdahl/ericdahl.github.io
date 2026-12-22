@@ -7,7 +7,7 @@ import { LIP, lipTexture, sideOfTerrain, sideTexture, topTexture, type SideKind 
 export const STEP = 0.4;
 export const wet = (t: Terrain) => t === 'water' || t === 'deep';
 /** Where feet go. */
-export const floorY = (m: BattleMap, x: number, y: number) => { const i = y * m.w + x; return m.height[i] * STEP - (m.terr[i] === 'water' ? 0.16 : m.terr[i] === 'marsh' ? 0.05 : 0); };
+export const floorY = (m: BattleMap, x: number, y: number) => { const i = y * m.w + x; return m.height[i] * STEP - (m.terr[i] === 'water' ? 0.16 : 0); };
 const bed = (m: BattleMap, i: number) => m.height[i] * STEP - (m.terr[i] === 'water' ? 0.24 : m.terr[i] === 'deep' ? 0.55 : m.terr[i] === 'lava' ? 0.16 : 0);
 
 interface Acc { pos: number[]; nor: number[]; uv: number[]; col: number[] }
@@ -155,7 +155,7 @@ function liquid(lava: boolean): THREE.ShaderMaterial {
         if (vE.z > 0.5) d = min(d, q.y); if (vE.w > 0.5) d = min(d, q.x);
         float edge = 0.09 + 0.06 * sin(t * 1.4 + (vW.x + vW.z) * 2.0) + (a - 0.5) * 0.12;
         float f = step(d, edge);
-        float glint = step(0.79, w) * 0.8;
+        float glint = step(0.83, w) * 0.55;
         if (rain > 0.0) { vec2 g = floor(vW.xz * 3.0); float k = h(g + floor(t * 2.2 + h(g) * 7.0)); vec2 l = fract(vW.xz * 3.0) - 0.5; float r = fract(t * 2.2 + h(g) * 7.0); if (k > 0.72 && abs(length(l) - r * 0.45) < 0.07) glint = max(glint, 0.5 * (1.0 - r)); }
         c = mix(c, foam, max(f * 0.85, glint * 0.6));
         gl_FragColor = vec4(c * light, mix(0.72, 0.93, max(vT.z, f)));`}

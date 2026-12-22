@@ -1,5 +1,8 @@
 import type { BattleMap, Prop, Terrain } from '../../sim/types';
+import { FOUR, winter } from './four';
 import { ONE } from './one';
+import { burning, THREE } from './three';
+import { TWO } from './two';
 
 const TERR: Record<string, Terrain> = {
   g: 'grass', d: 'dirt', r: 'road', s: 'stone', a: 'sand', w: 'water', '~': 'deep', m: 'marsh', n: 'snow', i: 'ice', p: 'wood', k: 'rock',
@@ -57,7 +60,9 @@ export function buildMap(s: MapSpec): BattleMap {
   return { id: s.id, name: s.name, w, h, height, terr, props, block, rain: s.rain };
 }
 
-export const MAPS: Readonly<Record<string, MapSpec>> = Object.fromEntries([...ONE].map((m) => [m.id, m]));
+export const MAPS: Readonly<Record<string, MapSpec>> = Object.fromEntries(
+  [...ONE, ...TWO, ...THREE, ...FOUR, burning(ONE[1]), winter(ONE[0], 'bank', 'One Bank')].map((m) => [m.id, m]),
+);
 export const mapSpec = (id: string): MapSpec => {
   const m = MAPS[id];
   if (!m) throw new Error(`No map ${id}`);
