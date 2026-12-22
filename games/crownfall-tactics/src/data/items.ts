@@ -2,7 +2,9 @@ import type { Item } from '../sim/types';
 
 const out: Record<string, Item> = {};
 const add = (id: string, name: string, slot: Item['slot'], tier: number, price: number, p: Partial<Item> & { desc: string }) => {
-  out[id] = { id, name, slot, tier, price, ...p };
+  // Later tiers cost less than their raw price, or nobody could dress six people a chapter.
+  const cut = slot === 'use' ? 1 : [1, 1, 1, 0.62, 0.5, 1][tier] ?? 1;
+  out[id] = { id, name, slot, tier, price: Math.round((price * cut) / 10) * 10, ...p };
 };
 
 // Knives: Attack and Speed together
@@ -96,6 +98,13 @@ add('charm3', 'Hourglass Pin', 'acc', 3, 2200, { immune: ['slow', 'stop'], sp: 1
 add('ring4', 'Lampblack Ring', 'acc', 4, 4200, { start: ['regen'], immune: ['doom'], desc: 'Starts with Regen. Immune to Doom.' });
 add('boots4', 'Long-road Boots', 'acc', 4, 4000, { mv: 2, jump: 1, desc: 'Move +2, Jump +1.' });
 add('penny', 'The Bent Penny', 'acc', 5, 0, { pa: 1, ma: 1, start: ['rise'], desc: 'It has stopped worse. Attack +1, Magic +1, and Second Wind.' });
+// Won from hunts, never sold
+add('tusk', 'Old Tusk', 'weapon', 5, 0, { kind: 'spear', wp: 7, range: [1, 2], pa: 1, inflict: { id: 'bleed', chance: 35 }, desc: 'The Sow of Tarn Wood broke it off in a tree. Reaches two tiles. Attack +1. May bleed.' });
+add('noose', 'Gallows Knot', 'acc', 5, 0, { ma: 2, ev: 8, immune: ['doom', 'silence'], desc: 'Magic +2, Evasion +8. Never Doomed or Silenced.' });
+add('widow', 'The Widow’s Coat', 'body', 5, 0, { kind: 'light', hp: 60, ev: 6, resist: ['frost'], desc: 'Bearskin, and a great deal of it. HP +60, Evasion +6. Halves frost.' });
+add('clapper', 'Bell Clapper', 'weapon', 5, 0, { kind: 'axe', wp: 12, hit: -5, inflict: { id: 'daze', chance: 25 }, desc: 'It came out of the quarry humming. May daze.' });
+add('reedcrown', 'Reed Crown', 'head', 5, 0, { kind: 'light', hp: 50, sp: 1, ma: 1, pa: 1, desc: 'HP +50, Speed +1, Attack +1, Magic +1.' });
+add('colours', 'The Old Colours', 'acc', 5, 0, { pa: 2, sp: 1, start: ['haste'], desc: 'The company’s first flag, worn as a scarf. Attack +2, Speed +1, and starts Hasted.' });
 // The bag
 add('salve', 'Salve', 'use', 1, 30, { desc: 'Restores 45 HP.' });
 add('salve2', 'Strong Salve', 'use', 2, 110, { desc: 'Restores 110 HP.' });

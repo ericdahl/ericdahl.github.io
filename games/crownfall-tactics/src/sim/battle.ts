@@ -415,6 +415,7 @@ function interrupt(b: Battle, t: Unit, ev: Ev[], spellsOnly = false): void {
 
 function hurt(b: Battle, t: Unit, n: number, ev: Ev[], by?: Unit, extra: Partial<Extract<Ev, { t: 'dmg' }>> = {}): void {
   if (!alive(t)) return;
+  if (t.floor) n = Math.min(n, Math.max(0, t.hp - t.floor));
   t.hp = Math.max(0, t.hp - n);
   const ko = t.hp === 0;
   ev.push({ t: 'dmg', u: t.id, by: by?.id, n, ko, ...extra });

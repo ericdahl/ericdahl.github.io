@@ -214,6 +214,8 @@ export interface Unit {
   from?: { x: number; y: number; dir: Dir };
   ai: AiKind;
   boss?: boolean;
+  /** Cannot be hurt below this until the story lets go. */
+  floor?: number;
   /** Weak and resisted elements for beasts. */
   weak?: Element[];
   strong?: Element[];

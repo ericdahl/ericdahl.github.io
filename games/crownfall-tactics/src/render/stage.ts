@@ -23,7 +23,7 @@ export const MOODS: Record<Sky, Mood> = {
   indoor: { sun: '#ffe3b8', sunPow: 1.9, dir: [-0.5, 1, 0.6], up: '#8f8aa8', down: '#5a4644', amb: 1.15, top: '#120d18', low: '#2b2030', lift: [0.02, 0.01, 0.03], gain: [1.04, 0.98, 0.94], sat: 1.02, vig: 0.42, bloom: 0.65, lamps: 1.0, water: '#c0b0d0' },
   forge: { sun: '#ffb98a', sunPow: 1.2, dir: [0.3, 1, 0.6], up: '#6d5a78', down: '#7a3a22', amb: 1.1, top: '#140a10', low: '#3d1a14', lift: [0.03, 0.005, 0.02], gain: [1.1, 0.95, 0.86], sat: 1.08, vig: 0.45, bloom: 0.9, lamps: 1.1, water: '#c08060' },
   crypt: { sun: '#a8c4d8', sunPow: 1.0, dir: [0.2, 1, 0.5], up: '#5a6c86', down: '#3a3440', amb: 1.1, top: '#07090f', low: '#1b2230', lift: [0.0, 0.015, 0.03], gain: [0.95, 1.0, 1.06], sat: 0.88, vig: 0.5, bloom: 0.85, lamps: 1.25, water: '#6d90a0' },
-  ember: { sun: '#ff8a5a', sunPow: 2.0, dir: [-0.7, 0.8, 0.4], up: '#5a4470', down: '#6d2c20', amb: 1.15, top: '#1a0d1c', low: '#8a3320', lift: [0.04, 0.0, 0.03], gain: [1.12, 0.94, 0.88], sat: 1.05, vig: 0.42, bloom: 0.8, lamps: 1.1, water: '#d08060' },
+  ember: { sun: '#ffb894', sunPow: 1.9, dir: [-0.7, 0.8, 0.4], up: '#7a6890', down: '#5a3c38', amb: 1.3, top: '#1c1024', low: '#8a3f2a', lift: [0.03, 0.0, 0.04], gain: [1.06, 0.97, 0.93], sat: 0.96, vig: 0.42, bloom: 0.8, lamps: 1.1, water: '#d08060' },
   lamp: { sun: '#ffe0a4', sunPow: 1.9, dir: [0.15, 1, 0.5], up: '#7a80b8', down: '#7a5c34', amb: 1.15, top: '#0a0c24', low: '#4a3a5c', lift: [0.02, 0.01, 0.05], gain: [1.08, 1.0, 0.94], sat: 1.05, vig: 0.42, bloom: 0.95, lamps: 1.0, water: '#c0b0d0', stars: true },
 };
 
