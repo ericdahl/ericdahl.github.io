@@ -39,7 +39,7 @@ export function slotPanel(ui: Gui, list: (Card | null)[], title: string, save: b
 }
 
 const SHOWS: { map: string; sky: Sky; at: [number, number]; zoom: number; put: [string, number, number, Dir, Anim?][] }[] = [
-  { map: 'ford', sky: 'dusk', at: [5.4, 8.2], zoom: 7.6, put: [['wren', 5, 8, 0], ['bastian', 4, 8, 0], ['pim', 6, 9, 0], ['ilse', 6, 8, 0], ['osric', 3, 9, 3], ['wick', 5, 9, 0], ['lucan', 7, 9, 1], ['sable', 4, 10, 3]] },
+  { map: 'ford', sky: 'dawn', at: [5.2, 8.6], zoom: 7.4, put: [['wren', 5, 8, 0], ['bastian', 4, 8, 0], ['pim', 6, 9, 0], ['ilse', 6, 8, 0], ['osric', 3, 9, 3], ['wick', 5, 9, 0], ['lucan', 7, 9, 1], ['sable', 4, 10, 3]] },
   { map: 'corrin', sky: 'ember', at: [9, 8], zoom: 8.6, put: [['wren', 9, 9, 0], ['bastian', 10, 9, 0], ['harrod', 6, 8, 3], ['ysolde', 11, 7, 1], ['cassian', 8, 5, 0]] },
   { map: 'greatlamp', sky: 'lamp', at: [7, 8], zoom: 8.6, put: [['wren', 7, 9, 0], ['ismene', 7, 5, 0], ['wick', 6, 10, 0], ['sable', 9, 9, 1], ['lucan', 5, 9, 3]] },
 ];
@@ -53,15 +53,16 @@ export class Title implements Screen {
     const best = Math.max(0, ...this.list.map((c) => c?.save.won ?? 0)), sh = SHOWS[best >= 15 ? 2 : best >= 9 ? 1 : 0], b = app.board;
     b.setMap(buildMap(mapSpec(sh.map)), sh.sky);
     for (const [id, x, y, d, a] of sh.put) { const p = CAST[id], n = b.spawn(id, p.name, p.look, p.job, companion(id, 1).eq, 0, x, y, d); if (a) { n.fig.hold = a; n.fig.anim = a; } }
-    const st = b.stage; st.look(sh.at[0], sh.at[1], true); st.zoom = st.zoomTo = sh.zoom; st.shift = { x: 0.2, y: -0.02 }; st.pitch = 0.5;
+    const st = b.stage; st.look(sh.at[0], sh.at[1], true); st.zoom = st.zoomTo = sh.zoom;
     app.sound.music('title');
   }
+  enter(): void { const st = this.app.board.stage; st.setShift(0.2, 0.0); st.pitch = 0.5; }
   leave(): void { const s = this.app.board.stage; s.pitch = 0.66; s.shift = { x: 0, y: 0 }; s.yaw = s.yawTo = Math.PI / 4; }
   update(dt: number): void { this.t += dt; const s = this.app.board.stage; s.yaw = s.yawTo = Math.PI / 4 + Math.sin(this.t * 0.07) * 0.32; }
   draw(ui: Gui): void {
     const g = ui.g, W = ui.W, H = ui.H;
-    const f = g.createLinearGradient(0, 0, W * 0.62, 0); f.addColorStop(0, 'rgba(10,9,20,0.86)'); f.addColorStop(0.6, 'rgba(10,9,20,0.45)'); f.addColorStop(1, 'rgba(10,9,20,0)');
-    g.fillStyle = f; g.fillRect(0, 0, W * 0.62, H);
+    const f = g.createLinearGradient(0, 0, W * 0.54, 0); f.addColorStop(0, 'rgba(10,9,20,0.84)'); f.addColorStop(0.55, 'rgba(10,9,20,0.4)'); f.addColorStop(1, 'rgba(10,9,20,0)');
+    g.fillStyle = f; g.fillRect(0, 0, W * 0.54, H);
     const x = Math.max(36, W * 0.06), y = H * 0.27, in1 = Math.min(1, this.t * 0.9);
     g.save(); g.globalAlpha = in1;
     // The penny, bent

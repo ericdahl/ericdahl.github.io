@@ -4,7 +4,7 @@ import type { Ctx } from '../render/canvas';
 import { Board } from './board';
 import type { Sound } from '../audio/sound';
 
-export interface Screen { update(dt: number): void; draw(ui: Gui): void; leave?(): void; /** Covers everything, so the 3D scene need not be drawn. */ flat?: boolean }
+export interface Screen { update(dt: number): void; draw(ui: Gui): void; leave?(): void; /** Called once it is the screen, to set the camera. */ enter?(): void; /** Covers everything, so the 3D scene need not be drawn. */ flat?: boolean }
 export interface Settings { music: number; sfx: number; speed: number; crisp: boolean; hints: boolean; shake: boolean }
 export const DEFAULTS: Settings = { music: 0.6, sfx: 0.8, speed: 1, crisp: false, hints: true, shake: true };
 export interface Store { get(k: string): string | null; set(k: string, v: string): boolean; del(k: string): void }
@@ -37,7 +37,7 @@ export class App {
   /** Resolves after `s` seconds of game time; zero means next frame. */
   wait(s: number): Promise<void> { return new Promise((go) => this.waits.push({ t: s, go })); }
 
-  show(s: Screen): void { this.screen?.leave?.(); this.board.stage.shift = { x: 0, y: 0 }; this.board.stage.dark = 0; this.board.stage.pitch = 0.66; this.screen = s; }
+  show(s: Screen): void { this.screen?.leave?.(); this.board.stage.shift = { x: 0, y: 0 }; this.board.stage.dark = 0; this.board.stage.pitch = 0.66; this.screen = s; s.enter?.(); }
   /** Darken, swap, and lighten again. */
   async cut(f: () => void | Promise<void>): Promise<void> {
     this.shadeTo = 1;

@@ -113,6 +113,7 @@ export class Scene implements Screen {
     void this.hand.run(src, () => this.gone).then(() => { if (!this.gone) done(this.hand.picks); });
   }
   leave(): void { this.gone = true; }
+  enter(): void { this.app.board.stage.setShift(0, 0.07); }
   update(): void { /* the script drives itself */ }
   draw(ui: Gui): void {
     this.app.board.draw(ui, {});

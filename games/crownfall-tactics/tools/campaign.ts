@@ -15,7 +15,7 @@ const LINES = [['pugilist', 'vanguard', 'recruit'], ['kindler', 'apothecary'], [
 
 function outfitAll(s: Save, squad: Char[]): void {
   for (const c of squad) {
-    const want = WANT[c.id] ?? LINES[Number(c.id.slice(1)) % LINES.length];
+    const want = WANT[c.id] ?? LINES[Number(c.id.slice(4)) % LINES.length];
     const j = want.find((q) => jobsFor(c).includes(q) && unlocked(c, q));
     if (j && j !== c.job) setJob(s, c, j);
     suggest(c);

@@ -39,7 +39,7 @@ export class Reckoning implements Screen {
       ui.bar(tx, py + 27, tw - 4, 6, (at % 100) / 100, INK.gold);
       const jl = p.jl > p.jl0 && a >= 1;
       ui.text(p.jp ? `${job(p.job).name} +${Math.round(p.jp * a)} JP${jl ? `, now level ${p.jl}` : ''}` : 'Watched the wagon', tx, py + 48, { size: 13.5, color: jl ? '#bfe3ff' : INK.dim, max: tw * 0.55 });
-      const note = p.hurt ? 'Hurt: sits out the next one' : p.opened.length && a >= 1 ? `Can now be a ${p.opened.map((j) => job(j).name).join(' or ')}` : p.kills ? `${p.kills} felled` : '';
+      const note = p.hurt ? (c ? 'Hurt: sits out the next one' : 'Buried here') : p.opened.length && a >= 1 ? `Can now be a ${p.opened.map((j) => job(j).name).join(' or ')}` : p.kills ? `${p.kills} felled` : '';
       if (note) ui.text(note, tx + tw - 4, py + 48, { size: 13.5, align: 'right', color: p.hurt ? INK.bad : p.opened.length ? INK.gold : INK.dim, max: tw * 0.45 });
       if (lv > p.lv0 && this.snd <= i) { this.snd = i + 1; this.app.sound.play('win_small'); }
     });

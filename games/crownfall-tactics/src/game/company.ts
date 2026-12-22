@@ -42,7 +42,7 @@ export const MAX_COMPANY = 16;
 
 export function newSave(diff: Diff, seed: number): Save {
   const s: Save = { v: 1, rng: seed >>> 0 || 7, diff, chars: [companion('wren', 1), companion('bastian', 2), companion('pim', 1)], stash: { salve: 6, salts: 2, tonic: 1, purge: 2, knife1: 1, cap1: 1 }, marks: 200, won: 0, hunts: [], at: 'ford', flags: {}, hands: { made: -1, list: [] }, fallen: [], time: 0, battles: 0, nextId: 1 };
-  for (const j of ['recruit', 'recruit']) s.chars.push(recruitChar(`h${s.nextId++}`, s, 1, j));
+  for (const j of ['recruit', 'recruit']) s.chars.push(recruitChar(`hand${s.nextId++}`, s, 1, j));
   return s;
 }
 
@@ -143,7 +143,7 @@ export function hands(s: Save): Char[] {
     const pool = ['recruit', 'apothecary', ...(s.won >= 3 ? ['vanguard', 'ranger', 'kindler', 'lampwright'] : []), ...(s.won >= 6 ? ['pugilist', 'cutpurse', 'envoy'] : []), ...(s.won >= 10 ? ['hourkeeper', 'hexer', 'lancer', 'waywarden'] : [])];
     for (let i = 0; i < 4; i++) {
       const j = i < 2 ? ['recruit', 'apothecary'][i] : pick(s, pool);
-      const c = recruitChar(`h${s.nextId++}`, s, Math.max(1, lv - (i % 2)), j);
+      const c = recruitChar(`hand${s.nextId++}`, s, Math.max(1, lv - (i % 2)), j);
       seasoned(c, j);
       s.hands.list.push(c);
     }

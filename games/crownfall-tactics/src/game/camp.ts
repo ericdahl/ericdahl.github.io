@@ -12,11 +12,13 @@ import { SLOTS, costOf, dismiss, dress, equip, jobsFor, learn, levelIn, missing,
 
 type Tab = 'kit' | 'learn' | 'habits' | 'jobs';
 const TABS: [Tab, string][] = [['kit', 'Gear'], ['learn', 'Learn'], ['habits', 'Loadout'], ['jobs', 'Jobs']];
-const SPOTS: [number, number, Dir][] = [[4, 4, 0], [6, 5, 1], [4, 5, 0], [6, 3, 1], [5, 6, 2], [3, 5, 3], [7, 4, 1], [3, 6, 3], [6, 6, 2], [7, 6, 1], [4, 7, 2], [8, 5, 1], [6, 7, 2], [5, 2, 0], [3, 3, 3], [8, 7, 1]];
+const SPOTS: [number, number, Dir][] = [[4, 4, 3], [6, 3, 1], [5, 3, 0], [4, 3, 3], [6, 4, 1], [3, 4, 3], [7, 3, 1], [3, 5, 3], [7, 4, 1], [5, 2, 0], [2, 3, 3], [8, 4, 1], [4, 2, 0], [6, 2, 0], [2, 5, 3], [8, 2, 1]];
+/** Where whoever you are talking to comes and stands. */
+const FRONT: [number, number] = [5, 6];
 const SLOTNAME: Record<Slot, string> = { weapon: 'Weapon', off: 'Off hand', head: 'Head', body: 'Body', acc: 'Charm' };
 
 /** Stand the whole company round the fire. */
-export function pitch(app: App, s: Save, sky: Sky = 'night'): void {
+export function pitch(app: App, s: Save, sky: Sky = 'dusk'): void {
   const b = app.board;
   b.setMap(buildMap(mapSpec('camp')), sky);
   s.chars.forEach((c, i) => { const [x, y, d] = SPOTS[i % SPOTS.length]; const a = b.spawn(c.id, c.name, c.look, c.job, c.eq, 0, x, y, d); if (c.hurt) { a.fig.hold = 'kneel'; a.fig.anim = 'kneel'; } });
@@ -36,16 +38,21 @@ export class Camp implements Screen {
   constructor(private app: App, private s: Save, private done: () => void) {
     this.who = s.chars[0].id;
     pitch(app, s);
-    app.board.stage.shift = { x: 0.34, y: 0.02 };
     app.sound.music('camp');
     this.focus();
   }
-  leave(): void { this.app.board.stage.shift = { x: 0, y: 0 }; }
+  enter(): void { this.app.board.stage.setShift(0.36, -0.06); }
   update(): void { /* nothing moves on its own */ }
   private get c(): Char { return this.s.chars.find((q) => q.id === this.who) ?? this.s.chars[0]; }
   private focus(): void {
-    const a = this.app.board.actors.get(this.who);
-    if (a) { this.app.board.stage.look(a.x, a.y); this.app.board.stage.zoomTo = 4.6; }
+    const b = this.app.board;
+    this.s.chars.forEach((c, i) => {
+      const a = b.actors.get(c.id);
+      if (!a) return;
+      const [x, y, d] = c.id === this.who ? [...FRONT, 0 as Dir] : SPOTS[i % SPOTS.length];
+      if (a.x !== x || a.y !== y) { a.x = x; a.y = y; a.h = b.at(x, y).y; a.fig.face(d, true); if (c.id === this.who) b.fx.puff(b.at(x, y), 5); }
+    });
+    b.stage.look(FRONT[0] - 0.4, FRONT[1] - 0.4); b.stage.zoomTo = 4.6;
     this.slot = null; this.part = null; this.learnJob = this.c.job; this.jobPick = this.c.job; this.sure = '';
   }
   private redress(): void {
@@ -115,7 +122,7 @@ export class Camp implements Screen {
   private kit(ui: Gui, c: Char, r: Rect): void {
     const { s } = this;
     let hoverStats: Stats | undefined;
-    const slotY = r.y + 82, rh = 34;
+    const slotY = r.y + 94, rh = 34;
     const lw = this.slot ? r.w * 0.45 : r.w;
     SLOTS.forEach((sl, i) => {
       const y = slotY + i * (rh + 4), it = c.eq[sl] ? item(c.eq[sl]!) : undefined, q = { x: r.x, y, w: lw, h: rh };
@@ -175,7 +182,7 @@ export class Camp implements Screen {
     const kinds: ['second' | PassiveKind, string, string][] = [['second', 'Second skills', 'Carry the skills of another job you know.'], ['reaction', 'Reaction', 'What you do when hurt. Fires on a roll of Nerve.'], ['support', 'Support', 'Always working.'], ['move', 'Movement', 'How you get about.']];
     const rh = 50, nm = (k: 'second' | PassiveKind) => (k === 'second' ? (c.second ? job(c.second).set : undefined) : c[k] ? PASSIVES[c[k]!].name : undefined);
     const lw = this.part ? r.w * 0.44 : r.w;
-    ui.text(`${j.set}, from ${j.name}`, r.x + 12, r.y + 18, { size: 17, weight: 700 }); ui.text('Always carried', r.x + lw - 10, r.y + 18, { size: 13, align: 'right', color: INK.dim, max: lw * 0.4 });
+    ui.text(`${j.set}, from ${j.name}`, r.x + 12, r.y + 18, { size: 17, weight: 700 }); if (!this.part) ui.text('Always carried', r.x + lw - 10, r.y + 18, { size: 13, align: 'right', color: INK.dim, max: lw * 0.4 });
     kinds.forEach(([k, t, d], i) => {
       const q = { x: r.x, y: r.y + 34 + i * (rh + 6), w: lw, h: rh }, z = ui.zone(`h-${k}`, q), on = this.part === k;
       ui.g.fillStyle = on ? 'rgba(240,197,106,0.26)' : z.hot ? 'rgba(240,197,106,0.14)' : 'rgba(255,255,255,0.045)'; ui.round(q, 4); ui.g.fill();

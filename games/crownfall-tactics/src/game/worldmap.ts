@@ -47,10 +47,10 @@ export class WorldMap implements Screen {
   draw(ui: Gui): void {
     const { s } = this, g = ui.g, W = ui.W, H = ui.H, side = 304;
     g.fillStyle = '#2b2430'; g.fillRect(0, 0, W, H);
-    const mw = W - side - 12, k = Math.max(mw / MW, (H - 0) / MH * 0.9), ox = Math.min(0, (mw - MW * k) / 2) + 0, oy = (H - MH * k) / 2;
+    const mw = W - side, k = Math.max(mw / MW, H / MH), ox = Math.min(0, (mw - MW * k) / 2) + 0, oy = (H - MH * k) / 2;
     g.save(); g.beginPath(); g.rect(0, 0, W - side, H); g.clip();
     // Follow the company a little when the sheet is wider than the window
-    const pan = Math.max(mw - MW * k, Math.min(0, mw / 2 - this.at.x * k)), px = MW * k > mw ? pan : ox;
+    const pan = Math.max(mw - MW * k, Math.min(0, mw / 2 - (this.road ? this.at.x : (this.at.x + node(this.pick).x) / 2) * k)), px = MW * k > mw ? pan : ox;
     this.zoomT += (px - this.zoomT) * Math.min(1, ui.dt * 5) || 0;
     const X = MW * k > mw ? this.zoomT : ox;
     g.translate(X, oy); g.scale(k, k);

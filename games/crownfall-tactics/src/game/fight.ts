@@ -1,6 +1,7 @@
 import { ability } from '../data/abilities';
 import { ITEMS } from '../data/items';
 import { JOBS } from '../data/jobs';
+import { CAST } from '../data/story/cast';
 import { bestFacing, think } from '../sim/ai';
 import {
   advance, alive, areaTiles, assess, at, blockedBy, canUndo, chargeOf, endTurn, hostile, moveTiles, moveUnit, mpCost, pathTo, reaches, round, skillSets, status, targetsAt, timeline, undoMove, unit, unitAt, useAbility, validAim, moveOf, sight, clauseMet,
@@ -36,7 +37,7 @@ export interface FightSetup {
 }
 
 export const goalText = (g: Goal, b: Battle): string => {
-  const nm = (id: string) => b.units.find((u) => u.id === id)?.name ?? 'the leader';
+  const nm = (id: string) => b.units.find((u) => u.id === id)?.name ?? CAST[id]?.short ?? 'the leader';
   switch (g.t) {
     case 'rout': return 'Defeat every foe';
     case 'slay': return `Defeat ${nm(g.id)}`;

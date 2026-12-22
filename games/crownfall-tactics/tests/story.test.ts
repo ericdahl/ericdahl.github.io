@@ -40,6 +40,9 @@ function checkScript(where: string, src: string | undefined, bad: string[], ids:
 }
 
 describe('the story', () => {
+  it('never gives a foe the name-tag of someone in the company', () => {
+    for (const e of STORY) for (const f of [...e.foes, ...(e.cues ?? []).flatMap((c) => c.add ?? [])]) { expect(f.id).not.toMatch(/^hand\d/); expect(['wren', 'bastian', 'pim', 'ilse', 'osric', 'wick', 'sable'].includes(f.id) && e.n > 9, `${e.id}/${f.id}`).toBe(false); }
+  });
   it('stands everyone somewhere they can stand', () => {
     const bad: string[] = [];
     for (const e of STORY) {

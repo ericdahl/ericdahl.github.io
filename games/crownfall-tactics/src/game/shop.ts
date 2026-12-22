@@ -24,14 +24,14 @@ export class Shop implements Screen {
     const m = mapSpec('market');
     app.board.setMap(buildMap(m), 'dusk');
     const b = app.board, st = b.stage;
-    st.zoom = st.zoomTo = 6.5; st.look(9.4, 4.6, true); st.shift = { x: 0.33, y: 0 }; st.yaw = st.yawTo = Math.PI / 4;
+    st.zoom = st.zoomTo = 6.5; st.look(9.4, 4.6, true); st.yaw = st.yawTo = Math.PI / 4;
     b.spawn('keep', '', { body: 'human', skin: '#d69c70', hair: '#7a4a26', style: 'bald', beard: 'full', c1: '#8a5c35', c2: '#d9a441', scale: 1.08 }, 'recruit', {}, 0, 9, 4, 0);
     const w = s.chars[0]; b.spawn('wren', '', w.look, w.job, w.eq, 0, 9, 6, 2);
-    b.spawn('b', '', s.chars[1].look, s.chars[1].job, s.chars[1].eq, 0, 10, 7, 2);
+    b.spawn('b', '', s.chars[1].look, s.chars[1].job, s.chars[1].eq, 0, 8, 5, 3);
     this.line = KEEP[s.battles % KEEP.length];
     app.sound.music('town');
   }
-  leave(): void { this.app.board.stage.shift = { x: 0, y: 0 }; }
+  enter(): void { this.app.board.stage.setShift(0.33, 0); }
   update(): void { /* still life */ }
   draw(ui: Gui): void {
     const { s } = this, W = ui.W, H = ui.H, w = Math.min(690, W - 250), h = H - 24, x = 12;
@@ -73,7 +73,7 @@ export class Shop implements Screen {
       });
     }
     const by = r.y + r.h - 38, price = sell ? sellPrice(it) : it.price;
-    if (ui.button('s-go', { x, y: by, w: it.slot === 'use' && !sell ? w * 0.6 : w, h: 36 }, `${sell ? 'Sell' : 'Buy'} for ${price}`, { primary: true, off: !sell && s.marks < price, sound: 'coin' }) || k >= 0 && !ui.p.touch) this.deal(it, 1, sell);
+    if (ui.button('s-go', { x, y: by, w: it.slot === 'use' && !sell ? w * 0.6 : w, h: 36 }, `${sell ? 'Sell' : 'Buy'} for ${price}`, { primary: true, off: !sell && s.marks < price, sound: 'coin' }) || (k >= 0 && ui.keyed)) this.deal(it, 1, sell);
     if (it.slot === 'use' && !sell && ui.button('s-5', { x: x + w * 0.6 + 6, y: by, w: w * 0.4 - 6, h: 36 }, `Five, ${price * 5}`, { off: s.marks < price * 5, sound: 'coin', size: 15 })) this.deal(it, 5, false);
   }
   private deal(it: Item, n: number, sell: boolean): void {
