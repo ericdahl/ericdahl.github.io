@@ -1,6 +1,6 @@
 import type { BattleMap, Prop, Terrain } from '../../sim/types';
 import { CAMP } from './camp';
-import { FOUR, winter } from './four';
+import { FOUR, unlit, winter } from './four';
 import { ONE } from './one';
 import { burning, THREE } from './three';
 import { TWO } from './two';
@@ -14,7 +14,7 @@ const TERR: Record<string, Terrain> = {
 export const TALL: Record<string, number> = {
   oak: 9, pine: 10, dead: 8, birch: 9, willow: 9, bush: 2, rock: 3, boulder: 4, barrel: 2, crate: 3, crates: 4, stall: 5, cart: 4, well: 4, fountain: 5, windmill: 16,
   haystack: 3, tomb: 3, statue: 7, pillar: 8, broken: 4, lamp: 6, brazier: 3, tent: 5, wall: 5, fence: 2, table: 2, throne: 5, pew: 2, altar: 3, anvil: 2,
-  crucible: 5, press: 5, greatlamp: 14, bell: 7, mast: 12, crane: 11, boat: 2, stump: 1, sarcophagus: 3, shelf: 5, wreck: 4, cage: 5, stack: 6,
+  crucible: 5, press: 5, greatlamp: 14, darklamp: 14, bell: 7, mast: 12, crane: 11, boat: 2, stump: 1, sarcophagus: 3, shelf: 5, wreck: 4, cage: 5, stack: 6,
   // walk through
   grass: 0, flowers: 0, reeds: 0, lily: 0, banner: 0, candle: 0, bones: 0, puddle: 0, rug: 0, mushrooms: 0, torch: 0, pebbles: 0, wheat: 0, chain: 0, web: 0, snowdrift: 0, leaves: 0, icicle: 0, vines: 0,
 };
@@ -62,7 +62,7 @@ export function buildMap(s: MapSpec): BattleMap {
 }
 
 export const MAPS: Readonly<Record<string, MapSpec>> = Object.fromEntries(
-  [...ONE, ...TWO, ...THREE, ...FOUR, CAMP, burning(ONE[1]), winter(ONE[0], 'bank', 'One Bank')].map((m) => [m.id, m]),
+  [...ONE, ...TWO, ...THREE, ...FOUR, CAMP, burning(ONE[1]), winter(ONE[0], 'bank', 'One Bank'), unlit(FOUR)].map((m) => [m.id, m]),
 );
 export const mapSpec = (id: string): MapSpec => {
   const m = MAPS[id];

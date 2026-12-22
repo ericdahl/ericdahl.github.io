@@ -5,12 +5,17 @@
  */
 export type Inst = 'lute' | 'flute' | 'strings' | 'horn' | 'bass' | 'choir' | 'bell' | 'harp' | 'fiddle' | 'pulse' | 'drum' | 'snare' | 'shake' | 'tom' | 'clang';
 export interface Part { inst: Inst; vol: number; pan?: number; notes?: string; chords?: string; /** Beats and chord steps: "0 1 2 1" plays the chord as a pattern, one step each `every` beats. */ arp?: string; every?: number; oct?: number; beat?: string; short?: number }
-export interface Tune { bpm: number; bar: number; loop: boolean; parts: Part[]; wet?: number }
+export interface Tune { bpm: number; bar: number; loop: boolean; parts: Part[]; wet?: number; /** More to play before it comes round again. */ then?: Part[] }
 
 // The penny's tune: up a fourth, up a third, and down again by step.
 const PENNY = 'a4:2 d5:1 | f5:1.5 e5:.5 d5:1 | e5:2 c5:1 | g4:3 | d5:2 bb4:1 | c5:1.5 bb4:.5 a4:1 | bb4:1 a4:1 g4:1 | a4:3 | a4:2 d5:1 | f5:1.5 g5:.5 a5:1 | g5:2 e5:1 | d5:1.5 c5:.5 bb4:1 | d5:1 c5:1 bb4:1 | a4:1 c#5:1 e5:1 | d5:3 | d5:3';
 const PENNY_CH = 'Dm:6 C:6 Bb:3 F:3 Gm:3 A:3 Dm:3 F:3 C:3 Gm:3 Bb:3 A:3 Dm:6';
 const rep = (s: string, n: number) => Array.from({ length: n }, () => s).join(' ');
+
+const BAT = 'Bb:4 C:4 Am:4 Dm:4 Gm:4 Am:4 Bb:4 A:4 Bb:4 C:4 F:4 Dm:4 Gm:4 Bb:4 A:8';
+const RIDE = 'Eb:12 F:12 Gm:12 Dm:12 Eb:12 Cm:12 Ab:12 D:12';
+const RIDE_T = 'g4:3 bb4:3 | eb5:4 d5:2 | c5:3 a4:3 | c5:4 f5:2 | d5:3 bb4:3 | g4:6 | a4:3 d5:3 | f5:6 | eb5:3 g5:3 | bb5:4 g5:2 | g5:3 eb5:3 | c5:4 eb5:2 | c5:3 eb5:3 | ab5:4 g5:2 | f#5:3 d5:3 | a5:6';
+const DOOM = 'Fm:8 Cm:8 Db:8 G:8 Fm:8 Ab:8 Db:4 Fm:4 G:8';
 
 export const TUNES: Record<string, Tune> = {
   title: {
@@ -62,6 +67,10 @@ export const TUNES: Record<string, Tune> = {
       { inst: 'drum', vol: 0.3, beat: rep('x......x........', 8) }, { inst: 'clang', vol: 0.1, pan: 0.5, beat: rep('........x.......', 8) },
       { inst: 'fiddle', vol: 0.16, pan: 0.3, notes: 'r:16 a5:3 bb5:1 | a5:4 | g5:2 f5:2 | e5:4' },
     ],
+    then: [
+      { inst: 'pulse', vol: 0.24, pan: -0.15, chords: 'Bb:8 Gm:8 Eb:8 A:8', arp: '0 0 2 0 3 0 2 1', every: 0.5, oct: 2, short: 0.6 }, { inst: 'strings', vol: 0.24, chords: 'Bb:8 Gm:8 Eb:8 A:8', oct: 3 },
+      { inst: 'fiddle', vol: 0.2, pan: 0.3, notes: 'd5:4 | f5:3 d5:1 | bb4:4 | g4:2 bb4:2 | g5:4 | eb5:2 d5:2 | c#5:4 | e5:4' }, { inst: 'drum', vol: 0.3, beat: rep('x......x........', 8) },
+    ],
   },
   sad: {
     bpm: 58, bar: 3, loop: true, wet: 0.5, parts: [
@@ -84,6 +93,13 @@ export const TUNES: Record<string, Tune> = {
       { inst: 'bass', vol: 0.5, chords: 'Dm:8 C:4 Dm:4 Dm:8 Bb:4 A:4 Dm:4 F:4 C:4 Gm:4 Bb:4 C:4 Dm:8 Gm:4 Dm:4 Bb:4 F:4 Gm:4 Dm:4 A:8', arp: '0 r 0 2', every: 0.5, oct: 2, short: 0.6 },
       { inst: 'drum', vol: 0.5, beat: rep('x...x.x.x...x...', 24) }, { inst: 'snare', vol: 0.2, pan: 0.1, beat: rep('....x.......x.xx', 24) }, { inst: 'shake', vol: 0.12, pan: 0.45, beat: rep('x.x.x.x.x.x.x.x.', 24) },
     ],
+    then: [
+      { inst: 'harp', vol: 0.36, pan: -0.25, chords: BAT, arp: '0 2 4 3 5 4 3 2', every: 0.5, oct: 3 }, { inst: 'strings', vol: 0.24, chords: BAT, oct: 3 },
+      { inst: 'flute', vol: 0.36, pan: 0.2, notes: 'd5:2 f5:1 d5:1 | e5:2 g5:1 e5:1 | c5:3 a4:1 | d5:2 a4:2 | bb4:2 d5:1 g5:1 | e5:2 c5:2 | d5:1 f5:1 bb5:2 | a5:2 e5:1 c#5:1 | r:32' },
+      { inst: 'horn', vol: 0.4, pan: 0.15, notes: 'r:32 | f4:1.5 d4:.5 f4:1 bb4:1 | g4:2 e4:1 c5:1 | a4:1.5 c5:.5 a4:2 | f4:1 e4:1 d4:2 | g4:1 bb4:1 d5:1 bb4:1 | f5:2 d5:2 | e5:3 c#5:1 | a4:4' },
+      { inst: 'bass', vol: 0.48, chords: BAT, arp: '0 r r 0 2 r', every: 0.5, oct: 2, short: 0.8 },
+      { inst: 'drum', vol: 0.42, beat: `${rep('x.......x.......', 8)} ${rep('x...x.x.x...x...', 8)}` }, { inst: 'snare', vol: 0.18, pan: 0.1, beat: `${rep('................', 8)} ${rep('....x.......x...', 7)} x.x.x.x.xxxxxxxx` }, { inst: 'shake', vol: 0.12, pan: 0.45, beat: rep('..x...x...x...x.', 16) },
+    ],
   },
   battle2: {
     bpm: 372, bar: 6, loop: true, wet: 0.2, parts: [
@@ -94,6 +110,13 @@ export const TUNES: Record<string, Tune> = {
       { inst: 'bass', vol: 0.5, chords: 'Gm:12 Eb:6 F:6 Gm:12 Cm:6 D:6 Gm:12 Bb:6 F:6 Eb:6 F:6 Gm:6 D:6 Eb:12 Bb:12 Cm:12 D:12', arp: '0 r 0 2 r 0', every: 1, oct: 2, short: 0.6 },
       { inst: 'drum', vol: 0.48, beat: rep('x.....x.x...', 24) }, { inst: 'tom', vol: 0.3, pan: -0.2, beat: rep('....x.....x.', 24) }, { inst: 'shake', vol: 0.12, pan: 0.45, beat: rep('x.x.x.x.x.x.', 24) },
     ],
+    then: [
+      { inst: 'lute', vol: 0.36, pan: -0.25, chords: `${RIDE} ${RIDE}`, arp: '0 2 3 4 3 2', every: 1, oct: 3 }, { inst: 'strings', vol: 0.22, chords: `${RIDE} ${RIDE}`, oct: 3 },
+      { inst: 'flute', vol: 0.34, pan: 0.2, notes: `${RIDE_T} r:96` }, { inst: 'fiddle', vol: 0.3, pan: 0.25, notes: `r:96 ${RIDE_T}` },
+      { inst: 'horn', vol: 0.32, pan: 0.1, notes: 'r:96 eb4:6 | g4:6 | f4:6 | a4:6 | g4:6 | bb4:6 | a4:6 | d5:3 a4:3 | bb4:6 | g4:6 | g4:6 | eb4:6 | eb4:6 | c5:6 | a4:6 | f#4:6' },
+      { inst: 'bass', vol: 0.48, chords: `${RIDE} ${RIDE}`, arp: '0 r r 2 r 0', every: 1, oct: 2, short: 0.7 },
+      { inst: 'drum', vol: 0.42, beat: `${rep('x.....x.....', 16)} ${rep('x.....x.x...', 16)}` }, { inst: 'tom', vol: 0.26, pan: -0.2, beat: `${rep('............', 16)} ${rep('....x.....x.', 16)}` }, { inst: 'shake', vol: 0.12, pan: 0.45, beat: rep('x.x.x.x.x.x.', 32) },
+    ],
   },
   boss: {
     bpm: 150, bar: 4, loop: true, wet: 0.26, parts: [
@@ -102,6 +125,12 @@ export const TUNES: Record<string, Tune> = {
       { inst: 'horn', vol: 0.4, pan: 0.2, notes: 'r:32 | g3:1.5 c4:.5 c4:2 | eb4:1.5 d4:.5 c4:2 | eb4:1 f4:1 ab4:1 g4:1 | d4:2 g4:2 | c5:1.5 g4:.5 eb4:2 | g4:1.5 f4:.5 eb4:1 d4:1 | c4:1 eb4:1 ab4:1 c5:1 | b4:3 g4:1' },
       { inst: 'strings', vol: 0.22, chords: rep('Cm:8 Ab:4 G:4', 4), oct: 3 }, { inst: 'bass', vol: 0.5, chords: rep('Cm:8 Ab:4 G:4', 4), arp: '0', every: 1, oct: 2, short: 0.7 },
       { inst: 'drum', vol: 0.55, beat: rep('x..x..x.x..x..x.', 16) }, { inst: 'tom', vol: 0.34, pan: -0.25, beat: rep('......x.....x.xx', 16) }, { inst: 'snare', vol: 0.2, beat: rep('....x.......x...', 16) }, { inst: 'clang', vol: 0.12, pan: 0.4, beat: rep('x...............................', 8) },
+    ],
+    then: [
+      { inst: 'pulse', vol: 0.28, pan: -0.2, chords: DOOM, arp: '0 0 3 0 2 0 1 0', every: 0.5, oct: 2, short: 0.6 }, { inst: 'strings', vol: 0.26, chords: DOOM, oct: 3 },
+      { inst: 'choir', vol: 0.36, pan: 0.1, notes: 'ab4:4 | f4:2 ab4:2 | g4:4 | eb4:4 | ab4:3 f4:1 | db5:4 | b4:4 | d5:2 b4:2 | c5:3 ab4:1 | f5:4 | eb5:3 c5:1 | ab4:4 | f4:2 ab4:2 | c5:2 f5:2 | g5:4 | g5:2 d5:1 b4:1' },
+      { inst: 'horn', vol: 0.34, pan: 0.2, notes: 'r:32 | f3:2 ab3:2 | c4:3 f4:1 | eb4:4 | c4:2 eb4:2 | db4:2 f4:2 | ab4:4 | g4:4 | d4:2 g4:2' }, { inst: 'bell', vol: 0.2, pan: 0.4, notes: 'f4:8 c5:8 db5:8 g4:8 f4:8 ab4:8 db5:4 f5:4 g5:8' },
+      { inst: 'bass', vol: 0.5, chords: DOOM, arp: '0', every: 2, oct: 2 }, { inst: 'drum', vol: 0.52, beat: `${rep('x.......x.....x.', 8)} ${rep('x..x..x.x..x..x.', 8)}` }, { inst: 'tom', vol: 0.32, pan: -0.25, beat: `${rep('................', 7)} ....x.x.x.x.xxxx ${rep('......x.....x.xx', 8)}` },
     ],
   },
   final: {
@@ -163,6 +192,13 @@ export function score(t: Tune): { hits: Hit[]; beats: number; ends: number[] } {
     }
     ends.push(at);
   }
+  const beats = Math.max(...ends);
+  if (t.then) {
+    const b = score({ ...t, parts: t.then, then: undefined });
+    for (const h of b.hits) hits.push({ ...h, t: h.t + beats });
+    hits.sort((p, q) => p.t - q.t);
+    return { hits, beats: beats + b.beats, ends: [...ends.map((e) => (e === beats ? beats + b.beats : e)), ...b.ends.map((e) => e + beats)] };
+  }
   hits.sort((a, b) => a.t - b.t);
-  return { hits, beats: Math.max(...ends), ends };
+  return { hits, beats, ends };
 }

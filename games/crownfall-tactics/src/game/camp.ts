@@ -84,7 +84,7 @@ export class Camp implements Screen {
     });
     ui.g.restore();
     if (ui.button('c-back', { x: 26, y: H - 56, w: lw - 28, h: 34 }, 'Back to the map', { size: 16, sound: 'back' }) || ui.key('Escape', 'Backspace')) { this.done(); return; }
-    if (ui.key('ArrowDown', 's') || ui.key('Tab')) this.step(1);
+    if (ui.key('ArrowDown', 's')) this.step(1);
     if (ui.key('ArrowUp', 'w')) this.step(-1);
 
     const c = this.c, x = 12 + lw + 10, w = Math.min(560, W - x - 230), h = H - 24;

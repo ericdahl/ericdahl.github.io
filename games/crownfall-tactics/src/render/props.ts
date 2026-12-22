@@ -117,6 +117,12 @@ const P: Record<string, Put> = {
     o.solid.cyl(1.0, 0.9, 0.18, x, y + 3.35, z, '#c99a3a', 12); o.solid.cyl(0.9, 0.1, 0.8, x, y + 3.8, z, '#8a6d2f', 12); o.solid.ball(0.12, 0.2, 0.12, x, y + 4.3, z, '#ffd56a', 1, 0.8);
     o.glows.push({ x, y: y + 2.4, z, color: '#ffd18a', power: 16, range: 14, flame: 2 });
   },
+  darklamp: (o, x, y, z) => {
+    o.solid.cyl(1.35, 1.15, 0.5, x, y + 0.25, z, '#9a948a', 12); o.solid.cyl(0.95, 0.8, 0.4, x, y + 0.7, z, '#b9b09c', 12); o.solid.cyl(0.6, 0.95, 0.3, x, y + 1.05, z, '#c99a3a', 12);
+    o.solid.ball(0.72, 1.05, 0.72, x, y + 2.15, z, '#8d9bb0', 2, 0, 0.05);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; o.solid.box(0.07, 2.3, 0.07, x + Math.cos(a) * 0.86, y + 2.2, z + Math.sin(a) * 0.86, '#a87d2c', [0, -a, 0]); }
+    o.solid.cyl(1.0, 0.9, 0.18, x, y + 3.35, z, '#c99a3a', 12); o.solid.cyl(0.9, 0.1, 0.8, x, y + 3.8, z, '#8a6d2f', 12); o.solid.ball(0.12, 0.2, 0.12, x, y + 4.3, z, '#c99a3a', 1);
+  },
   bell: (o, x, y, z) => { for (const s of [-1, 1]) o.solid.box(0.12, 1.8, 0.12, x + s * 0.44, y + 0.9, z, '#5f4229'); o.solid.box(1.1, 0.14, 0.16, x, y + 1.84, z, '#6d4b30'); o.solid.cyl(0.36, 0.16, 0.5, x, y + 1.42, z, '#b98a3a', 10); o.solid.cyl(0.39, 0.37, 0.08, x, y + 1.15, z, '#a0752f', 10); o.solid.ball(0.07, 0.09, 0.07, x, y + 1.06, z, '#5b4420', 0); },
   mast: (o, x, y, z) => { o.solid.cyl(0.11, 0.07, 3.6, x, y + 1.8, z, '#7a5738', 7); o.solid.box(1.7, 0.08, 0.08, x, y + 2.8, z, '#6b4a2e'); o.solid.box(1.5, 0.22, 0.2, x, y + 2.66, z, '#d9cdb0'); o.solid.cyl(0.22, 0.24, 0.26, x, y + 3.2, z, '#6b4a2e', 8); },
   crane: (o, x, y, z) => { o.solid.box(0.6, 0.24, 0.6, x, y + 0.12, z, '#6b4a2e'); o.solid.box(0.18, 2.4, 0.18, x, y + 1.3, z, '#7a5738'); o.solid.box(1.5, 0.13, 0.13, x + 0.5, y + 2.4, z, '#7a5738', [0, 0, 0.15]); o.solid.box(0.1, 1.1, 0.1, x + 0.36, y + 2.0, z, '#6b4a2e', [0, 0, -0.75]); o.solid.box(0.02, 1.0, 0.02, x + 1.15, y + 2.0, z, '#c9b083'); o.solid.box(0.3, 0.26, 0.3, x + 1.15, y + 1.4, z, '#8a6038'); },

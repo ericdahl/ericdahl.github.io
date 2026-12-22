@@ -293,7 +293,7 @@ wick: They say thank you very much.
 > It went out.
 @wait 1.2
 > It was completely dark, and there was the sea, and for the first time in two hundred years nobody was saying anything at all.
-@map greatlamp dawn
+@map lampout dawn
 @music calm
 @put wren 7,10 s
 @put bastian 6,11 e

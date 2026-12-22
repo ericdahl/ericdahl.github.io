@@ -228,3 +228,9 @@ export const FOUR: MapSpec[] = [
 export function winter(m: MapSpec, id: string, name: string): MapSpec {
   return { ...m, id, name, sky: 'snow', t: m.t.map((r) => r.replace(/[ga]/g, 'n').replace(/w/g, 'i')), p: m.p.replace(/lily [^;]+;/, '').replace(/flowers/g, 'snowdrift').replace('willow 1,4 12,9; oak', 'dead 1,4 12,9; pine').replace('torch 3,8 6,9', 'torch 3,8 6,9; tent 11,10 2,12,1; brazier 7,10') };
 }
+
+/** The Great Lamp after it goes out. */
+export function unlit(all: MapSpec[]): MapSpec {
+  const m = all.find((q) => q.id === 'greatlamp')!;
+  return { ...m, id: 'lampout', sky: 'dawn', p: m.p.replace('greatlamp', 'darklamp') };
+}

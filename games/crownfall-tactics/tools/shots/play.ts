@@ -13,3 +13,5 @@ export { companion } from '../../src/data/story/cast';
 export { STORY } from '../../src/data/story';
 export { write } from '../../src/game/saves';
 export { recruitChar as rc } from '../../src/data/people';
+export { Soft } from '../../src/render/soft';
+export { HUNTS, SITES } from '../../src/data/world';

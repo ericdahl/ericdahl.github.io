@@ -10,6 +10,7 @@ import { WebGLRenderer } from 'three';
 import { Synth } from './audio/synth';
 import { App, type Store } from './game/app';
 import { Game } from './game/game';
+import { Soft } from './render/soft';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const view = $<HTMLCanvasElement>('view'), hud = $<HTMLCanvasElement>('hud'), cover = $('cover'), word = $('word');
@@ -22,8 +23,10 @@ const store: Store = {
 function stuck(msg: string): void { document.body.append(cover); cover.classList.remove('gone'); cover.classList.add('stuck'); word.textContent = msg; }
 
 async function start(): Promise<void> {
-  let gl: WebGLRenderer;
-  try { gl = new WebGLRenderer({ canvas: view, antialias: false, powerPreference: 'high-performance' }); } catch { stuck('This game draws its battlefields with WebGL 2, and this browser has it switched off. Try another browser, or turn on hardware acceleration in its settings.'); return; }
+  let gl: WebGLRenderer | Soft;
+  // With no graphics card to draw on, or with ?soft in the address, the processor does it
+  try { if (new URLSearchParams(location.search).has('soft')) throw new Error('asked'); gl = new WebGLRenderer({ canvas: view, antialias: false, powerPreference: 'high-performance' }); }
+  catch { const c = view.cloneNode() as HTMLCanvasElement; view.replaceWith(c); gl = new Soft(c); }
   await Promise.race([Promise.all(['500 16px "Alegreya Sans"', '700 16px "Alegreya Sans"', '800 16px "Alegreya Sans"', '500 16px Alegreya', 'italic 500 16px Alegreya', '700 16px Alegreya', '500 16px "Grenze Gotisch"'].map((f) => document.fonts.load(f, 'Crownfall é ’'))), new Promise((r) => setTimeout(r, 4000))]);
   const g = hud.getContext('2d')!;
   const sound = new Synth();
@@ -86,7 +89,7 @@ async function start(): Promise<void> {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'f' || k === 'Shift') { app.hurry = true; return; }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab', 'Backspace', 'Enter'].includes(k)) e.preventDefault();
-    if (app.ui.keys.length < 6) app.ui.keys.push(k);
+    if (app.ui.keys.length < 6) app.ui.keys.push(k === 'Tab' && e.shiftKey ? 'BackTab' : k);
   });
   window.addEventListener('keyup', (e) => { if (e.key.toLowerCase() === 'f' || e.key === 'Shift') app.hurry = false; });
   window.addEventListener('blur', () => { app.hurry = false; });

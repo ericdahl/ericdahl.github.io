@@ -40,7 +40,7 @@ export const goalText = (g: Goal, b: Battle): string => {
   const nm = (id: string) => b.units.find((u) => u.id === id)?.name ?? CAST[id]?.short ?? 'the leader';
   switch (g.t) {
     case 'rout': return 'Defeat every foe';
-    case 'slay': return `Defeat ${nm(g.id)}`;
+    case 'slay': return `Defeat ${nm(g.id).replace(/^The /, "the ")}`;
     case 'hold': return `Hold out for ${g.rounds} rounds`;
     case 'reach': return `Get ${nm(g.id)} to the marked ground`;
   }

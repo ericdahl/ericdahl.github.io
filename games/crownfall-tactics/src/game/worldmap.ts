@@ -88,6 +88,11 @@ export class WorldMap implements Screen {
 
     this.side(ui, node(this.pick), { x: W - side, y: 0, w: side, h: H });
     if (ui.key('Escape')) this.act.menu();
+    for (const [keys, dx, dy] of [[['ArrowUp', 'w'], 0, -1], [['ArrowDown', 's'], 0, 1], [['ArrowLeft', 'a'], -1, 0], [['ArrowRight', 'd'], 1, 0]] as const) if (ui.key(...keys) && !this.road) {
+      const a = node(this.pick), off = (q: Node) => { const x = q.x - a.x, y = q.y - a.y, l = Math.hypot(x, y); return (x * dx + y * dy) / l < 0.4 ? Infinity : l * (2 - (x * dx + y * dy) / l); };
+      const to = NODES.filter((q) => q.id !== a.id && isOpen(s, q.id) && off(q) < Infinity).sort((p, q) => off(p) - off(q))[0];
+      if (to) { this.pick = to.id; this.app.sound.play('hover'); }
+    }
   }
 
   private side(ui: Gui, q: Node, r: { x: number; y: number; w: number; h: number }): void {
@@ -108,7 +113,7 @@ export class WorldMap implements Screen {
       ui.text(`Your best are level ${lv}`, x + 9, yy + 22, { size: 14, color: INK.dim });
       y += h;
       const off = s.chars.filter(fit).length === 0;
-      if (ui.button('w-story', { x: x + 6, y, w: w - 12, h: 34 }, 'March', { primary: true, off: off || busy })) this.go(q.id, this.act.story);
+      if (ui.button('w-story', { x: x + 6, y, w: w - 12, h: 34 }, 'March', { primary: true, keys: ['Enter'], off: off || busy })) this.go(q.id, this.act.story);
       y += 50;
     }
     for (const h of huntsOpen(s).filter((z) => z.at === q.id)) {
@@ -124,7 +129,7 @@ export class WorldMap implements Screen {
     }
     if (hasShop(s, q.id) && btn('w-shop', 'Shops and tavern')) this.go(q.id, () => this.act.shop(q.id));
     if (SITES[q.id] && canRoam(s, q.id) && btn('w-roam', 'Look for trouble')) this.go(q.id, () => this.act.roam(q.id));
-    if (this.s.at !== q.id && y < r.h - 200 && btn('w-go', 'Travel here')) this.go(q.id, () => {});
+    if (this.s.at !== q.id && y < r.h - 200 && btn('w-go', 'Travel here', { keys: ['Enter'] })) this.go(q.id, () => {});
     // Always at the foot
     y = r.h - 138;
     ui.rule(x - 6, y - 12, w + 12);

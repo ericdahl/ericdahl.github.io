@@ -16,18 +16,18 @@ export class Talk {
   private lastWho = '';
   skipping = false;
   tick: () => void = () => {};
-  private opts: { list: string[]; done: (i: number) => void; t: number } | null = null;
+  private opts: { list: string[]; ask: string; done: (i: number) => void; t: number } | null = null;
   get busy() { return !!this.line || !!this.opts; }
 
-  choose(list: string[]): Promise<number> { return new Promise((done) => { this.opts = { list, done, t: 0 }; }); }
+  choose(list: string[], ask = 'Well?'): Promise<number> { return new Promise((done) => { this.opts = { list, ask, done, t: 0 }; }); }
   private drawChoice(ui: Gui): void {
     const o = this.opts!;
     o.t = Math.min(1, o.t + ui.dt * 4);
-    const w = Math.min(560, ui.W - 60), h = o.list.length * 46 + 44, x = (ui.W - w) / 2, y = (ui.H - h) / 2 + (1 - o.t) * 16;
+    const w = Math.min(560, ui.W - 60), h = o.list.length * 46 + 74, x = (ui.W - w) / 2, y = (ui.H - h) / 2 + (1 - o.t) * 16;
     ui.block('choice-all', { x: 0, y: 0, w: ui.W, h: ui.H });
     ui.g.globalAlpha = o.t;
-    ui.panel('choice', { x, y, w, h });
-    const i = ui.list('choice', { x: x + 20, y: y + 22, w: w - 40, h: h - 40 }, o.list.map((s) => { const k = s.indexOf(':'); return k > 0 ? { label: s.slice(0, k), sub: s.slice(k + 1).trim() } : { label: s }; }), { row: 46, size: 19 });
+    ui.panel('choice', { x, y, w, h }, { title: o.ask });
+    const i = ui.list('choice', { x: x + 20, y: y + 48, w: w - 40, h: h - 66 }, o.list.map((s) => { const k = s.indexOf(':'); return k > 0 ? { label: s.slice(0, k), sub: s.slice(k + 1).trim() } : { label: s }; }), { row: 46, size: 19 });
     ui.g.globalAlpha = 1;
     if (i >= 0 && o.t >= 1) { this.opts = null; o.done(i); }
   }

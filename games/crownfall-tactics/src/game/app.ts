@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import type { Stage } from '../render/stage';
 import { Gui } from '../ui/gui';
 import type { Ctx } from '../render/canvas';
 import { Board } from './board';
@@ -23,7 +23,7 @@ export class App {
   private shadeTo = 0;
   time = 0;
 
-  constructor(renderer: THREE.WebGLRenderer, public sound: Sound, public store: Store) {
+  constructor(renderer: ConstructorParameters<typeof Stage>[0], public sound: Sound, public store: Store) {
     let s: Partial<Settings> = {};
     try { s = JSON.parse(store.get('crownfall.settings') ?? '{}') as Partial<Settings>; } catch { /* keep the defaults */ }
     this.settings = { ...DEFAULTS, ...s };

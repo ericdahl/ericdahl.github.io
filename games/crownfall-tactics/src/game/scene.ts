@@ -97,7 +97,7 @@ export class Stagehand {
       case 'flash': if (!skip) board.stage.flash = 1; break;
       case 'turn': board.stage.turn(b.n); await this.wait(0.4); break;
       case 'dark': { if (skip) { board.stage.dark = b.on ? 1 : 0; break; } for (let t = 0; t < 1; t += board.tick * 1.2) { board.stage.dark = b.on ? t : 1 - t; await app.wait(0); } board.stage.dark = b.on ? 1 : 0; break; }
-      case 'choice': this.talk.skipping = false; this.picks[b.key] = await this.talk.choose(b.opts); break;
+      case 'choice': this.talk.skipping = false; this.picks[b.key] = await this.talk.choose(b.opts, b.key === 'crown' ? 'Who gets the crown?' : undefined); break;
     }
   }
 }

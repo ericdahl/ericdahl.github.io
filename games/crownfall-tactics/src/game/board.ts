@@ -43,7 +43,7 @@ export class Board {
   private dropMat = solidMaterial();
   private aura = 0;
 
-  constructor(renderer: THREE.WebGLRenderer, private wait: (s: number) => Promise<void>, private sfx: (id: string, x?: number) => void) {
+  constructor(renderer: ConstructorParameters<typeof Stage>[0], private wait: (s: number) => Promise<void>, private sfx: (id: string, x?: number) => void) {
     this.stage = new Stage(renderer);
     this.stage.scene.add(this.fx.group, this.overlay.group);
     this.fx.shake = (n) => { this.stage.shake = Math.max(this.stage.shake, n); };

@@ -67,7 +67,7 @@ export class Overlay {
   }
 
   setMap(m: BattleMap): void { this.map = m; this.clear(); }
-  clear(): void { for (const k of this.layers.keys()) this.set(k, null); this.setPath([]); this.facing(null); }
+  clear(): void { this.cursorAt = null; for (const k of this.layers.keys()) this.set(k, null); this.setPath([]); this.facing(null); }
 
   set(k: Layer, tiles: { x: number; y: number }[] | null): void {
     const mesh = this.layers.get(k)!;

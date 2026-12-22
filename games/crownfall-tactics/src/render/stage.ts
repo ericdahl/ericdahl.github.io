@@ -4,6 +4,7 @@ import type { BattleMap } from '../sim/types';
 import { clamp, lerp } from './canvas';
 import { placeProps, type Glow, type PropOut } from './props';
 import { Shape, solidMaterial } from './shape';
+import type { Soft } from './soft';
 import { STEP, TerrainMesh, floorY } from './terrain';
 
 interface Mood {
@@ -48,6 +49,7 @@ export class Stage {
   mood: Mood = MOODS.day;
   time = 0;
   width = 1; height = 1; // css pixels
+  private rows = 1;
   pixel = 2; // css pixels per drawn pixel
   flash = 0;
   fade = 0; // to black
@@ -60,11 +62,11 @@ export class Stage {
   lights: THREE.PointLight[] = [];
   glows: Glow[] = [];
 
-  private props = new THREE.Group();
+  scenery = new THREE.Group();
   private solid = solidMaterial();
   private sway = solidMaterial({ sway: true });
-  private sun = new THREE.DirectionalLight();
-  private hemi = new THREE.HemisphereLight();
+  sun = new THREE.DirectionalLight();
+  hemi = new THREE.HemisphereLight();
   private rt!: THREE.WebGLRenderTarget;
   private bloomA!: THREE.WebGLRenderTarget;
   private bloomB!: THREE.WebGLRenderTarget;
@@ -74,15 +76,18 @@ export class Stage {
   private blur: THREE.ShaderMaterial;
   private comp: THREE.ShaderMaterial;
 
-  constructor(public renderer: THREE.WebGLRenderer) {
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.autoClear = true;
+  /** Draws with the graphics card, or on the processor where there is none to be had. */
+  constructor(private renderer: THREE.WebGLRenderer | Soft) {
+    if (renderer instanceof THREE.WebGLRenderer) {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.autoClear = true;
+    }
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0006;
     this.sun.shadow.normalBias = 0.03;
-    this.scene.add(this.sun, this.sun.target, this.hemi, this.terrain.group, this.props);
+    this.scene.add(this.sun, this.sun.target, this.hemi, this.terrain.group, this.scenery);
     for (let i = 0; i < 8; i++) { const l = new THREE.PointLight('#ffb861', 0, 5, 1.6); this.lights.push(l); this.scene.add(l); }
     const mk = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: quadVert, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false });
     this.bright = mk('varying vec2 vUv; uniform sampler2D a; void main() { vec3 c = texture2D(a, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(min(c, vec3(4.0)) * smoothstep(0.85, 1.6, l), 1.0); }', { a: { value: null } });
@@ -97,12 +102,14 @@ export class Stage {
 
   resize(w: number, h: number, dpr: number): void {
     this.width = w; this.height = h;
-    this.renderer.setPixelRatio(1);
-    this.renderer.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
     // Aim for about 400 drawn rows, in whole device pixels
-    const rows = h * dpr;
-    this.pixel = Math.max(1, Math.round(rows / 420)) / dpr;
+    const rows = h * dpr, r = this.renderer, card = r instanceof THREE.WebGLRenderer;
+    this.pixel = Math.max(1, Math.round(rows / (card ? 420 : 300))) / dpr;
     const lw = Math.ceil(w / this.pixel), lh = Math.ceil(h / this.pixel);
+    this.rows = lh;
+    if (!card) { r.resize(lw, lh); return; }
+    r.setPixelRatio(1);
+    r.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
     this.rt?.dispose(); this.bloomA?.dispose(); this.bloomB?.dispose();
     this.rt = new THREE.WebGLRenderTarget(lw, lh, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.rt.depthTexture = new THREE.DepthTexture(lw, lh, THREE.FloatType);
@@ -130,8 +137,8 @@ export class Stage {
     this.setMood(sky);
     this.terrain.build(m);
     this.terrain.water.uniforms.rain.value = m.rain ? 1 : 0;
-    this.props.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-    this.props.clear();
+    this.scenery.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    this.scenery.clear();
     this.sails = [];
     const out: PropOut = { solid: new Shape(), sway: new Shape(), glows: [], spins: [], banner };
     placeProps(m, out);
@@ -139,7 +146,7 @@ export class Stage {
       if (s.empty) continue;
       const mesh = new THREE.Mesh(s.geometry(), mat);
       mesh.castShadow = mesh.receiveShadow = true;
-      this.props.add(mesh);
+      this.scenery.add(mesh);
     }
     for (const sp of out.spins) {
       const s = new Shape();
@@ -153,7 +160,7 @@ export class Stage {
       mesh.position.set(sp.x, sp.y, sp.z);
       mesh.castShadow = true;
       this.sails.push(mesh);
-      this.props.add(mesh);
+      this.scenery.add(mesh);
     }
     // The strongest lamps get real lights
     this.glows = out.glows;
@@ -199,7 +206,7 @@ export class Stage {
     c.lookAt(this.target);
     c.updateMatrixWorld();
     // Snap to the drawn-pixel grid
-    const px = h / this.rt.height;
+    const px = h / this.rows;
     const right = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
     const sx = c.position.dot(right), sy = c.position.dot(up);
     const j = this.shake * 0.12;
@@ -226,6 +233,7 @@ export class Stage {
 
   render(): void {
     const r = this.renderer;
+    if (!(r instanceof THREE.WebGLRenderer)) { r.render(this); return; }
     r.setRenderTarget(this.rt);
     r.setClearColor(0x000000, 0);
     r.clear();

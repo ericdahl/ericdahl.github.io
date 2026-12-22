@@ -38,8 +38,9 @@ export function makeGL(w, h) {
 }
 
 /** Read the GL picture back, draw anything else over it, and save it. */
-export function save(name, gl, w, h, over) {
+export function save(name, gl, w, h, over, under) {
   const c = createCanvas(w, h), g = c.getContext('2d');
+  if (under) { g.imageSmoothingEnabled = false; g.drawImage(under, 0, 0, w, h); }
   if (gl) {
     const px = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);

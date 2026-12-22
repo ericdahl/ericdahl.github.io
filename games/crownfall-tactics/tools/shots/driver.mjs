@@ -3,8 +3,10 @@ import * as env from './env.mjs';
 export async function start(W = 1280, H = 720, entry = 'tools/shots/play.ts') {
   const G = await env.load(entry);
   G.setCanvasMaker(env.makeCanvas);
-  const { gl, canvas } = env.makeGL(W, H);
-  const r = new G.THREE.WebGLRenderer({ canvas, context: gl });
+  // SOFT=1 draws on the processor, as browsers without WebGL do
+  const soft = process.env.SOFT ? env.createCanvas(W, H) : null;
+  const { gl, canvas } = soft ? { gl: null, canvas: soft } : env.makeGL(W, H);
+  const r = soft ? new G.Soft(soft) : new G.THREE.WebGLRenderer({ canvas, context: gl });
   const mem = new Map();
   const store = { get: (k) => mem.get(k) ?? null, set: (k, v) => { mem.set(k, v); return true; }, del: (k) => mem.delete(k) };
   const log = [];
@@ -27,7 +29,7 @@ export async function start(W = 1280, H = 720, entry = 'tools/shots/play.ts') {
     find(words) { return D.texts.find((t) => t.s === words) ?? D.texts.find((t) => t.s.includes(words)); },
     words() { return D.texts.map((t) => t.s); },
     texts: [],
-    shot(name) { app.frame(0.0001, g, W, H); app.board.stage.render(); return env.save(name, gl, W, H, c); },
+    shot(name) { app.frame(0.0001, g, W, H); app.board.stage.render(); return env.save(name, gl, W, H, c, soft); },
   };
   // Remember what is written where, so tests can press things by name
   const draw = app.ui.text.bind(app.ui), begin = app.ui.begin.bind(app.ui);

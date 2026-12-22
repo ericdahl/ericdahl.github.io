@@ -28,6 +28,20 @@ export class Gui {
   private pressId = '';
   tip: { x: number; y: number; title: string; body: string; foot?: string } | null = null;
 
+  /** Tab walks every button on screen; Enter then presses the ringed one. */
+  private ring = '';
+  private fire = '';
+  private steer(): void {
+    this.fire = '';
+    if (this.p.moved || this.p.pressed) this.ring = '';
+    const ids = this.last.filter((z) => !z.id.startsWith('#')).map((z) => z.id);
+    if (this.ring && !ids.includes(this.ring)) this.ring = '';
+    const d = this.key('Tab') ? 1 : this.key('BackTab') ? -1 : 0;
+    if (d && ids.length) { const i = ids.indexOf(this.ring); this.ring = ids[i < 0 ? (d > 0 ? 0 : ids.length - 1) : (i + d + ids.length) % ids.length]; this.sound('hover'); this.keyed = true; }
+    else if (this.ring && this.key('Enter', ' ')) { this.fire = this.ring; this.keyed = true; }
+    else if (this.keys.length) this.ring = '';
+  }
+
   begin(g: Ctx, pxW: number, pxH: number, dt: number): void {
     this.g = g; this.dt = dt; this.time += dt;
     this.s = Math.max(0.8, Math.min(pxW / 1120, pxH / 630));
@@ -41,8 +55,11 @@ export class Gui {
     if (this.p.moved || this.p.pressed) this.keyed = false;
     if (this.keys.length) this.keyed = true;
     this.tip = null;
+    this.steer();
   }
   end(): void {
+    const z = this.ring && this.zones.find((q) => q.id === this.ring);
+    if (z) { const g = this.g, { x, y, w, h } = z.r; g.save(); g.lineWidth = 2; g.strokeStyle = INK.hot; this.round({ x: x - 3, y: y - 3, w: w + 6, h: h + 6 }, 6); g.stroke(); g.restore(); }
     if (this.tip) this.drawTip();
     this.p.pressed = this.p.released = this.p.right = this.p.moved = false; this.p.wheel = 0; this.p.dragX = this.p.dragY = 0;
     this.keys = [];
@@ -60,8 +77,8 @@ export class Gui {
   block(id: string, r: Rect): void { this.zones.push({ id: `#${id}`, r }); }
   zone(id: string, r: Rect): { hot: boolean; click: boolean; held: boolean } {
     this.zones.push({ id, r });
-    const hot = this.hotId === id;
-    return { hot, click: hot && this.p.released && this.pressId === id && !this.p.dragging, held: hot && this.p.down };
+    const hot = this.hotId === id || this.ring === id;
+    return { hot, click: this.fire === id || this.hotId === id && this.p.released && this.pressId === id && !this.p.dragging, held: this.hotId === id && this.p.down };
   }
 
   // ---- drawing
