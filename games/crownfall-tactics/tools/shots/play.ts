@@ -7,3 +7,4 @@ export { buildMap, MAPS } from '../../src/data/maps';
 export { makeFoe, outfit, recruitChar } from '../../src/data/people';
 export { createBattle } from '../../src/sim/battle';
 export { toUnit } from '../../src/sim/units';
+export { Game } from '../../src/game/game';
