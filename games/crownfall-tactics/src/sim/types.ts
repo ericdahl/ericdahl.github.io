@@ -244,7 +244,7 @@ export type Terrain =
   | 'grass' | 'dirt' | 'road' | 'stone' | 'sand' | 'water' | 'deep' | 'marsh' | 'snow' | 'ice' | 'wood' | 'rock'
   | 'roof' | 'carpet' | 'lava' | 'crop' | 'void' | 'moss' | 'tile' | 'ash';
 
-export interface Prop { k: string; x: number; y: number; r?: number; s?: number; block?: boolean; tall?: number; c?: string }
+export interface Prop { k: string; x: number; y: number; r: number; c?: string }
 
 export interface BattleMap {
   id: string;
