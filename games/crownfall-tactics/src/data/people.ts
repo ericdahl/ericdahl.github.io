@@ -83,6 +83,7 @@ export interface FoeSpec {
   passives?: string[];
   eq?: Equipment;
   hp?: number; // multiplier
+  pw?: number; // multiplier on Attack and Magic
   loot?: string;
   undead?: boolean;
 }
@@ -119,8 +120,11 @@ function train(jobId: string, level: number, r: HasRng): { skills: string[]; pas
   return { skills, passives };
 }
 
+const power = (u: Unit, k = 1) => { u.base = { ...u.base, pa: +(u.base.pa * k).toFixed(1), ma: +(u.base.ma * k).toFixed(1) }; };
+
 export function makeFoe(s: FoeSpec, level: number, tier: number, seed: number): Unit {
-  const r: HasRng = { rng: seed ^ hash(s.id) };
+  const r: HasRng = { rng: hash(`${seed}/${s.id}/${s.x},${s.y}`) };
+  next(r); next(r);
   const lv = Math.max(1, level + (s.lv ?? 0));
   const T = Math.max(1, Math.min(4, s.tier ?? tier));
   const f = s.f ?? 'brigand';
@@ -132,8 +136,9 @@ export function makeFoe(s: FoeSpec, level: number, tier: number, seed: number): 
     const c: Char = { id: s.id, name: s.name ?? d.name, look, job: 'beast', level: lv, xp: 0, seed: [0, 0, 0, 0], nerve: 50 + int(r, -8, 12), kindle: 45 + int(r, -8, 10), jp: {}, jpTotal: {}, known: [], eq: {} };
     const u = toUnit(c, team, s.x, s.y, s.dir ?? 0, s.ai ?? d.ai ?? 'charge');
     const l = lv - 1;
-    u.base = { hp: Math.round((66 + 10.5 * l) * d.m[0] * (s.hp ?? 1)), mp: Math.round((16 + 2.4 * l) * d.m[1]), pa: +((7 + 0.32 * l) * d.m[2]).toFixed(1), ma: +((7 + 0.32 * l) * d.m[3]).toFixed(1), sp: 8 + Math.floor(l / 10) + d.sp, mv: d.mv, jump: d.jump, ev: d.ev, shield: 0, cloak: 0 };
+    u.base = { hp: Math.round((72 + 12 * l) * d.m[0] * (s.hp ?? 1)), mp: Math.round((16 + 2.4 * l) * d.m[1]), pa: +((7 + 0.32 * l) * d.m[2]).toFixed(1), ma: +((7 + 0.32 * l) * d.m[3]).toFixed(1), sp: 8 + Math.floor(l / 10) + d.sp, mv: d.mv, jump: d.jump, ev: d.ev, shield: 0, cloak: 0 };
     u.hp = u.base.hp; u.mp = u.base.mp;
+    power(u, s.pw);
     u.skills = s.skills ?? d.skills; u.passives = [...(d.passives ?? []), ...(s.passives ?? [])];
     if (s.beast === 'hollowbow') u.eq = { weapon: `bow${T}` };
     u.weak = d.weak; u.strong = d.strong; u.undead = d.undead; u.boss = s.boss; u.named = s.named;
@@ -158,6 +163,7 @@ export function makeFoe(s: FoeSpec, level: number, tier: number, seed: number): 
   u.passives = [...new Set([...(job(jobId).innate ?? []), ...support])];
   if (s.second) { u.second = s.second; u.secondSkills = train(s.second, lv, r).skills; }
   if (s.hp) { u.base = { ...u.base, hp: Math.round(u.base.hp * s.hp) }; u.hp = u.base.hp; }
+  power(u, s.pw);
   u.boss = s.boss; u.named = s.named; u.undead = s.undead;
   if (s.undead) { u.weak = ['light', 'fire']; u.strong = ['dark']; }
   u.loot = s.loot;

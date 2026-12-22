@@ -133,6 +133,8 @@ function usable(b: Battle, u: Unit): Ability[] {
 
 /** Pick a whole turn for a unit. */
 export function think(b: Battle, u: Unit): Plan {
+  // Nobody stands off for ever: late in the day everyone closes in
+  if (u.team !== 0 && ['steady', 'hold'].includes(u.ai) && b.tick > 12 * 14 && b.goal.t !== 'hold') u.ai = 'charge';
   const foes = b.units.filter((t) => alive(t) && !t.aloft && hostile(u, t));
   const seen = foes.filter((t) => !status(t, 'veil'));
   const mv = moveTiles(b, u);

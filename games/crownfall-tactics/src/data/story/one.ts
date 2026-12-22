@@ -85,8 +85,8 @@ marrick: Everyone. Loudly. It's the only way I know.`,
     goal: { t: 'rout' }, clause: { t: 'rounds', n: 9 }, max: 5, dir: 2,
     tiles: [[6, 11], [5, 11], [7, 11], [8, 11], [5, 12], [6, 12], [7, 12], [8, 12]],
     foes: [
-      { id: 'r1', job: 'vanguard', x: 6, y: 4, f: 'ledger', name: 'Sergeant Pike', lv: 1 }, { id: 'r2', job: 'recruit', x: 4, y: 6, f: 'ledger' }, { id: 'r3', job: 'recruit', x: 9, y: 6, f: 'ledger' },
-      { id: 'r4', job: 'ranger', x: 13, y: 8, f: 'ledger', eq: { weapon: 'xbow1', head: 'cap1', body: 'jack1' }, dir: 1 }, { id: 'r5', job: 'ranger', x: 3, y: 3, f: 'ledger', dir: 0 }, { id: 'r6', job: 'apothecary', x: 8, y: 2, f: 'ledger', loot: 'salts' },
+      { id: 'r1', job: 'vanguard', x: 6, y: 4, f: 'ledger', name: 'Sergeant Pike' }, { id: 'r2', job: 'recruit', x: 4, y: 6, f: 'ledger' }, { id: 'r3', job: 'recruit', x: 9, y: 6, f: 'ledger' },
+      { id: 'r4', job: 'ranger', x: 13, y: 8, f: 'ledger', eq: { weapon: 'xbow1', head: 'cap1', body: 'jack1' }, dir: 1 }, { id: 'r6', job: 'apothecary', x: 8, y: 2, f: 'ledger', loot: 'salts' },
     ],
     music: 'tense',
     before: `
@@ -122,7 +122,7 @@ jory/shock: That's not mine. Wren, listen to me, that is NOT mine
 > But the crossbow on the roof was wearing red. And everyone in the square had a sword, and nobody was listening.
 @gone jory
 marrick/sad: ...Wren. How many?
-wren/sad: Six. I count six. Don't talk.
+wren/sad: Five. I count five. Don't talk.
 marrick: Good girl. Call it.`,
     opening: `
 bastian/grim: He's gone, lass.
@@ -156,8 +156,8 @@ wren: All right. Who's hiring?`,
     tiles: [[4, 13], [5, 13], [6, 13], [3, 13], [7, 13], [5, 12], [6, 12], [8, 13]],
     guests: [{ id: 'ilse', x: 7, y: 2, dir: 0 }],
     foes: [
-      { id: 'f1', job: 'vanguard', x: 5, y: 6, f: 'thornwald', name: 'Forester Gault', lv: 1, boss: true, loot: 'sword1' }, { id: 'f2', job: 'recruit', x: 4, y: 8, f: 'thornwald' }, { id: 'f3', job: 'ranger', x: 8, y: 6, f: 'thornwald' },
-      { id: 'f4', job: 'recruit', x: 9, y: 7, f: 'thornwald' }, { id: 'f5', beast: 'wolf', name: 'Forest Hound', x: 6, y: 5 }, { id: 'f6', beast: 'wolf', name: 'Forest Hound', x: 3, y: 7 }, { id: 'f7', job: 'ranger', x: 11, y: 5, f: 'thornwald' },
+      { id: 'f1', job: 'vanguard', x: 5, y: 6, f: 'thornwald', name: 'Forester Gault', boss: true, loot: 'sword1' }, { id: 'f2', job: 'recruit', x: 4, y: 8, f: 'thornwald' }, { id: 'f3', job: 'ranger', x: 8, y: 6, f: 'thornwald' },
+      { id: 'f4', job: 'recruit', x: 9, y: 7, f: 'thornwald' }, { id: 'f5', beast: 'wolf', name: 'Forest Hound', x: 6, y: 5 }, { id: 'f6', beast: 'wolf', name: 'Forest Hound', x: 3, y: 7 },
     ],
     joins: ['ilse'], reward: ['bow2'], music: 'battle',
     before: `
@@ -177,11 +177,11 @@ miller: They say she killed one of theirs.
 pim: Did she?
 miller: I didn't like to ask. She'd come to pay for a loaf.
 wren: How many, up there?
-miller: Seven, with the dogs.
+miller: Six, with the dogs.
 wren: ...Somebody who pays for a loaf in the middle of a war. Right. We're going up.`,
     opening: `
 @look 7,2 9
-ilse/angry: That's five arrows, and there's seven of you! So who wants to be clever?
+ilse/angry: That's five arrows, and there's six of you! So who wants to be clever?
 @look 5,6
 f1/angry: Ilse Fenn! In the duke's name! Come down and hang like a decent woman!
 @look 5,12
@@ -284,7 +284,7 @@ osric: I can still do the words. I don't believe in who I'm saying them to. It s
     foes: [
       { id: 'aldous', name: 'Ser Aldous', job: 'vanguard', x: 6, y: 1, f: 'thornwald', lv: 2, boss: true, named: true, hp: 1.35, tier: 2, look: { hair: '#a8692f', style: 'short', beard: 'moustache', skin: '#f3cfae', cape: '#2c4d2a', scale: 1.06 }, ai: 'hold', skills: ['sunblade', 'rush', 'cow', 'challenge'], loot: 'helm2' },
       { id: 'g1', job: 'vanguard', x: 6, y: 5, f: 'thornwald' }, { id: 'g2', job: 'recruit', x: 7, y: 5, f: 'thornwald' }, { id: 'g3', job: 'ranger', x: 2, y: 4, f: 'thornwald', ai: 'hold' }, { id: 'g4', job: 'ranger', x: 11, y: 4, f: 'thornwald', ai: 'hold' },
-      { id: 'g5', job: 'lampwright', x: 8, y: 2, f: 'thornwald' }, { id: 'g6', job: 'recruit', x: 5, y: 3, f: 'thornwald' }, { id: 'g7', job: 'recruit', x: 7, y: 9, f: 'thornwald' },
+      { id: 'g5', job: 'lampwright', x: 8, y: 2, f: 'thornwald' }, { id: 'g7', job: 'recruit', x: 7, y: 9, f: 'thornwald' },
     ],
     reward: ['ring1'], music: 'battle',
     before: `

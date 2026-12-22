@@ -52,6 +52,7 @@ export function companion(id: string, level: number): Char {
   const p = person(id);
   const kit: Record<string, Partial<Char>> = {
     wren: { known: ['rally', 'penny'], nerve: 70, kindle: 55, seed: [6, 2, 0.3, 0.2], eq: { weapon: 'sword1', off: 'shield1', head: 'cap1', body: 'jack1' } },
+    marrick: { known: ['vein', 'crescent', 'mercy'], nerve: 76, kindle: 40, seed: [12, 0, 0.6, 0], eq: { weapon: 'sword2', off: 'sword1', head: 'cap2', body: 'jack2' }, reaction: 'catch' },
     bastian: { known: ['shieldslam', 'behind'], nerve: 74, kindle: 38, seed: [10, -2, 0.4, -0.4], eq: { weapon: 'sword1', off: 'shield1', head: 'helm1', body: 'mail1' } },
     pim: { known: ['salve', 'salts'], nerve: 48, kindle: 62, seed: [-2, 3, -0.2, 0.4], eq: { weapon: 'knife1', head: 'hood1', body: 'jack1' }, base: undefined },
     ilse: { known: ['snare', 'skin'], nerve: 62, kindle: 44, seed: [0, 0, 0.4, 0], eq: { weapon: 'bow1', head: 'cap1', body: 'jack1' } },

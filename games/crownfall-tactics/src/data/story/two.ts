@@ -7,9 +7,9 @@ export const CH2: Encounter[] = [
     goal: { t: 'slay', id: 'lucan' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[5, 12], [6, 12], [7, 12], [4, 12], [8, 12], [6, 11], [5, 11], [7, 11], [4, 11]],
     foes: [
-      { id: 'lucan', name: 'Lucan Morcant', job: 'blackblade', x: 6, y: 1, f: 'morcant', lv: 2, boss: true, named: true, hp: 1.3, look: { hair: '#1d1820', style: 'short', skin: '#f0c6a0', eyes: '#7a2f3e', cape: '#2a2230', beard: undefined, fem: false, scar: false }, eq: { weapon: 'sword2', off: 'shield2', head: 'helm2', body: 'mail2' }, skills: ['ember', 'courtesy', 'due'] },
-      { id: 'm1', job: 'vanguard', x: 3, y: 5, f: 'morcant' }, { id: 'm2', job: 'lancer', x: 8, y: 4, f: 'morcant' }, { id: 'm3', job: 'ranger', x: 6, y: 5, f: 'morcant' }, { id: 'm4', job: 'ranger', x: 10, y: 5, f: 'morcant' },
-      { id: 'm5', job: 'kindler', x: 7, y: 3, f: 'morcant' }, { id: 'm6', job: 'recruit', x: 9, y: 8, f: 'morcant' },
+      { id: 'lucan', name: 'Lucan Morcant', job: 'blackblade', x: 6, y: 1, f: 'morcant', lv: 1, boss: true, named: true, hp: 1.05, pw: 0.92, look: { hair: '#1d1820', style: 'short', skin: '#f0c6a0', eyes: '#7a2f3e', cape: '#2a2230', beard: undefined, fem: false, scar: false }, eq: { weapon: 'sword2', off: 'shield2', head: 'helm2', body: 'mail2' }, skills: ['ember', 'courtesy', 'due'], ai: 'hold' },
+      { id: 'm1', job: 'vanguard', x: 3, y: 5, f: 'morcant', lv: -1 }, { id: 'm2', job: 'lancer', x: 8, y: 4, f: 'morcant', lv: -1 }, { id: 'm3', job: 'ranger', x: 6, y: 5, f: 'morcant', lv: -1 },
+      { id: 'm5', job: 'kindler', x: 7, y: 3, f: 'morcant', lv: -1 }, { id: 'm6', job: 'recruit', x: 9, y: 8, f: 'morcant', lv: -1 },
     ],
     music: 'battle',
     before: `
@@ -143,7 +143,7 @@ wren/angry: Get the horses. We're going to Merrow. I'm going to put this in fron
     goal: { t: 'hold', rounds: 6 }, clause: { t: 'fell', id: 'sable' }, max: 6, dir: 3,
     tiles: [[7, 5], [7, 6], [8, 6], [8, 5], [6, 6], [9, 6], [7, 4], [8, 4], [9, 4]],
     foes: [
-      { id: 'sable', name: 'Sable', job: 'nightwarden', x: 1, y: 2, f: 'vigil', lv: 3, boss: true, named: true, hp: 1.35, look: { fem: true, hair: '#1d1820', style: 'short', skin: '#8c5636', c1: '#2b2a38', c2: '#e6dfcf', eyes: '#c0a040', beard: undefined, scar: false }, tier: 3, skills: ['shadow', 'venom', 'smoke'], dir: 3 },
+      { id: 'sable', name: 'Sable', job: 'nightwarden', x: 1, y: 2, f: 'vigil', lv: 2, boss: true, named: true, hp: 1.2, look: { fem: true, hair: '#1d1820', style: 'short', skin: '#8c5636', c1: '#2b2a38', c2: '#e6dfcf', eyes: '#c0a040', beard: undefined, scar: false }, tier: 3, skills: ['shadow', 'venom', 'smoke'], dir: 3 },
       { id: 'k1', job: 'cutpurse', x: 3, y: 1, f: 'vigil' }, { id: 'k2', job: 'ranger', x: 2, y: 0, f: 'vigil', ai: 'hold' }, { id: 'k3', job: 'vanguard', x: 13, y: 1, f: 'vigil' }, { id: 'k4', job: 'recruit', x: 14, y: 2, f: 'vigil' }, { id: 'k5', job: 'lampwright', x: 15, y: 1, f: 'vigil' },
     ],
     cues: [

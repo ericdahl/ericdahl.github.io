@@ -1,4 +1,5 @@
 import type { BattleMap, Prop, Terrain } from '../../sim/types';
+import { CAMP } from './camp';
 import { FOUR, winter } from './four';
 import { ONE } from './one';
 import { burning, THREE } from './three';
@@ -61,7 +62,7 @@ export function buildMap(s: MapSpec): BattleMap {
 }
 
 export const MAPS: Readonly<Record<string, MapSpec>> = Object.fromEntries(
-  [...ONE, ...TWO, ...THREE, ...FOUR, burning(ONE[1]), winter(ONE[0], 'bank', 'One Bank')].map((m) => [m.id, m]),
+  [...ONE, ...TWO, ...THREE, ...FOUR, CAMP, burning(ONE[1]), winter(ONE[0], 'bank', 'One Bank')].map((m) => [m.id, m]),
 );
 export const mapSpec = (id: string): MapSpec => {
   const m = MAPS[id];

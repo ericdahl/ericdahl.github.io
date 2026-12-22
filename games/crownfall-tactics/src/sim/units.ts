@@ -10,7 +10,7 @@ export const has = (c: { support?: string; reaction?: string; move?: string }, j
 /** Raw numbers before a job shapes them. */
 export function raw(level: number, seed: readonly number[]) {
   const l = level - 1;
-  return { hp: 52 + 8.5 * l + seed[0], mp: 16 + 2.4 * l + seed[1], pa: 7 + 0.32 * l + seed[2], ma: 7 + 0.32 * l + seed[3], sp: 8 + Math.floor(l / 10) };
+  return { hp: 60 + 10 * l + seed[0], mp: 16 + 2.4 * l + seed[1], pa: 7 + 0.32 * l + seed[2], ma: 7 + 0.32 * l + seed[3], sp: 8 + Math.floor(l / 10) };
 }
 
 export function gear(c: { eq: Char['eq'] }): Item[] {

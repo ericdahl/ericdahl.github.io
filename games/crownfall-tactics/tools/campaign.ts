@@ -55,6 +55,33 @@ function squadOf(s: Save, n: number, must: string[]): Char[] {
   const pri = (c: Char) => (must.includes(c.id) ? 1000 : 0) + (c.named ? 6 : 0) + c.level * 2 + (['lampwright', 'apothecary'].includes(c.job) ? 3 : 0);
   return f.sort((a, b) => pri(b) - pri(a)).slice(0, n);
 }
+/** How often a plain AI wins each battle first time, with a party that has only ever done what the story asked. */
+export function odds(diff: Diff, seed: number, n: number): { id: string; win: number; rounds: number; fell: number; lv: string; foe: number; marks: number }[] {
+  const s = newSave(diff, seed), out: ReturnType<typeof odds> = [];
+  for (const e of STORY) {
+    if (s.won >= 3) { // One hunt or skirmish along the way
+      const w = wildBattle(s, 'tarnwood'), sq = squadOf(s, 5, ['wren']); outfitAll(s, sq);
+      sq.forEach((c, i) => { const [x, y] = SITES.tarnwood.tiles[i]; w.units.push(toUnit(c, 0, x, y, 2, 'player')); });
+      const keep = structuredClone(s); fight(s, w, topLevel(s), 1, []); if (w.over === 'won' && s.won % 2) settle(s, w, { title: '', where: '', pay: 100 + topLevel(s) * 40, level: topLevel(s) }); else Object.assign(s, keep);
+    }
+    while (s.chars.length < e.max + 2) { const h = hands(s).filter((c) => hirePrice(c) <= s.marks).sort((a, b) => b.level - a.level)[0]; if (!h) break; hire(s, h); }
+    const sq = squadOf(s, e.max, ['wren', ...(e.must ?? [])]); outfitAll(s, sq);
+    let win = 0, rounds = 0, fell = 0; let best: Battle | undefined, last: Battle | undefined;
+    for (let k = 0; k < n; k++) {
+      s.rng = (s.rng + 7919) >>> 0;
+      const b = storyBattle(s, e);
+      sq.forEach((c, i) => { const [x, y] = e.tiles[i]; b.units.push(toUnit(c, 0, x, y, e.dir, 'player')); });
+      for (const u of b.units) if (u.team === 0) u.ct = 34 + ((u.base.sp * 7 + u.x * 13 + u.y * 5) % 40);
+      fight(s, b, e.level, e.tier, e.cues ?? []);
+      rounds += round(b) / n; fell += b.fell.length / n; last = b;
+      if (b.over === 'won') { win++; if (!best || b.fell.length < best.fell.length) best = b; }
+    }
+    out.push({ id: e.id, win: win / n, rounds, fell, lv: sq.map((c) => c.level).join('/'), foe: e.level, marks: s.marks });
+    const b = best ?? last!; b.over = 'won'; b.lost = [];
+    settle(s, b, { title: e.title, where: e.title, pay: e.pay, reward: e.reward, joins: e.joins, level: e.level }); s.won++;
+  }
+  return out;
+}
 export function campaign(diff: Diff, seed: number, grind = 0, quiet = false): { s: Save; tries: number[] } {
   const s = newSave(diff, seed);
   const tries: number[] = [];

@@ -7,9 +7,9 @@ export const CH3: Encounter[] = [
     goal: { t: 'slay', id: 'jory' }, clause: { t: 'rounds', n: 10 }, max: 6, dir: 0,
     tiles: [[5, 4], [6, 4], [4, 4], [6, 5], [7, 5], [5, 3], [6, 3], [4, 7], [6, 6], [7, 6]],
     foes: [
-      { id: 'jory', name: 'Jory Kessel', job: 'envoy', x: 5, y: 11, f: 'ledger', lv: 2, boss: true, named: true, hp: 1.7, dir: 2, look: { hair: '#7a2f1e', style: 'spiky', beard: 'stubble', skin: '#f3cfae', eyes: '#4d6b46', cape: '#7a2e2a', fem: false }, eq: { weapon: 'xbow3', head: 'cap3', body: 'jack3', acc: 'cloak2' }, skills: ['unnerve', 'insult', 'word', 'rouse'], second: 'cutpurse', passives: ['soothe'], ai: 'steady', loot: 'xbow3' },
-      { id: 'r1', job: 'vanguard', x: 4, y: 10, f: 'ledger', name: 'Sergeant Pike', dir: 2, lv: 1 }, { id: 'r2', job: 'duelist', x: 7, y: 10, f: 'ledger', dir: 2 }, { id: 'r3', job: 'ranger', x: 1, y: 6, f: 'ledger', dir: 3 }, { id: 'r4', job: 'ranger', x: 11, y: 6, f: 'ledger', dir: 1 },
-      { id: 'r5', job: 'pugilist', x: 10, y: 8, f: 'ledger', dir: 1 }, { id: 'r6', job: 'hexer', x: 7, y: 12, f: 'ledger', dir: 2 }, { id: 'r7', job: 'lampwright', x: 3, y: 12, f: 'ledger', dir: 2 },
+      { id: 'jory', name: 'Jory Kessel', job: 'envoy', x: 5, y: 11, f: 'ledger', lv: 2, boss: true, named: true, hp: 1.35, dir: 2, look: { hair: '#7a2f1e', style: 'spiky', beard: 'stubble', skin: '#f3cfae', eyes: '#4d6b46', cape: '#7a2e2a', fem: false }, eq: { weapon: 'xbow3', head: 'cap3', body: 'jack3', acc: 'cloak2' }, skills: ['unnerve', 'insult', 'word', 'rouse'], second: 'cutpurse', passives: ['soothe'], ai: 'steady', loot: 'xbow3' },
+      { id: 'r1', job: 'vanguard', x: 4, y: 10, f: 'ledger', name: 'Sergeant Pike', dir: 2 }, { id: 'r2', job: 'duelist', x: 7, y: 10, f: 'ledger', dir: 2 }, { id: 'r3', job: 'ranger', x: 1, y: 6, f: 'ledger', dir: 3 }, { id: 'r4', job: 'ranger', x: 11, y: 6, f: 'ledger', dir: 1 },
+      { id: 'r6', job: 'hexer', x: 7, y: 12, f: 'ledger', dir: 2 }, { id: 'r7', job: 'lampwright', x: 3, y: 12, f: 'ledger', dir: 2 },
     ],
     cues: [{ id: 'jo', when: { hp: ['jory', 40] }, script: `
 jory: I told you it wasn't mine! That bolt! I've been telling everyone since Harrowgate!
@@ -40,7 +40,7 @@ wick/smile: He says he was being polite. Thirty years.
 @face ilse s
 ilse/grim: Birds have stopped.
 bastian: How many?
-wren: ...Eight. And I know that whistle. Put out the fire.`,
+wren: ...Seven. And I know that whistle. Put out the fire.`,
     opening: `
 @look 5,11
 jory: Evening, Wren! Nice barn! I've been told it's you or me, and I've always been fond of me!
@@ -80,8 +80,8 @@ jory/smile: With what? I'm not touching that stuff. ...I'll tell the other compa
     goal: { t: 'slay', id: 'cassian' }, clause: { t: 'nofall' }, must: ['lucan'], max: 6, dir: 2,
     tiles: [[5, 14], [6, 14], [7, 14], [5, 13], [6, 13], [7, 13], [6, 15], [5, 15], [7, 15]],
     foes: [
-      { id: 'cassian', name: 'Lord Cassian', job: 'kindler', x: 6, y: 1, f: 'morcant', lv: 2, boss: true, named: true, hp: 2.6, ai: 'steady', look: { hair: '#d8d2c4', style: 'long', beard: 'moustache', skin: '#f0c6a0', age: 'old', eyes: '#ffb050', scale: 1.12, cape: '#2a2230', fem: false }, eq: { weapon: 'rod3', head: 'hood3', body: 'robe3', acc: 'charm2' }, skills: ['fire2', 'storm2', 'frost2'], second: 'hexer', loot: 'rod4' },
-      { id: 'n1', job: 'vanguard', x: 4, y: 8, f: 'morcant', lv: 1 }, { id: 'n2', job: 'vanguard', x: 8, y: 8, f: 'morcant', lv: 1 }, { id: 'n3', job: 'lancer', x: 6, y: 6, f: 'morcant' }, { id: 'n4', job: 'ranger', x: 1, y: 6, f: 'morcant', ai: 'hold' }, { id: 'n5', job: 'ranger', x: 11, y: 5, f: 'morcant', ai: 'hold' }, { id: 'n6', job: 'lampwright', x: 5, y: 4, f: 'vigil' }, { id: 'n7', job: 'duelist', x: 7, y: 10, f: 'morcant' },
+      { id: 'cassian', name: 'Lord Cassian', job: 'kindler', x: 6, y: 1, f: 'morcant', lv: 2, boss: true, named: true, hp: 1.8, pw: 0.92, ai: 'steady', look: { hair: '#d8d2c4', style: 'long', beard: 'moustache', skin: '#f0c6a0', age: 'old', eyes: '#ffb050', scale: 1.12, cape: '#2a2230', fem: false }, eq: { weapon: 'rod3', head: 'hood3', body: 'robe3', acc: 'charm2' }, skills: ['fire2', 'storm2', 'frost2'], second: 'hexer', loot: 'rod4' },
+      { id: 'n1', job: 'vanguard', x: 4, y: 8, f: 'morcant' }, { id: 'n2', job: 'vanguard', x: 8, y: 8, f: 'morcant' }, { id: 'n3', job: 'lancer', x: 6, y: 6, f: 'morcant' }, { id: 'n4', job: 'ranger', x: 1, y: 6, f: 'morcant', ai: 'hold' }, { id: 'n6', job: 'lampwright', x: 5, y: 4, f: 'vigil' },
     ],
     cues: [{
       id: 'lit', when: { hp: ['cassian', 50] }, music: 'boss',
@@ -234,10 +234,10 @@ sable: You know what.`,
       { id: 'girl', name: 'Dilly Cobb', team: 2, job: 'recruit', x: 7, y: 8, f: 'folk', look: { fem: true, hair: '#c99a4a', style: 'braid', skin: '#f3cfae', age: 'young', scale: 0.85, beard: undefined }, skills: [], ai: 'flee', eq: {}, lv: -4 },
       { id: 'baker', name: 'Tam Cobb', team: 2, job: 'recruit', x: 8, y: 7, f: 'folk', look: { fem: false, hair: '#c99a4a', style: 'curly', skin: '#f3cfae' }, skills: ['stone', 'barge'], eq: { weapon: 'knife1' }, ai: 'steady', lv: -1 },
       { id: 'ringer', name: 'Old Nettles', team: 2, job: 'recruit', x: 5, y: 8, f: 'folk', look: { fem: false, hair: '#d8d2c4', style: 'bald', beard: 'full', skin: '#e8b890', age: 'old' }, skills: ['lend'], eq: { weapon: 'axe1' }, ai: 'steady', lv: -1 },
-      { id: 'z1', beast: 'hollow', x: 6, y: 3 }, { id: 'z2', beast: 'hollow', x: 9, y: 4 }, { id: 'z3', beast: 'hollow', x: 1, y: 5 }, { id: 'z4', beast: 'hollow', x: 11, y: 5 }, { id: 'z5', beast: 'hollowbow', x: 3, y: 3 }, { id: 'z6', beast: 'hollowbow', x: 13, y: 8 }, { id: 'z7', beast: 'direwolf', x: 5, y: 2 },
-      { id: 'saint', beast: 'saint', x: 7, y: 1, boss: true, hp: 0.9, name: 'The Hollow Saint' },
+      { id: 'z1', beast: 'hollow', x: 6, y: 3 }, { id: 'z2', beast: 'hollow', x: 9, y: 4 }, { id: 'z3', beast: 'hollow', x: 1, y: 5 }, { id: 'z4', beast: 'hollow', x: 11, y: 5 }, { id: 'z5', beast: 'hollowbow', x: 3, y: 3 }, { id: 'z6', beast: 'hollowbow', x: 13, y: 8 }, { id: 'z7', beast: 'direwolf', x: 5, y: 2, lv: 1 }, { id: 'za', beast: 'direwolf', x: 9, y: 2, lv: 1 }, { id: 'zb', beast: 'wisp', x: 6, y: 5, lv: 1 },
+      { id: 'saint', beast: 'saint', x: 7, y: 1, boss: true, hp: 1.25, lv: 1, name: 'The Hollow Saint' },
     ],
-    cues: [{ id: 'more', when: { round: 4 }, add: [{ id: 'z8', beast: 'hollow', x: 0, y: 7 }, { id: 'z9', beast: 'hollow', x: 13, y: 4 }], script: `
+    cues: [{ id: 'more', when: { round: 3 }, add: [{ id: 'zc', beast: 'hollow', x: 0, y: 9 }, { id: 'z8', beast: 'hollow', x: 0, y: 7 }, { id: 'z9', beast: 'hollow', x: 13, y: 4 }], script: `
 ringer: They're coming up the Tanner's Row! That's my wife's grave up there! Oh, don't let it be Margery!` }],
     joins: ['sable'], reward: ['staff4'], music: 'boss',
     before: `

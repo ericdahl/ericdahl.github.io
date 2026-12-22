@@ -11,9 +11,9 @@ export const CH4: Encounter[] = [
       { id: 'a2', team: 2, name: 'Ser Aldous', job: 'lancer', x: 10, y: 9, f: 'thornwald', dir: 2, look: { fem: false, hair: '#a8692f', style: 'short', beard: 'moustache', skin: '#f3cfae', cape: '#2c4d2a' } },
       { id: 'a3', team: 2, name: 'Morcant Captain', job: 'duelist', x: 11, y: 8, f: 'morcant', dir: 2 },
       { id: 'v1', job: 'vanguard', x: 4, y: 4, f: 'vigil', lv: 1 }, { id: 'v2', job: 'lancer', x: 5, y: 3, f: 'vigil' }, { id: 'v3', job: 'lampwright', x: 4, y: 2, f: 'vigil' }, { id: 'v4', job: 'kindler', x: 6, y: 3, f: 'vigil' }, { id: 'v5', job: 'ranger', x: 9, y: 3, f: 'vigil' },
-      { id: 'z1', beast: 'hollow', x: 9, y: 5 }, { id: 'z2', beast: 'hollow', x: 11, y: 5 }, { id: 'z3', beast: 'hollow', x: 7, y: 4 }, { id: 'saint', beast: 'saint', x: 5, y: 1, boss: true, hp: 0.95 },
+      { id: 'z1', beast: 'hollow', x: 9, y: 5 }, { id: 'z2', beast: 'hollow', x: 11, y: 5 }, { id: 'z3', beast: 'hollow', x: 7, y: 4 }, { id: 'v7', job: 'duelist', x: 7, y: 2, f: 'vigil' }, { id: 'saint', beast: 'saint', x: 5, y: 1, boss: true, hp: 1.3, lv: 1 },
     ],
-    cues: [{ id: 'more', when: { round: 4 }, add: [{ id: 'z4', beast: 'direwolf', x: 11, y: 3 }, { id: 'z5', beast: 'direwolf', x: 2, y: 3 }, { id: 'v6', job: 'hexer', x: 5, y: 1, f: 'vigil' }], script: `
+    cues: [{ id: 'more', when: { round: 3 }, add: [{ id: 'z4', beast: 'direwolf', x: 11, y: 3 }, { id: 'z5', beast: 'direwolf', x: 2, y: 3 }, { id: 'v6', job: 'hexer', x: 5, y: 1, f: 'vigil' }], script: `
 @look 9,9
 a2: Madam! Your left!
 a1: I see it! ...Thank you!
@@ -79,9 +79,9 @@ wick/sad: He's underneath. They've put him on the door.`,
     goal: { t: 'slay', id: 'gatecap' }, clause: { t: 'rounds', n: 9 }, max: 6, dir: 2,
     tiles: [[5, 16], [6, 16], [7, 16], [5, 17], [6, 17], [7, 17], [4, 17], [4, 16], [8, 17]],
     foes: [
-      { id: 'gatecap', name: 'Gate Captain Roe', job: 'lancer', x: 6, y: 2, f: 'vigil', lv: 2, boss: true, named: true, hp: 2, look: { fem: true, hair: '#c99a4a', style: 'bob', skin: '#b87a4e', beard: undefined, scar: false, cape: '#e2813a' }, eq: { weapon: 'spear4', off: 'shield3', head: 'helm3', body: 'mail3', acc: 'spring2' }, skills: ['vault2', 'skewer', 'brace', 'sweep'], second: 'vanguard', loot: 'spear4' },
-      { id: 's1', job: 'vanguard', x: 6, y: 12, f: 'vigil' }, { id: 's2', job: 'lancer', x: 4, y: 13, f: 'vigil' }, { id: 's3', job: 'ranger', x: 8, y: 8, f: 'vigil' }, { id: 's4', job: 'ranger', x: 4, y: 7, f: 'vigil' }, { id: 's5', job: 'hourkeeper', x: 6, y: 6, f: 'vigil' },
-      { id: 's6', job: 'kindler', x: 7, y: 5, f: 'vigil' }, { id: 's7', beast: 'harpy', x: 9, y: 7 }, { id: 's8', beast: 'harpy', x: 3, y: 8 },
+      { id: 'gatecap', name: 'Gate Captain Roe', job: 'lancer', x: 6, y: 2, f: 'vigil', lv: 2, boss: true, named: true, hp: 1.6, look: { fem: true, hair: '#c99a4a', style: 'bob', skin: '#b87a4e', beard: undefined, scar: false, cape: '#e2813a' }, eq: { weapon: 'spear4', off: 'shield3', head: 'helm3', body: 'mail3', acc: 'spring2' }, skills: ['vault2', 'skewer', 'brace', 'sweep'], second: 'vanguard', loot: 'spear4' },
+      { id: 's1', job: 'vanguard', x: 6, y: 12, f: 'vigil' }, { id: 's2', job: 'lancer', x: 4, y: 13, f: 'vigil' }, { id: 's3', job: 'ranger', x: 8, y: 8, f: 'vigil' }, { id: 's5', job: 'hourkeeper', x: 6, y: 6, f: 'vigil' },
+      { id: 's6', job: 'kindler', x: 7, y: 5, f: 'vigil', lv: -1 }, { id: 's7', beast: 'harpy', x: 9, y: 7 }, { id: 's8', beast: 'harpy', x: 3, y: 8 },
     ],
     cues: [{ id: 'tide', when: { round: 5 }, script: `
 @sfx fx_wave
@@ -141,13 +141,13 @@ wick: He says it's been long enough, and will you please open the door.
     goal: { t: 'slay', id: 'marrick2' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[6, 11], [7, 11], [5, 11], [8, 11], [6, 12], [7, 12], [5, 12], [8, 12], [6, 13]],
     foes: [
-      { id: 'marrick2', name: 'Marrick', job: 'duelist', x: 7, y: 2, f: 'penny', lv: 3, boss: true, named: true, hp: 2.1, undead: true, look: { fem: false, hair: '#8a8a8c', style: 'long', beard: 'moustache', skin: '#c9cbb8', age: 'old', eyes: '#ffb050', c1: '#4a5f6b', c2: '#ffb050', scale: 1.05 }, eq: { weapon: 'sword4', off: 'sword4', head: 'cap4', body: 'jack4' }, skills: ['vein', 'crescent', 'draw', 'mercy', 'mooncut'], passives: ['catch', 'move1'] },
+      { id: 'marrick2', name: 'Marrick', job: 'duelist', x: 7, y: 2, f: 'penny', lv: 1, boss: true, named: true, hp: 1.7, undead: true, look: { fem: false, hair: '#8a8a8c', style: 'long', beard: 'moustache', skin: '#c9cbb8', age: 'old', eyes: '#ffb050', c1: '#4a5f6b', c2: '#ffb050', scale: 1.05 }, eq: { weapon: 'sword4', off: 'sword4', head: 'cap4', body: 'jack4' }, skills: ['vein', 'crescent', 'draw', 'mercy', 'mooncut'], passives: ['catch', 'move1'] },
       { id: 'o1', beast: 'hollow', x: 5, y: 5 }, { id: 'o2', beast: 'hollow', x: 9, y: 5 }, { id: 'o3', beast: 'hollowbow', x: 3, y: 4 }, { id: 'o4', beast: 'hollowbow', x: 10, y: 4 }, { id: 'o5', beast: 'hollow', x: 6, y: 7, name: 'Hollow Knight', hp: 1.3, lv: 1 }, { id: 'o6', beast: 'direwolf', x: 2, y: 7 }, { id: 'o7', beast: 'direwolf', x: 11, y: 7 },
-      { id: 'o8', job: 'hexer', x: 6, y: 1, f: 'vigil' }, { id: 'o9', job: 'lampwright', x: 8, y: 1, f: 'vigil' },
+      { id: 'o9', job: 'lampwright', x: 8, y: 1, f: 'vigil' },
     ],
     cues: [{ id: 'mar', when: { hp: ['marrick2', 50] }, script: `
 marrick2/sad: ...Wren. How many?
-wren/sad: Seven. I count seven. You've got one hiding behind the pillar on the left.
+wren/sad: Six. I count six. You've got one hiding behind the pillar on the left.
 marrick2/smile: Good. Left foot first, then. I always drop my shoulder. You know that.` }],
     joins: [], reward: ['sword5', 'penny'], music: 'vigil',
     before: `
@@ -211,7 +211,7 @@ bastian: Up, then. Captain.`,
     goal: { t: 'slay', id: 'ismene' }, max: 6, dir: 2,
     tiles: [[7, 12], [6, 12], [8, 12], [6, 13], [8, 13], [5, 13], [4, 11], [5, 11], [9, 11]],
     foes: [
-      { id: 'ismene', name: 'First Keeper Ismene', job: 'keeper', x: 7, y: 5, f: 'vigil', lv: 3, boss: true, named: true, hp: 2.6, ai: 'steady', look: { body: 'human', fem: true, hair: '#e8e0d0', style: 'long', skin: '#f3cfae', c1: '#efe6d2', c2: '#e2813a', age: 'old', eyes: '#a8692f', crown: true, beard: undefined, scar: false }, eq: { weapon: 'staff4', head: 'hood4', body: 'robe4', acc: 'charm3' }, skills: ['glare', 'mend2', 'halo', 'hush', 'stop'], passives: ['habit'] },
+      { id: 'ismene', name: 'First Keeper Ismene', job: 'keeper', x: 7, y: 5, f: 'vigil', lv: 2, boss: true, named: true, hp: 2.1, ai: 'steady', look: { body: 'human', fem: true, hair: '#e8e0d0', style: 'long', skin: '#f3cfae', c1: '#efe6d2', c2: '#e2813a', age: 'old', eyes: '#a8692f', crown: true, beard: undefined, scar: false }, eq: { weapon: 'staff4', head: 'hood4', body: 'robe4', acc: 'charm3' }, skills: ['glare', 'mend2', 'halo', 'hush', 'stop'], passives: ['habit'] },
       { id: 'i1', job: 'vanguard', x: 5, y: 7, f: 'vigil', lv: 1 }, { id: 'i2', job: 'vanguard', x: 9, y: 7, f: 'vigil', lv: 1 }, { id: 'i3', job: 'lancer', x: 7, y: 9, f: 'vigil' }, { id: 'i4', job: 'invoker', x: 6, y: 4, f: 'vigil' }, { id: 'i5', job: 'ranger', x: 11, y: 6, f: 'vigil' }, { id: 'i6', job: 'hexer', x: 3, y: 6, f: 'vigil' },
     ],
     cues: [{

@@ -51,6 +51,10 @@ export class Stage {
   pixel = 2; // css pixels per drawn pixel
   flash = 0;
   fade = 0; // to black
+  dark = 0; // the same, but asked for by a scene
+  /** Slides the picture sideways and up, as a share of the view, to leave room for panels. */
+  shift = { x: 0, y: 0 };
+  private shiftNow = { x: 0, y: 0 };
   sails: THREE.Mesh[] = [];
   lights: THREE.PointLight[] = [];
   glows: Glow[] = [];
@@ -185,7 +189,8 @@ export class Stage {
     const a = this.width / this.height;
     // Lock the view height to whole drawn pixels so textures sit still
     const h = this.zoom;
-    c.top = h / 2; c.bottom = -h / 2; c.left = (-h * a) / 2; c.right = (h * a) / 2;
+    const ox = -this.shiftNow.x * h * a, oy = this.shiftNow.y * h;
+    c.top = h / 2 + oy; c.bottom = -h / 2 + oy; c.left = (-h * a) / 2 + ox; c.right = (h * a) / 2 + ox;
     c.updateProjectionMatrix();
     const off = new THREE.Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
     c.position.copy(this.target).addScaledVector(off, 40);
@@ -208,6 +213,7 @@ export class Stage {
     if (Math.abs(this.yaw - this.yawTo) < 0.0015) this.yaw = this.yawTo;
     this.target.lerp(this.targetTo, k);
     this.zoom = lerp(this.zoom, this.zoomTo, k);
+    this.shiftNow.x = lerp(this.shiftNow.x, this.shift.x, k); this.shiftNow.y = lerp(this.shiftNow.y, this.shift.y, k);
     this.shake = Math.max(0, this.shake - dt * 3.2);
     this.flash = Math.max(0, this.flash - dt * 3);
     this.solid.u.time.value = this.sway.u.time.value = this.time;
@@ -232,7 +238,7 @@ export class Stage {
     }
     const u = this.comp.uniforms;
     u.a.value = this.rt.texture; u.z.value = this.rt.depthTexture; u.b.value = this.bloomA.texture;
-    u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.t.value = this.time; u.flash.value = this.flash; u.fade.value = this.fade;
+    u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.t.value = this.time; u.flash.value = this.flash; u.fade.value = Math.max(this.fade, this.dark);
     u.scroll.value.set(this.yaw * 0.6, 0);
     pass(this.comp, null);
   }

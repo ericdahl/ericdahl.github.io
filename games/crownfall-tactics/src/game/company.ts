@@ -12,10 +12,10 @@ import type { Battle, Char, Item, Slot, Unit } from '../sim/types';
 import { canEquip, statsOf, tidyGear, toUnit, twoHanded } from '../sim/units';
 
 export type Diff = 'story' | 'captain' | 'warlord';
-export const DIFFS: Record<Diff, { name: string; desc: string; lv: number; hp: number; pay: number }> = {
-  story: { name: 'Story', desc: 'Gentler foes. Nobody is ever lost for good.', lv: -1, hp: 0.82, pay: 1.25 },
-  captain: { name: 'Captain', desc: 'As intended. Hired hands can die.', lv: 0, hp: 1, pay: 1 },
-  warlord: { name: 'Warlord', desc: 'Harder hearts, sharper swords, thinner purses.', lv: 2, hp: 1.15, pay: 0.85 },
+export const DIFFS: Record<Diff, { name: string; desc: string; lv: number; hp: number; pw: number; pay: number }> = {
+  story: { name: 'Story', desc: 'Gentler foes. Nobody is ever lost for good.', lv: -1, hp: 0.75, pw: 0.72, pay: 1.5 },
+  captain: { name: 'Captain', desc: 'As intended. Hired hands can die.', lv: 0, hp: 0.92, pw: 0.86, pay: 1.15 },
+  warlord: { name: 'Warlord', desc: 'Harder hearts, sharper swords, thinner purses.', lv: 1, hp: 1.1, pw: 1, pay: 1 },
 };
 export type Kind = 'story' | 'hunt' | 'wild';
 export interface Mid { kind: Kind; id: string; battle: Battle; cues: string[] }
@@ -172,7 +172,7 @@ export function dismiss(s: Save, c: Char): void { if (c.named) return; for (cons
 
 export function foeUnit(s: Save, f: FoeSpec, level: number, tier: number, seed: number): Unit {
   const d = DIFFS[s.diff], friend = f.team === 2;
-  return makeFoe({ ...f, lv: (f.lv ?? 0) + (friend ? 0 : d.lv), hp: (f.hp ?? 1) * (friend ? 1 : d.hp) }, level, tier, seed);
+  return makeFoe({ ...f, lv: (f.lv ?? 0) + (friend ? 0 : d.lv), hp: (f.hp ?? 1) * (friend ? 1 : d.hp), pw: (f.pw ?? 1) * (friend ? 1 : d.pw) }, level, tier, seed);
 }
 export function guestUnit(s: Save, g: Guest, level: number): Unit {
   const c = s.chars.find((q) => q.id === g.id) ?? guestChar(g, level);
