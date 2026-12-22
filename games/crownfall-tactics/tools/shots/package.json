@@ -1,0 +1,11 @@
+{
+  "name": "crownfall-shots",
+  "private": true,
+  "type": "module",
+  "description": "Renders and plays the game in Node, for checking it without a browser. Not part of the site build.",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2",
+    "gl": "^10.0.0-rc.3"
+  }
+}
