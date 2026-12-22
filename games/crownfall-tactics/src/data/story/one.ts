@@ -85,8 +85,8 @@ marrick: Everyone. Loudly. It's the only way I know.`,
     goal: { t: 'rout' }, clause: { t: 'rounds', n: 9 }, max: 5, dir: 2,
     tiles: [[6, 11], [5, 11], [7, 11], [8, 11], [5, 12], [6, 12], [7, 12], [8, 12]],
     foes: [
-      { id: 'r1', job: 'vanguard', x: 6, y: 4, f: 'ledger', name: 'Sergeant Pike' }, { id: 'r2', job: 'recruit', x: 4, y: 6, f: 'ledger' }, { id: 'r3', job: 'recruit', x: 9, y: 6, f: 'ledger' },
-      { id: 'r4', job: 'ranger', x: 13, y: 8, f: 'ledger', eq: { weapon: 'xbow1', head: 'cap1', body: 'jack1' }, dir: 1 }, { id: 'r6', job: 'apothecary', x: 8, y: 2, f: 'ledger', loot: 'salts' },
+      { id: 'r1', job: 'vanguard', x: 6, y: 4, f: 'ledger', name: 'Sergeant Pike' }, { id: 'r2', job: 'recruit', x: 4, y: 6, f: 'ledger', lv: -1 }, { id: 'r3', job: 'recruit', x: 9, y: 6, f: 'ledger', lv: -1 },
+      { id: 'r4', job: 'ranger', x: 13, y: 8, f: 'ledger', eq: { weapon: 'xbow1', head: 'cap1', body: 'jack1' }, dir: 1, lv: -1 }, { id: 'r6', job: 'apothecary', lv: -1, x: 8, y: 2, f: 'ledger', loot: 'salts' },
     ],
     music: 'tense',
     before: `

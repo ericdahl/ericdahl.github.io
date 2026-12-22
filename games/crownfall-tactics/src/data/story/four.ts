@@ -79,9 +79,9 @@ wick/sad: He's underneath. They've put him on the door.`,
     goal: { t: 'slay', id: 'gatecap' }, clause: { t: 'rounds', n: 9 }, max: 6, dir: 2,
     tiles: [[5, 16], [6, 16], [7, 16], [5, 17], [6, 17], [7, 17], [4, 17], [4, 16], [8, 17]],
     foes: [
-      { id: 'gatecap', name: 'Gate Captain Roe', job: 'lancer', x: 6, y: 2, f: 'vigil', lv: 2, boss: true, named: true, hp: 1.6, look: { fem: true, hair: '#c99a4a', style: 'bob', skin: '#b87a4e', beard: undefined, scar: false, cape: '#e2813a' }, eq: { weapon: 'spear4', off: 'shield3', head: 'helm3', body: 'mail3', acc: 'spring2' }, skills: ['vault2', 'skewer', 'brace', 'sweep'], second: 'vanguard', loot: 'spear4' },
-      { id: 's1', job: 'vanguard', x: 6, y: 12, f: 'vigil' }, { id: 's2', job: 'lancer', x: 4, y: 13, f: 'vigil' }, { id: 's3', job: 'ranger', x: 8, y: 8, f: 'vigil' }, { id: 's5', job: 'hourkeeper', x: 6, y: 6, f: 'vigil' },
-      { id: 's6', job: 'kindler', x: 7, y: 5, f: 'vigil', lv: -1 }, { id: 's7', beast: 'harpy', x: 9, y: 7 }, { id: 's8', beast: 'harpy', x: 3, y: 8 },
+      { id: 'gatecap', name: 'Gate Captain Roe', job: 'lancer', x: 6, y: 2, f: 'vigil', lv: 2, boss: true, named: true, hp: 1.35, look: { fem: true, hair: '#c99a4a', style: 'bob', skin: '#b87a4e', beard: undefined, scar: false, cape: '#e2813a' }, eq: { weapon: 'spear4', off: 'shield3', head: 'helm3', body: 'mail3', acc: 'spring2' }, skills: ['vault2', 'skewer', 'brace', 'sweep'], second: 'vanguard', loot: 'spear4' },
+      { id: 's1', job: 'vanguard', x: 6, y: 12, f: 'vigil', lv: -1 }, { id: 's2', job: 'lancer', x: 4, y: 13, f: 'vigil', lv: -1 }, { id: 's3', job: 'ranger', x: 8, y: 8, f: 'vigil', lv: -1, pw: 0.9 }, { id: 's5', job: 'hourkeeper', x: 6, y: 6, f: 'vigil' },
+      { id: 's6', job: 'kindler', x: 7, y: 5, f: 'vigil', lv: -2 }, { id: 's7', beast: 'harpy', x: 9, y: 7, lv: -2, pw: 0.85 }, { id: 's8', beast: 'harpy', x: 3, y: 8, lv: -2, pw: 0.85 },
     ],
     cues: [{ id: 'tide', when: { round: 5 }, script: `
 @sfx fx_wave
@@ -212,11 +212,11 @@ bastian: Up, then. Captain.`,
     tiles: [[7, 12], [6, 12], [8, 12], [6, 13], [8, 13], [5, 13], [4, 11], [5, 11], [9, 11]],
     foes: [
       { id: 'ismene', name: 'First Keeper Ismene', job: 'keeper', x: 7, y: 5, f: 'vigil', lv: 2, boss: true, named: true, hp: 2.1, ai: 'steady', look: { body: 'human', fem: true, hair: '#e8e0d0', style: 'long', skin: '#f3cfae', c1: '#efe6d2', c2: '#e2813a', age: 'old', eyes: '#a8692f', crown: true, beard: undefined, scar: false }, eq: { weapon: 'staff4', head: 'hood4', body: 'robe4', acc: 'charm3' }, skills: ['glare', 'mend2', 'halo', 'hush', 'stop'], passives: ['habit'] },
-      { id: 'i1', job: 'vanguard', x: 5, y: 7, f: 'vigil', lv: 1 }, { id: 'i2', job: 'vanguard', x: 9, y: 7, f: 'vigil', lv: 1 }, { id: 'i3', job: 'lancer', x: 7, y: 9, f: 'vigil' }, { id: 'i4', job: 'invoker', x: 6, y: 4, f: 'vigil' }, { id: 'i5', job: 'ranger', x: 11, y: 6, f: 'vigil' }, { id: 'i6', job: 'hexer', x: 3, y: 6, f: 'vigil' },
+      { id: 'i1', job: 'vanguard', x: 5, y: 7, f: 'vigil' }, { id: 'i2', job: 'vanguard', x: 9, y: 7, f: 'vigil' }, { id: 'i3', job: 'lancer', x: 7, y: 9, f: 'vigil' }, { id: 'i4', job: 'invoker', x: 6, y: 4, f: 'vigil' }, { id: 'i5', job: 'ranger', x: 11, y: 6, f: 'vigil', lv: -1 }, { id: 'i6', job: 'hexer', x: 3, y: 6, f: 'vigil' },
     ],
     cues: [{
       id: 'crown', when: { hp: ['ismene', 35] }, music: 'final',
-      change: { id: 'ismene', heal: 100, hp: 1.25, ma: 3, sp: 2, body: 'ismene', name: 'Ismene, Lamp Eternal', skills: ['glare', 'chorus', 'lampbeam', 'toll', 'years', 'leech'], free: true },
+      change: { id: 'ismene', heal: 100, hp: 1.1, ma: 2, sp: 2, body: 'ismene', name: 'Ismene, Lamp Eternal', skills: ['glare', 'chorus', 'lampbeam', 'toll', 'years', 'leech'], free: true },
       add: [{ id: 'j1', beast: 'saint', x: 4, y: 7, hp: 0.6 }, { id: 'j2', beast: 'wisp', x: 10, y: 7 }, { id: 'j3', beast: 'wisp', x: 7, y: 3 }],
       script: `
 @look 7,5 9

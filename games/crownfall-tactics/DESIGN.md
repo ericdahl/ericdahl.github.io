@@ -114,13 +114,21 @@ Named companions have a personal job in place of Recruit: Wren *Captain*, Bastia
 | 17 | The Ossuary | crypt | put Marrick to rest | nobody falls |
 | 18 | The Great Lamp | tower top, the lamp | slay Ismene, two phases | none |
 
-Between story battles the company walks a drawn map, with towns (outfitter, tavern to hire) and wild places (repeatable skirmishes with beasts, brigands and strays).
+Between story battles the company walks a drawn map, with towns (outfitter, tavern to hire) and wild places (repeatable skirmishes with beasts, brigands and strays). Six bounties open as the story moves, each a named foe on an old board, paying well and giving one keepsake that cannot be bought. After the ending the map stays open.
+
+**Difficulty.** Story, Captain and Warlord change foes' level, health and power and what jobs pay; the tuning is in `DIFFS` in `src/game/company.ts`. Per-battle tuning is on each foe (`lv`, `hp`, `pw`). Foes on a guard order come out of it after round 14, so nothing stalls.
+
+**The last battle.** Ismene falls at a third of her health, puts on the crown, and gets up as the Lamp Eternal with new skills and help from the lamp. When she falls again the lamp goes out, and the scene after it uses an unlit copy of the board.
+
+**Saves.** One JSON object per slot under `crownfall.save.<slot>`, with a version number. `auto` is written on the map and at the start of each of the player's turns, with the whole battle inside.
 
 ## Look
 
 **Living miniatures.** A 3D diorama drawn small and scaled up with hard pixels, with ink outlines and lit edges from the depth buffer, soft bloom and a colour grade per map. Units are low-poly figures with big heads and readable outfits per job, animated by their joints. Everything is built in code: geometry, textures, portraits and sound. No image, model or audio files.
 
 **Stained glass.** Portraits are leaded-glass panes in the colours of the sitter's faction. Panels are dark ink with thin gilt rules. Titles in Grenze Gotisch, text in Alegreya and Alegreya Sans.
+
+**Without a graphics card.** `soft.ts` draws the same scene on the processor: a z-buffer, a shadow map, textures, ink and grade. It is for browsers with WebGL off, and for checking the game where there is none.
 
 **Interface on a canvas.** The HUD is drawn on a 2D canvas over the scene, so the same frame can be rendered and checked in Node.
 
