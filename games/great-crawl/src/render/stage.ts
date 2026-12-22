@@ -27,7 +27,7 @@ export class Stage {
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffffff, 0, 60, 1.4); this.lamps.push(l); this.scene.add(l); }
     this.scene.fog = new THREE.Fog(0xe6d9c2, 90, 420); this.post = new Post(r);
   }
-  enter(g: Game): void { if (this.house) this.scene.remove(this.house.group); this.house = new House3D(g.h); this.scene.add(this.house.group); }
+  enter(g: Game): void { if (this.house) return; this.house = new House3D(g.h); this.scene.add(this.house.group); }
   quality(q: Quality): void { this.q = q; const s = q === 'high' ? 2048 : 1024; this.sun.castShadow = q !== 'low'; if (this.sun.shadow.mapSize.x !== s) { this.sun.shadow.mapSize.set(s, s); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } this.house?.group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && 'needsUpdate' in m) m.needsUpdate = true; }); }
   resize(w: number, h: number, dpr: number): void { this.w = w; this.h = h; this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = w < h ? 72 : 58; this.camera.updateProjectionMatrix(); this.post.resize(Math.round(w * dpr), Math.round(h * dpr)); }
 

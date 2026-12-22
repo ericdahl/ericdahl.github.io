@@ -110,6 +110,7 @@ export class Game {
   advance(): void {
     const s = this.s; this.gain(STEPS[s.step].grow); s.step++; s.n = 0; this.emit('step', 0, 0, 0, s.step);
     const k = s.step;
+    for (const r of RECIPES) if (r.from === k) this.emit('unlock', 0, 0, 0, 0, r.name); for (const q of Object.values(PIECE)) if (q.from === k && k > 5) this.emit('unlock', 0, 0, 0, 1, q.name);
     if (k === 2) this.say('gathered');
     if (k === 3) { this.say('rattle'); while (this.foes.filter((f) => !f.pet && dist(f.x, f.z, 58, 58) < 50).length < 3) this.foe('bunny', 62 + this.rnd() * 14, 44 + this.rnd() * 30); }
     if (k === 4) this.say('bonked');
@@ -158,7 +159,7 @@ export class Game {
   dropStar5(x: number, z: number): void { this.star5 = this.put('star', x, 0.2, z); }
   private scatterIn(id: RoomId, r: Rng): void {
     const R = this.h.rugs, room = roomFor(id), W = room.x1 - room.x0, D = room.z1 - room.z0;
-    const spot = (rad: number, m = 5): { x: number; z: number } | null => { for (let i = 0; i < 30; i++) { const x = room.x0 + m + r() * (W - 2 * m), z = room.z0 + m + r() * (D - 2 * m); if (this.h.free(x, z, rad) && dist(x, z, this.h.spots.moss.x, this.h.spots.moss.z) > 6 && !this.s.built.some((b) => dist(b.x, b.z, x, z) < 5)) return { x, z }; } return null; };
+    const spot = (rad: number, m = 5): { x: number; z: number } | null => { for (let i = 0; i < 30; i++) { const x = room.x0 + m + r() * (W - 2 * m), z = room.z0 + m + r() * (D - 2 * m); if (this.h.free(x, z, rad) && dist(x, z, this.h.spots.moss.x, this.h.spots.moss.z) > 6 && dist(x, z, 34, 30) > 11 && !this.s.built.some((b) => dist(b.x, b.z, x, z) < 5)) return { x, z }; } return null; };
     const lay = (k: Res, n: number, bunch = 1) => { for (let i = 0; i < n; i++) { const q = spot(1); if (!q) continue; for (let j = 0; j < bunch; j++) { const x = q.x + (r() - 0.5) * 4, z = q.z + (r() - 0.5) * 4; if (this.h.free(x, z, 0.6)) this.put(k, x, 0, z); } } };
     const node = (k: NodeKind, n: number, rug?: number) => {
       for (let i = 0; i < n; i++) {
@@ -167,11 +168,11 @@ export class Game {
         if (q) this.node(k, q.x, q.z, r);
       }
     };
-    if (id === 'nursery') { lay('stick', 7); lay('button', 5); lay('block', 7, 2); lay('strand', 6, 2); lay('fluff', 5); lay('loop', 3); node('clump', 8); node('tuft', 16, 0); node('stack', 4); node('crayon', 4); node('mound', 3); }
-    if (id === 'hall') { lay('button', 7); lay('stick', 6); lay('strand', 5, 2); lay('crumb', 4, 3); lay('loop', 3); node('clump', 9); node('tuft', 10, 1); node('mound', 5); node('crayon', 2); }
-    if (id === 'living') { lay('button', 6); lay('stick', 6); lay('crumb', 5, 3); lay('block', 5, 2); lay('loop', 4); node('clump', 10); node('tuft', 46, 3); node('stack', 4); node('crayon', 5); node('mound', 5); }
-    if (id === 'kitchen') { lay('loop', 6, 2); lay('crumb', 14, 3); lay('button', 5); lay('stick', 8); node('clump', 5); node('mound', 8); node('stack', 2); for (let i = 0; i < 12; i++) { const x = 292 + r() * 18, z = 178 + r() * 12; if (this.h.free(x, z, 0.6)) this.put('loop', x, 0, z); } }
-    if (id === 'laundry') { lay('fluff', 14, 2); lay('button', 9); lay('strand', 6, 2); lay('spark', 5); node('clump', 12); node('mound', 5); }
+    if (id === 'nursery') { lay('stick', 10); lay('button', 8); lay('block', 7, 2); lay('strand', 6, 2); lay('fluff', 5); lay('loop', 3); node('clump', 8); node('tuft', 16, 0); node('stack', 4); node('crayon', 4); node('mound', 3); }
+    if (id === 'hall') { lay('button', 10); lay('stick', 9); lay('strand', 5, 2); lay('crumb', 4, 3); lay('loop', 3); node('clump', 9); node('tuft', 10, 1); node('mound', 5); node('crayon', 2); }
+    if (id === 'living') { lay('button', 9); lay('stick', 9); lay('crumb', 5, 3); lay('block', 5, 2); lay('loop', 4); node('clump', 10); node('tuft', 46, 3); node('stack', 4); node('crayon', 5); node('mound', 5); }
+    if (id === 'kitchen') { lay('loop', 6, 2); lay('crumb', 14, 3); lay('button', 8); lay('stick', 12); node('clump', 5); node('mound', 8); node('stack', 2); for (let i = 0; i < 12; i++) { const x = 292 + r() * 18, z = 178 + r() * 12; if (this.h.free(x, z, 0.6)) this.put('loop', x, 0, z); } }
+    if (id === 'laundry') { lay('fluff', 14, 2); lay('button', 14); lay('strand', 6, 2); lay('spark', 5); node('clump', 12); node('mound', 5); }
     if (id === 'bath') { for (const [x, z] of [[150, 99], [190, 98], [160, 101]]) this.put('button', x, 0, z); this.put('stick', 184, 0, 100); }
   }
   node(k: NodeKind, x: number, z: number, r: Rng): Node {
@@ -315,18 +316,20 @@ export class Game {
     const glide = !p.grounded && this.has('cape') && i.jumpHeld && p.vy < -1.5 && p.air <= 0;
     if (glide) { top = 13; p.vy = Math.max(p.vy, -3.2); this.first('glide'); }
     if (p.rollT <= 0 && p.air <= 0) {
-      const a = p.grounded ? 12 : glide ? 3 : 4.5; p.vx = damp(p.vx, wx * top, a, dt); p.vz = damp(p.vz, wz * top, a, dt);
+      const a = p.grounded ? 12 : glide ? 3 : 6.5; p.vx = damp(p.vx, wx * top, a, dt); p.vz = damp(p.vz, wz * top, a, dt);
       if (want > 0.05) p.yaw = turn(p.yaw, Math.atan2(wx, wz), dt * (p.grounded ? 11 : 6));
     }
     // Hopping
     if (i.jump && p.air <= 0) {
-      const v = 10.9 * (this.has('booties') ? 1.2 : 1);
+      const v = 11.4 * (this.has('booties') ? 1.2 : 1);
       if (p.grounded || (p.t < 0.12 && p.hops === 0)) { p.vy = v; p.grounded = false; p.hops = 1; this.emit('hop'); } else if (this.mile('bottom') && p.hops < 2) { p.vy = v * 0.92; p.hops = 2; this.emit('hop'); }
     }
-    if (!i.jumpHeld && p.vy > 5 && p.hops > 0 && p.vy < 11 * 1.25) p.vy -= 30 * dt;
+    if (!i.jumpHeld && p.vy > 5 && p.hops > 0 && p.vy < 14.5) p.vy -= 30 * dt;
     const ox = p.x, oz = p.z, hit = this.w.slide(p, p.vx * dt, p.vz * dt, p.grounded ? 0.55 : 0.3);
     if (hit) {
       if (hit.s.climb && this.can('climb') && want > 0.2 && wx * -hit.nx + wz * -hit.nz > 0.35 && !p.tired && hit.s.y1 > p.y + 0.8) { p.climb = hit.s; p.vx = p.vz = p.vy = 0; p.grounded = false; this.emit('grab'); return; }
+      // Nearly there: scramble over the edge
+      if (!p.grounded && p.vy < 5 && want > 0.3 && wx * -hit.nx + wz * -hit.nz > 0.3 && hit.s.k !== 'ramp') { const e = hit.s.y1 - p.y; if (e > 0 && e < 1 && this.w.roof(p.x - hit.nx, p.z - hit.nz, 0.3, hit.s.y1) > hit.s.y1 + p.h && this.w.ground(p.x - hit.nx * 0.9, p.z - hit.nz * 0.9, 0.2, hit.s.y1 + 0.1).y >= hit.s.y1 - 0.01) { p.y = hit.s.y1 + 0.02; p.vy = 0; p.x -= hit.nx * 0.45; p.z -= hit.nz * 0.45; p.vx = -hit.nx * 6; p.vz = -hit.nz * 6; this.emit('mantle'); } }
       const d = p.vx * hit.nx + p.vz * hit.nz; if (d < 0) { p.vx -= hit.nx * d; p.vz -= hit.nz * d; }
     }
     // Falling and landing
@@ -339,17 +342,20 @@ export class Game {
     if (p.y > 33) this.first('high');
     // Splash
     const w = this.w.waterAt(p.x, p.z);
-    if (w && p.y < w.y - 0.6) { this.emit('splash', p.x, w.y, p.z); this.first('splash'); const q = p.safe; this.place(q); p.inv = 0; this.upset(1, q.x, q.z, 0); p.vy = 0; }
+    if (w && p.y < w.y - 0.6) { this.emit('splash', p.x, w.y, p.z); this.first('splash'); const q = p.safe; this.place(q); p.inv = 0; if (this.s.calm > 1) { this.upset(1, q.x, q.z, 0); p.vy = 0; } }
 
     const went = dist(ox, oz, p.x, p.z); p.moved += went; if (p.grounded && went / dt > 1.5) { this.first('crawl'); }
     // Doing things
-    if (i.act) { if (this.hint && !this.hint.hold) this.hint.run(); else if (p.swing <= 0.12) this.bonk(); }
+    if (i.act) { if (this.hint && !this.hint.hold && !this.menaced()) this.hint.run(); else if (p.swing <= 0.12) this.bonk(); }
     if (i.giggle && this.can('giggle') && p.giggleT <= 0) this.giggle();
     if (i.toss) this.toss();
 
     p.energy = clamp(p.energy + (k ? -k : p.grounded ? (s.tummy > 5 ? 20 : 11) : 6) * dt, 0, 100); if (p.energy <= 0) p.tired = true; if (p.tired && p.energy > 30) p.tired = false;
     p.pose = p.rollT > 0 ? 'roll' : glide ? 'glide' : p.grounded ? 'crawl' : 'air';
   }
+
+  /** Someone cross is within reach: the button bonks before it chats. */
+  private menaced(): boolean { return this.foes.some((f) => !f.pet && f.st !== 'dizzy' && f.st !== 'idle' && dist(f.x, f.z, this.p.x, this.p.z) < 3.4 + f.r && Math.abs(f.y - this.p.y) < 3); }
 
   onRug(x: number, z: number): boolean { return this.h.rugs.some((r) => (r.round ? ((x - r.x) / r.hx) ** 2 + ((z - r.z) / r.hz) ** 2 < 1 : Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz)); }
 
@@ -370,7 +376,7 @@ export class Game {
     if (this.cat.st === 'sleep' || this.cat.st === 'stir') { const c = this.cat; if (s.step === 11) at({ x: c.x + Math.sin(c.yaw) * 5.5, y: p.y, z: c.z + Math.cos(c.yaw) * 5.5 }, 6.5, 'Hold to tug', 'the star point', () => this.tug(), true); else if (s.step > 11) at({ x: c.x, y: p.y, z: c.z }, 7, 'Tickle', 'Marble', () => { this.first('cat'); this.emit('purr', c.x, 3, c.z); this.hearts(2); }); }
     if (this.cookie.st === 0 && s.step === 13) at(this.cookie, 4.5, 'Hold to shove', 'the Great Cookie', () => this.shove(), true);
     if (s.step === 18) at({ ...this.h.spots.lint }, 14, 'Hold up', 'the star', () => { this.h.lint.off = true; this.emit('lint', 272, 8, 109); this.gus = newGus(this); this.gus.st = 'dock'; this.advance(); });
-    const g = this.gus; if (s.flags.gus && g.st === 'parked') at({ x: g.x, y: p.y, z: g.z }, 9.5, 'Ride', 'Gus', () => { g.ride = true; p.climb = null; this.emit('beep'); this.first('ride'); });
+    const g = this.gus; if (s.flags.gus && g.st === 'parked' && !this.hold) at({ x: g.x, y: p.y, z: g.z }, 9.5, 'Ride', 'Gus', () => { g.ride = true; p.climb = null; this.emit('beep'); this.first('ride'); });
     for (const f of this.foes) if (f.st === 'dizzy' && !this.foes.some((q) => q.pet) && s.inv.crumb >= 3 && f.k === 'bunny' && !f.guard && s.step > 11) at(f, 3, 'Share 3 crumbs with', 'the dizzy bunny', () => { s.inv.crumb -= 3; f.pet = true; f.st = 'idle'; f.hp = 3; s.flags.pet = 1; this.emit('pet', f.x, f.y, f.z); this.first('pet'); this.gain(20); });
     return best;
   }
@@ -428,8 +434,9 @@ export class Game {
     const p = this.p, s = this.s; if (p.swing > 0.1) return;
     if (s.toss === 'yarn' && s.yarn < 1) s.toss = 'pom'; if (s.toss === 'pom' && !this.has('flinger') && s.yarn > 0) s.toss = 'yarn';
     const yarn = s.toss === 'yarn'; if (yarn ? s.yarn < 1 : !this.has('flinger')) return;
-    if (!yarn && s.inv.fluff < 1) { this.emit('need', p.x, p.y, p.z, 0, 'fluff to fling'); return; }
-    if (yarn) s.yarn--; else s.inv.fluff--;
+    const foam = this.room.id === 'bath'; // foam does as well as fluff
+    if (!yarn && !foam && s.inv.fluff < 1) { this.emit('need', p.x, p.y, p.z, 0, 'fluff to fling'); return; }
+    if (yarn) s.yarn--; else if (!foam) s.inv.fluff--;
     p.swing = 0.35; let dx = Math.sin(p.yaw), dz = Math.cos(p.yaw), dy = yarn ? 0.35 : 0.12; const v = yarn ? 17 : 34;
     if (!yarn) { // help the aim along
       let best = 0.72; const aim = (x: number, y: number, z: number, max: number, ease = 0) => { const ex = x - p.x, ez = z - p.z, d = Math.hypot(ex, ez); if (d > max || d < 0.5) return; const c = (ex / d) * Math.sin(p.yaw) + (ez / d) * Math.cos(p.yaw) + ease; if (c > best) { best = c; dx = ex / d; dz = ez / d; dy = (y - p.y - 1.3) / d + (9 * d) / (2 * v * v); } };
@@ -495,8 +502,8 @@ export class Game {
     const near = dist(this.p.x, this.p.z, st.x, st.z) < 45; const boss = this.foes.find((f) => f.k === 'dust');
     if (near) h.charge = Math.min(100, h.charge + dt * (boss ? 0.35 : 0.72));
     if (boss) h.charge = Math.min(h.charge, 97);
-    h.spawn -= dt; const cap = this.s.mode === 'cozy' ? 5 : 7 + Math.floor(h.charge / 16), live = this.foes.filter((f) => !f.pet && f.st !== 'gone').length;
-    if (h.spawn <= 0 && live < cap && h.charge < 98) { h.spawn = Math.max(1.6, 4.2 - h.charge * 0.026); const n = 1 + Math.floor(h.charge / 45); for (let i = 0; i < n; i++) this.spawnRound(st, h.charge > 30 && this.rnd() < 0.16 ? 'lop' : h.charge > 20 && this.rnd() < 0.15 ? 'fizz' : 'bunny'); }
+    h.spawn -= dt; const cap = this.s.mode === 'cozy' ? 5 : 8 + Math.floor(h.charge / 14), live = this.foes.filter((f) => !f.pet && f.st !== 'gone').length;
+    if (h.spawn <= 0 && live < cap && h.charge < 98) { h.spawn = Math.max(1.6, 4 - h.charge * 0.026); const n = 1 + Math.floor(h.charge / 45); for (let i = 0; i < n; i++) this.spawnRound(st, h.charge > 30 && this.rnd() < 0.16 ? 'lop' : h.charge > 20 && this.rnd() < 0.15 ? 'fizz' : 'bunny'); }
     if (!h.old && h.charge > 58) { h.old = 1; this.say('old'); const f = this.spawnRound(st, 'dust'); if (this.s.mode === 'cozy') f.hp = 30; this.emit('rumble'); }
     if (!h.cavalry && this.s.flags.gus && (h.charge > 72 || (boss && boss.hp < 34))) { h.cavalry = 1; this.say('cavalry'); this.gus.st = 'cavalry'; this.gus.t = 16; const a = this.rnd() * 6; const q = this.freeNear(st.x + Math.cos(a) * 16, st.z + Math.sin(a) * 16, 5) ?? st; this.gus.x = q.x; this.gus.z = q.z; }
     if (h.charge >= 100) { this.hold = null; this.s.flags.clean = 1; for (const f of this.foes) { f.white = true; f.st = 'idle'; f.raid = false; f.cross = false; } this.s.time = 6.6; this.s.day++; this.emit('sunrise', st.x, st.y + 5, st.z); this.advance(); this.say('dawn', () => { this.ending = 1; this.first('step'); this.emit('ending'); }); }

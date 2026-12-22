@@ -1,0 +1,7 @@
+// Every screen, once. W and H set the size.
+import { start } from './driver.mjs';
+const W = +(process.env.W ?? 1280), H = +(process.env.H ?? 720), P = process.env.P ?? 'ui', D = await start(W, H, { quality: process.env.Q ?? 'medium' }), { app, G } = D; if (process.env.TOUCH) { app.controls.touch = true; app.gui.p.touch = false; }
+D.step(1.5); D.shot(`${P}-title`); D.press('Start crawling'); D.step(0.3); D.shot(`${P}-new`); D.press('Off we go'); D.step(1.4); D.shot(`${P}-talk`); D.talk(); D.step(1); D.shot(`${P}-play`);
+const s = app.game.s; Object.assign(s, { step: 16, tools: ['rattle', 'snips', 'scoop', 'flinger', 'cape'], pts: 2, lvl: 4, grow: 60, yarn: 2, day: 3, time: 15, rooms: ['nursery', 'hall', 'living', 'kitchen'], socks: [0, 1, 2, 3, 4], firsts: { crawl: 1, craft: 1, bonk: 1, nest: 1, star: 1, roll: 2, gus: 2, peek: 2 } }); for (const k in s.inv) s.inv[k] = 14; D.step(1);
+D.key('Tab'); D.step(0.2); D.shot(`${P}-bag`); for (const [w, n] of [['Growing', 'grow'], ['Baby book', 'book'], ['Dress up', 'dress'], ['Map', 'map']]) { D.press(w); D.step(0.1); D.shot(`${P}-${n}`); } D.key('Escape'); D.step(0.3);
+app.game.p.x = 62; app.game.p.z = 66; D.step(0.5); D.key('KeyB'); D.step(0.4); D.shot(`${P}-build`); D.key('KeyB'); app.game.menu = 'trade'; D.step(0.2); D.shot(`${P}-trade`); D.press('Done'); D.key('Escape'); D.step(0.2); D.shot(`${P}-pause`); D.press('Settings'); D.step(0.1); D.shot(`${P}-settings`); process.exit(0);

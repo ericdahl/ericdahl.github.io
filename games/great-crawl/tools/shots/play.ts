@@ -6,3 +6,4 @@ export { View } from '../../src/render/view';
 export * as fort from '../../src/sim/fort';
 export * as beasts from '../../src/sim/beasts';
 export * as data from '../../src/sim/data';
+export { App } from '../../src/app';

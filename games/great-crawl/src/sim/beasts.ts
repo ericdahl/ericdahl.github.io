@@ -58,7 +58,7 @@ export function stepFoes(g: Game, dt: number): void {
         if (f.t > 0) { f.squash = 0.5 + 0.5 * Math.sin(g.t * 20); break; }
         const near = f.stuckOn !== undefined ? g.s.built.find((b) => b.n === f.stuckOn) : null;
         if (near) { near.hp -= f.k === 'lop' ? 3 : 1; near.t = 0.3; g.emit('nibble', f.x, f.y + 1, f.z); if (near.hp <= 0) { g.dropPiece(near); g.emit('broke', near.x, near.y + 2, near.z); f.stuckOn = undefined; } f.st = 'raid'; f.t = 0.5; break; }
-        if (g.hold) { g.hold.charge = Math.max(0, g.hold.charge - 2.5); g.emit('dim', f.x, f.y + 1, f.z); f.vx = -Math.sin(f.yaw) * 8; f.vz = -Math.cos(f.yaw) * 8; f.vy = 6; f.grounded = false; f.st = 'rest'; f.t = 2.2; break; }
+        if (g.hold) { g.hold.charge = Math.max(0, g.hold.charge - 1.6); g.emit('dim', f.x, f.y + 1, f.z); f.vx = -Math.sin(f.yaw) * 8; f.vz = -Math.cos(f.yaw) * 8; f.vy = 6; f.grounded = false; f.st = 'rest'; f.t = 2.2; break; }
         const take = Math.min(4, g.s.inv.fluff); g.s.inv.fluff -= take; f.loot = take; f.st = 'flee'; f.t = 9; g.emit('stolen', f.x, f.y, f.z, take); break;
       }
       case 'flee': if (f.t <= 0) f.st = 'gone'; else if (f.grounded) { const a = Math.atan2(f.x - p.x, f.z - p.z); f.vx = Math.sin(a) * 11; f.vz = Math.cos(a) * 11; f.vy = 5; f.grounded = false; f.yaw = a; } break;
@@ -89,9 +89,9 @@ function oldDust(g: Game, f: Foe, dt: number, nest: Built | null): void {
 export interface Cat { x: number; y: number; z: number; yaw: number; st: 'sleep' | 'stir' | 'walk' | 'sit' | 'stalk' | 'wiggle' | 'pounce' | 'play' | 'swat' | 'sulk'; t: number; path: number[]; to: number; spd: number; see: number; phase: number; head: number; cool: number }
 const WAY: [number, number][] = [[146, 246], [118, 246], [46, 246], [46, 198], [62, 184], [122, 184], [140, 214], [60, 160], [60, 130], [170, 130], [250, 130], [302, 130], [302, 162], [302, 258], [212, 256], [212, 186], [196, 220], [170, 220]];
 let LINKS: number[][] | null = null;
-function links(g: Game): number[][] {
+export function links(g: Game): number[][] {
   if (LINKS) return LINKS;
-  return (LINKS = WAY.map((a, i) => WAY.map((_, j) => j).filter((j) => { if (i === j) return false; const b = WAY[j], d = dist(a[0], a[1], b[0], b[1]); if (d > 150) return false; for (let t = 0; t <= 1; t += 2 / d) for (const s of g.w.near(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 3)) if (s.piece === undefined && s.y0 < 8 && s.y1 > 3 && !s.only) { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if (Math.hypot(Math.max(0, Math.abs(x - s.x) - (s.k === 'cyl' ? s.hx * 0.8 : Math.abs(s.c) * s.hx + Math.abs(s.s) * s.hz)), Math.max(0, Math.abs(z - s.z) - (s.k === 'cyl' ? s.hx * 0.8 : Math.abs(s.s) * s.hx + Math.abs(s.c) * s.hz))) < 2.5) return false; } return true; })));
+  return (LINKS = WAY.map((a, i) => WAY.map((_, j) => j).filter((j) => { if (i === j) return false; const b = WAY[j], d = dist(a[0], a[1], b[0], b[1]); if (d > 150) return false; for (let t = 0; t <= 1; t += 2 / d) for (const s of g.w.near(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 3)) if (s.piece === undefined && s.y0 < 8 && s.y1 > 3.3 && !s.only) { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if (Math.hypot(Math.max(0, Math.abs(x - s.x) - (s.k === 'cyl' ? s.hx * 0.8 : Math.abs(s.c) * s.hx + Math.abs(s.s) * s.hz)), Math.max(0, Math.abs(z - s.z) - (s.k === 'cyl' ? s.hx * 0.8 : Math.abs(s.s) * s.hx + Math.abs(s.c) * s.hz))) < 2.5) return false; } return true; })));
 }
 export function route(g: Game, x: number, z: number, tx: number, tz: number): number[] {
   const L = links(g), near = (a: number, b: number) => WAY.map((w, i) => [dist(a, b, w[0], w[1]) + (g.w.clear(a, 4, b, w[0], 4, w[1], 2) ? 0 : 200), i]).sort((p, q) => p[0] - q[0])[0][1];
@@ -167,7 +167,8 @@ export function stepGus(g: Game, dt: number, inp: Input): void {
     const ox = u.x, oz = u.z; shift(g, u, u.x + Math.sin(u.yaw) * u.v * dt, u.z + Math.cos(u.yaw) * u.v * dt); if (on) { p.x += u.x - ox; p.z += u.z - oz; }
     suck(); for (const l of g.loose) if (l.k !== 'sock' && l.k !== 'star' && l.k !== 'bundle' && l.y < 1 && dist(l.x, l.z, u.x, u.z) < GUS_R + 1) { l.amount = 0; u.ate++; }
     g.loose = g.loose.filter((l) => l.amount > 0);
-    if (q < 3) { u.i++; if (u.scripted && u.i === 3) { u.i = 11; } if (u.scripted && u.i === 12 && s.step === 8) g.advance(); if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
+    if (u.scripted && s.step === 8 && u.x < Math.min(100, p.x - 22)) g.advance();
+    if (q < 3) { u.i++; if (u.scripted && u.i === 3) u.i = 11; if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
     return;
   }
   if (u.st === 'parked') {

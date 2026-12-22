@@ -144,14 +144,14 @@ export class House {
     this.world.add(solid('cyl', 14, 0, 94, 15, 13, 15, 0, { climb: true })); this.world.add(solid('cyl', 14, 13, 94.4, 11, 10, 11, 0, { climb: true }));
     for (const a of [-1, 1]) this.world.add(solid('cyl', 15 + a * 6.5, 0, 84.4, 6, 5.6, 6, 0, { bounce: 7 }));
     // Loose toys on the floor
-    this.toyBlock(40, 0, 96, 5, 'A', CORAL, 0.15); this.toyBlock(46.5, 0, 97, 5, 'L', TEAL, -0.1); this.toyBlock(53, 0, 95.6, 5, 'E', SUN, 0.08); this.toyBlock(59.4, 0, 96.8, 5, 'X', SKY, -0.22);
+    this.toyBlock(59.4, 0, 96, 5, 'A', CORAL, 0.15); this.toyBlock(53, 0, 97, 5, 'L', TEAL, -0.1); this.toyBlock(46.5, 0, 95.6, 5, 'E', SUN, 0.08); this.toyBlock(40, 0, 96.8, 5, 'X', SKY, -0.22);
     this.cyl(30, 0, 70, 4, 1.8, CORAL, 'plain'); this.cyl(30, 1.8, 70, 3.2, 1.7, SUN, 'plain'); this.cyl(30, 3.5, 70, 2.4, 1.6, TEAL, 'plain'); this.ball(30, 6.3, 70, 1.4, SKY);
     this.part('cushion', 102, 0, 92, 13, 3.4, 13, SKY, 'fabric', { bounce: 12, yaw: 0.3 }); this.part('cushion', 108, 0, 80, 11, 3, 11, SUN, 'fabric', { bounce: 11, yaw: -0.2 });
     this.ball(74, 5, 88, 5, ROSE, 'plain', { solid: true, col2: WHITE });
     // The sleeping draft snake across the door
     for (let i = 0; i < 9; i++) this.ball(80.6 + i * 2.9, 1.9, 107.6, 2.05, i % 2 ? LEAF : SUN, 'knit');
     this.ball(78, 2.1, 107, 2.5, LEAF, 'knit'); this.ball(77.4, 3.7, 105.6, 0.5, 0x2d211b);
-    this.wall(92, 0, 107.6, 32, 3.8, 3.6);
+    this.wall(92, 0, 107.6, 32, 3.8, 3.6, { climb: true });
     this.windows.push({ x: 0, z: 76, y: 24, w: 30, h: 26, nx: 1, nz: 0 });
     this.decals.push({ text: '', pic: 'moon', x: 75, y: 34, z: 0.3, yaw: 0, w: 14, h: 14, col: '#fff', room: 'nursery' }, { text: '', pic: 'whale', x: 42, y: 30, z: 0.3, yaw: 0, w: 16, h: 12, col: '#fff', room: 'nursery' });
     this.at('start', 36, 33); this.at('moss', 42, 44); this.at('snake', 92, 104); this.at('shelf', 62, 30);
@@ -176,7 +176,7 @@ export class House {
       this.box(bx, 3.4, bz, 4.8, 2.4, 6, c, 'fabric', { yaw, bev: 0.8 });
       for (let i = 0; i < 4; i++) { const [lx, lz] = f(-0.4 - i * 1.3); this.box(lx, 3.3, lz, 3.2, 0.3, 0.5, WHITE, 'plain', { yaw, solid: false, bev: 0.1 }); }
     };
-    shoe(226, 139, 0.1, NAVY); shoe(233, 139.4, -0.08, NAVY); shoe(242, 138.4, 0.5, CORAL); shoe(251, 139, -0.2, CORAL);
+    shoe(226, 143.4, 1.52, NAVY); shoe(241, 143, 1.66, NAVY); shoe(256, 143.2, -1.5, CORAL); shoe(270.5, 143, -1.64, CORAL);
     this.box(110, 0, 143, 22, 13, 7, WHITE, 'wood', { bev: 0.4 }); this.part('cushion', 110, 13, 143, 21, 2, 7, SUN, 'fabric', { bounce: 9 });
     this.cloth(104, 1, 138.9, 6, 13, 0.9, TEAL, CREAM);
     for (const [x, z, c, a] of [[30, 120, NAVY, 0.3], [66, 139, CORAL, -0.2], [128, 140.5, LEAF, 0.1], [196, 120, PLUM, -0.25], [212, 141, TEAL, 0.2], [262, 120.5, SUN, 0.35], [282, 139.5, CORAL, 0.15], [321, 121, SKY, 0]] as const) this.book(x, z, 0, 8, 6, 1.7, c, a);
@@ -208,10 +208,10 @@ export class House {
     this.cyl(76, 13.4, 220, 2.6, 4, WHITE, 'plain'); this.part('ring', 79.2, 14.2, 220, 3, 3, 1, WHITE, 'plain', { solid: false, tx: 0 }); this.cyl(76, 17.2, 220, 2.2, 0.2, 0x6a4630, 'plain', { solid: false });
     this.book(98, 224, 13.4, 9, 7, 1.4, NAVY, 0.4); this.box(90, 13.4, 215, 2.2, 1, 7, 0x2f2b35, 'plain', { yaw: 0.6 });
     // TV bench
-    this.box(86, 1.4, 157, 74, 12, 12, OAK, 'wood', { bev: 0.5 }); for (const x of [54, 118]) this.box(x, 0, 157, 2, 1.4, 10, WALNUT, 'wood');
-    this.box(86, 17, 153.5, 56, 30, 1.8, 0x23232b, 'plain', { bev: 0.4 }); this.box(86, 13.4, 154, 16, 4, 3, 0x23232b, 'plain');
-    this.decals.push({ text: '', pic: 'tv', x: 86, y: 32, z: 154.5, yaw: 0, w: 53, h: 27, col: '#fff', room: 'living' });
-    this.cloth(116, 1, 163.5, 6, 12.6, 0.9, CORAL, CREAM);
+    this.box(112, 1.4, 157, 60, 12, 12, OAK, 'wood', { bev: 0.5 }); for (const x of [86, 138]) this.box(x, 0, 157, 2, 1.4, 10, WALNUT, 'wood');
+    this.box(112, 17, 153.5, 54, 29, 1.8, 0x23232b, 'plain', { bev: 0.4 }); this.box(112, 13.4, 154, 16, 4, 3, 0x23232b, 'plain');
+    this.decals.push({ text: '', pic: 'tv', x: 112, y: 31.5, z: 154.5, yaw: 0, w: 51, h: 26, col: '#fff', room: 'living' });
+    this.cloth(132, 1, 163.5, 6, 12.6, 0.9, CORAL, CREAM);
     // Armchair
     this.box(18, 4, 226, 26, 5, 24, 0xc06a4b, 'fabric', { bev: 1 }); this.part('cushion', 20, 9, 226, 20, 4, 17, 0xd17f5e, 'fabric', { bounce: 12 }); this.box(7, 9, 226, 5, 19, 24, 0xc06a4b, 'fabric', { bev: 1.6 });
     for (const a of [-1, 1]) { this.box(19, 9, 226 + a * 10.4, 23, 7, 4.4, 0xc06a4b, 'fabric', { bev: 1.4 }); for (const x of [8, 28]) this.cyl(x, 0, 226 + a * 9, 1.1, 4, WALNUT, 'wood'); }
@@ -280,7 +280,7 @@ export class House {
     this.cyl(200, 0, 160, 6, 17, 0x8a949c, 'metal'); this.part('cone', 200, 17, 160, 12.4, 2.4, 12.4, 0x6b757d, 'metal', { solid: false });
     this.cyl(222, 0, 283, 5, 1.7, 0xd9d2f0, 'plain'); this.cyl(222, 1.5, 283, 4.2, 0.3, 0x9b6a3f, 'fabric', { solid: false }); this.cyl(210, 0, 284, 4.4, 1.6, SKY, 'plain'); this.cyl(210, 1.45, 284, 3.7, 0.2, 0xbfe6f5, 'plain', { solid: false });
     this.decals.push({ text: 'MARBLE', x: 222, y: 1, z: 277.95, yaw: Math.PI, w: 5, h: 1.3, col: '#6a4d86', room: 'kitchen' });
-    this.box(300, 0, 176, 13, 19, 6, 0xf2c14e, 'paper', { yaw: 0.35, bev: 0.15 }); this.decals.push({ text: 'LOOPS', x: 300 + Math.sin(0.35) * 3.06, y: 13, z: 176 + Math.cos(0.35) * 3.06, yaw: 0.35, w: 11, h: 4, col: '#c4473a', room: 'kitchen' });
+    this.box(317, 0, 181, 13, 19, 6, 0xf2c14e, 'paper', { yaw: 0.35, bev: 0.15 }); this.decals.push({ text: 'LOOPS', x: 317 + Math.sin(0.35) * 3.06, y: 13, z: 181 + Math.cos(0.35) * 3.06, yaw: 0.35, w: 11, h: 4, col: '#c4473a', room: 'kitchen' });
     this.lamps.push({ x: 250, y: 44, z: 215, col: 0xffdf9e, r: 85, power: 1.3, night: true });
     this.windows.push({ x: 340, z: 260, y: 40, w: 30, h: 16, nx: -1, nz: 0 });
     this.book(214, 200, 0, 9, 7, 1.7, TEAL, 0.4); this.book(312, 262, 0, 9, 7, 1.7, PLUM, 0.2);
@@ -297,14 +297,14 @@ export class House {
     this.box(162, -6, 13.5, 61, 18.6, 24, 0xf2f8ff, 'foam', { bounce: 9 }); for (let i = 0; i < 40; i++) this.ball(134 + this.rnd() * 56, 12.4 + this.rnd() * 0.5, 3 + this.rnd() * 20, 1.2 + this.rnd() * 2, 0xffffff, 'foam', { cast: false });
     this.cyl(188, 15, 8, 1, 6, 0xcfd6da, 'metal'); this.box(185, 20, 8, 8, 1.4, 1.8, 0xcfd6da, 'metal'); this.at('tap', 181.6, 8, 19);
     // Stepping stones: sponge, soap, stool
-    this.box(146, -1.4, 68, 14, 3.4, 10, SUN, 'foam', { bounce: 11, bev: 0.8, yaw: 0.2 });
-    this.box(137, -2, 50, 11, 4.6, 8, ROSE, 'plain', { bev: 1.4, yaw: -0.3 }); this.box(136.5, 2.6, 49.5, 9, 2.4, 6.6, LEAF, 'plain', { bev: 1, yaw: 0.25 });
-    this.cloth(136, 0, 40.2, 9, 8.4, 0.9, TEAL, WHITE); this.box(136, -6, 35.4, 15, 14.6, 9, OAK, 'wood', { bev: 0.5 });
-    this.box(144, 8.6, 34, 3, 2.4, 3, CORAL, 'plain', { solid: false }); this.cyl(141, 8.6, 33.5, 1.8, 2.4, CORAL, 'plain'); this.cyl(137, 8.6, 33, 2, 4.6, SKY, 'plain');
-    this.at('bubble', 150, 14, 19.5); this.at('squeak', 172, 86, -0.5); this.at('soap', 146, 74); this.at('bathdoor', 172, 100);
+    this.box(146, -1.4, 66, 14, 3.4, 11, SUN, 'foam', { bounce: 11, bev: 0.8, yaw: 0.2 });
+    this.box(138, -2, 52, 12, 4.6, 9, ROSE, 'plain', { bev: 1.4, yaw: -0.3 }); this.box(137.5, 2.6, 51.2, 10, 2.4, 7, LEAF, 'plain', { bev: 1, yaw: 0.25 });
+    this.cloth(137, 0, 41.4, 10, 8.4, 0.9, TEAL, WHITE); this.box(137, -6, 35.6, 16, 14.6, 11, OAK, 'wood', { bev: 0.5 });
+    this.cyl(141.4, 8.6, 33.8, 2, 2.3, CORAL, 'plain'); this.cyl(137, 8.6, 32.6, 2.6, 4.5, SKY, 'plain');
+    this.at('bubble', 150, 14, 19.5); this.at('squeak', 172, 86, -0.5); this.at('soap', 146, 72); this.at('bathdoor', 172, 100);
     // Things standing in the water
     this.cyl(203, -6, 36, 5, 12, WHITE, 'plain'); this.cyl(203, 5, 35, 7, 3.6, WHITE, 'plain'); this.box(203, 5, 25, 14, 18, 8, WHITE, 'plain', { bev: 1 });
-    this.box(206, -6, 72, 16, 34, 18, 0xdfeaf0, 'wood', { bev: 0.5 }); this.box(205, 28, 72, 19, 2, 21, WHITE, 'plain', { bev: 0.8 });
+    this.box(206, -6, 72, 16, 34, 18, 0xdfeaf0, 'wood', { bev: 0.5 }); this.box(205, 28, 72, 19, 2, 21, WHITE, 'plain', { bev: 0.8 }); this.cloth(195, 0.5, 66, 0.9, 29.7, 6, CORAL, WHITE);
     this.cyl(178, -1.6, 50, 4.6, 5, WHITE, 'paper', { bounce: 6 }); this.cyl(178, 3.4, 50, 1.6, 0.05, 0xb58d5e, 'paper', { solid: false });
     this.box(190, -1, 64, 9, 2, 6, CORAL, 'plain', { yaw: 0.5, bev: 0.4 }); this.box(190.4, 1, 63.6, 4, 2.2, 3.4, WHITE, 'plain', { yaw: 0.5 }); this.cyl(191, 3, 63, 0.8, 2.6, SUN, 'plain', { solid: false });
     this.box(158, -0.9, 46, 3.4, 1.6, 22, 0x56b4a4, 'plain', { yaw: 1.1, bev: 0.5 }); for (let i = 0; i < 6; i++) { const k = 6 + i * 0.8; this.box(158 + Math.sin(1.1) * k, 0.5, 46 + Math.cos(1.1) * k, 2.6, 1.5, 0.5, WHITE, 'plain', { yaw: 1.1, solid: false }); }
@@ -322,6 +322,7 @@ export class House {
     const basket = (x: number, z: number, r: number, h: number, c: number) => { this.cyl(x, 0, z, r, h, 0xdcc08e, 'knit'); this.part('ring', x, h - 1, z, r * 2 + 1.4, 1.6, r * 2 + 1.4, 0xb8935c, 'knit', { solid: false }); for (let i = 0; i < 8; i++) { const a = i * 2.4; this.ball(x + Math.cos(a) * r * 0.5, h + 0.6 + (i % 3) * 0.7, z + Math.sin(a) * r * 0.5, r * 0.42, TOYS[(i + c) % 7], 'fabric'); } };
     basket(300, 14, 9, 13, 0); basket(228, 96, 7.5, 11, 2);
     this.box(333, 0, 86, 12, 18, 30, 0xc9a06a, 'paper', { bev: 0.3 }); this.box(331, 18, 80, 9, 10, 14, 0xd9b27e, 'paper', { yaw: 0.2, bev: 0.3 }); this.decals.push({ text: 'ODD SOCKS', x: 326.9, y: 10, z: 86, yaw: -Math.PI / 2, w: 18, h: 5, col: '#7a5228', room: 'laundry' });
+    this.cloth(326.4, 1, 98, 0.9, 17.4, 5, TEAL, CREAM);
     // The dock
     this.box(336, 0, 52, 5, 5, 12, 0x4b4660, 'plain', { bev: 0.5 }); this.box(333.2, 1.4, 52, 0.6, 1.2, 7, 0x7ee0c0, 'glow', { solid: false });
     this.at('dock', 324, 52); this.at('pile0', 246, 48); this.at('pile1', 288, 40); this.at('pile2', 268, 78); this.at('laundry', 272, 100);
@@ -331,7 +332,7 @@ export class House {
 
   private hideSocks(): void {
     const S: [number, number, number][] = [ // x, z, from what height to drop
-      [15, 20, 14], [115, 66, 23], [14, 94, 30], [106, 12, 10], [20, 6, 1], [84, 9, 19],
+      [15, 20, 17], [115, 66, 23], [14, 94, 30], [106, 12, 10], [20, 6, 1], [84, 9, 19],
       [150, 116, 6], [160, 117, 21], [116, 143, 16], [330, 144, 1], [12, 144, 1],
       [6, 180, 40], [126, 276, 20], [98, 216, 15], [8, 283, 1], [110, 156, 15], [172, 172, 1],
       [204, 262, 22], [275, 281, 38], [250, 238, 13], [336, 181, 1],

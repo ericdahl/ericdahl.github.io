@@ -1,0 +1,43 @@
+type Ctx = CanvasRenderingContext2D;
+export const INK = '#4a3226', PAPER = '#fff8ea', SOFT = '#f3e3c8', CORAL = '#e8745c', SUN = '#f3b843', TEAL = '#3f9c97', FAINT = '#a08a74';
+export interface TextOpt { size?: number; col?: string; align?: 'left' | 'center' | 'right'; weight?: number; font?: 'big' | 'body'; stroke?: string; max?: number; alpha?: number }
+export interface BtnOpt { label?: string; sub?: string; col?: string; ink?: string; size?: number; off?: boolean; on?: boolean; icon?: string; round?: boolean; quiet?: boolean; key?: string; plain?: boolean }
+interface Spot { id: string; x: number; y: number; w: number; h: number; off: boolean }
+
+/** A very small interface kit, drawn afresh each frame. Sizes are in points; `s` turns them into pixels. */
+export class Gui {
+  g!: Ctx; W = 1; H = 1; s = 1; t = 0;
+  p = { x: -99, y: -99, down: false, pressed: false, released: false, touch: false }; hot = ''; private held = ''; focus = ''; keys = false; private spots: Spot[] = []; private last: Spot[] = []; go = false; hits: string[] = [];
+  icon: (id: string, x: number, y: number, size: number) => void = () => {}; onpress: () => void = () => {}; words: { s: string; x: number; y: number }[] = []; private seen: { s: string; x: number; y: number }[] = [];
+  begin(g: Ctx, w: number, h: number, dt: number): void { this.g = g; this.s = Math.max(0.6, Math.min(1.5, Math.min(w / 1180, h / 680))); if (h > w) this.s = Math.max(0.6, Math.min(1.3, w / 620)); this.W = w / this.s; this.H = h / this.s; this.t += dt; this.last = this.spots; this.spots = []; this.words = this.seen; this.seen = []; this.hot = ''; g.save(); g.scale(this.s, this.s); }
+  end(): void { this.g.restore(); if (this.p.released) this.held = ''; this.p.pressed = this.p.released = false; this.go = false; if (this.focus && !this.spots.some((q) => q.id === this.focus)) this.focus = ''; if (this.keys && !this.focus && this.spots.length) this.focus = this.spots.find((q) => !q.off)?.id ?? ''; }
+  get mx(): number { return this.p.x / this.s; } get my(): number { return this.p.y / this.s; }
+  over(x: number, y: number, w: number, h: number): boolean { return this.mx >= x && this.mx <= x + w && this.my >= y && this.my <= y + h; }
+  /** Step the highlight to the nearest thing in a direction. */
+  move(dx: number, dy: number): void { this.keys = true; const L = this.last.filter((q) => !q.off), a = L.find((q) => q.id === this.focus); if (!a) { this.focus = L[0]?.id ?? ''; return; } let b = '', bd = 1e9; const ax = a.x + a.w / 2, ay = a.y + a.h / 2; for (const q of L) { if (q === a) continue; const x = q.x + q.w / 2 - ax, y = q.y + q.h / 2 - ay, f = x * dx + y * dy, o = Math.abs(x * dy) + Math.abs(y * dx); if (f < 4) continue; const d = f + o * 2.4; if (d < bd) { bd = d; b = q.id; } } if (b) this.focus = b; }
+
+  text(s: string, x: number, y: number, o: TextOpt = {}): number {
+    const g = this.g, z = o.size ?? 18; g.font = `${o.weight ?? (o.font === 'big' ? 800 : 700)} ${z}px ${o.font === 'big' ? '"Baloo 2"' : 'Nunito'}, "Baloo 2", sans-serif`; g.textAlign = o.align ?? 'left'; g.textBaseline = 'alphabetic'; g.globalAlpha = o.alpha ?? 1;
+    const w = g.measureText(s).width, k = o.max && w > o.max ? o.max / w : 1; if (k < 1) { g.save(); g.translate(x, y); g.scale(k, k); g.translate(-x, -y); } if (o.stroke) { g.lineJoin = 'round'; g.lineWidth = z * 0.24; g.strokeStyle = o.stroke; g.strokeText(s, x, y); } g.fillStyle = o.col ?? INK; g.fillText(s, x, y); if (k < 1) g.restore(); g.globalAlpha = 1; this.seen.push({ s, x: o.align === 'center' ? x : o.align === 'right' ? x - (w * k) / 2 : x + (w * k) / 2, y: y - z / 3 }); return w * k;
+  }
+  wrap(s: string, w: number, size: number, font: TextOpt['font'] = 'body', weight?: number): string[] { this.g.font = `${weight ?? (font === 'big' ? 800 : 700)} ${size}px ${font === 'big' ? '"Baloo 2"' : 'Nunito'}, sans-serif`; const out: string[] = []; let l = ''; for (const q of s.split(' ')) { const n = l ? `${l} ${q}` : q; if (this.g.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; } out.push(l); return out; }
+  para(s: string, x: number, y: number, w: number, o: TextOpt & { lead?: number; lines?: number } = {}): number { const z = o.size ?? 18; let L = this.wrap(s, w, z, o.font, o.weight); if (o.lines && L.length > o.lines) L = L.slice(0, o.lines); L.forEach((l, i) => this.text(l, x, y + i * (o.lead ?? z * 1.28), o)); return L.length * (o.lead ?? z * 1.28); }
+  box(x: number, y: number, w: number, h: number, r: number, col: string, edge?: string, ew = 3): void { const g = this.g; g.beginPath(); g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); g.fillStyle = col; g.fill(); if (edge) { g.lineWidth = ew; g.strokeStyle = edge; g.stroke(); } }
+  /** Cream paper with a stitched edge. */
+  panel(x: number, y: number, w: number, h: number, r = 26): void { const g = this.g; g.save(); g.shadowColor = 'rgba(60,30,10,.35)'; g.shadowBlur = 24 * this.s; g.shadowOffsetY = 8 * this.s; this.box(x, y, w, h, r, PAPER); g.restore(); g.save(); g.setLineDash([9, 7]); g.lineWidth = 2.5; g.strokeStyle = '#e3c9a2'; g.beginPath(); g.roundRect(x + 9, y + 9, w - 18, h - 18, r - 7); g.stroke(); g.restore(); }
+  dim(a = 0.45): void { this.g.fillStyle = `rgba(48,28,30,${a})`; this.g.fillRect(-2, -2, this.W + 4, this.H + 4); }
+  bar(x: number, y: number, w: number, h: number, v: number, col: string, back = 'rgba(74,50,38,.28)'): void { this.box(x, y, w, h, h / 2, back); if (v > 0.01) this.box(x + 2, y + 2, Math.max(h - 4, (w - 4) * Math.min(1, v)), h - 4, h / 2, col); }
+
+  /** True on the frame it is pressed. */
+  button(id: string, x: number, y: number, w: number, h: number, o: BtnOpt = {}): boolean {
+    this.spots.push({ id, x, y, w, h, off: !!o.off }); const over = !o.off && this.over(x, y, w, h) && (!this.p.touch || this.p.down || this.p.released); if (over) this.hot = id; if (over && this.p.pressed) this.held = id; const down = this.held === id && this.p.down && over, foc = this.keys && this.focus === id; if (over && !this.p.touch && this.p.pressed) this.keys = false;
+    const col = o.off ? '#e2d5c0' : o.on ? SUN : (o.col ?? SOFT), g = this.g, dy = down ? 3 : 0, r = o.round ? 999 : 15;
+    if (!o.plain) { if (!o.quiet) this.box(x, y + 5, w, h, r, o.off ? '#cdbfa9' : 'rgba(74,50,38,.42)'); this.box(x, y + dy, w, h, r, col, foc ? CORAL : over ? '#fff' : undefined, foc ? 5 : 3); } else if (foc || over) this.box(x, y, w, h, r, 'rgba(243,184,67,.25)', foc ? CORAL : undefined, 4);
+    const z = o.size ?? 20, ink = o.off ? '#a3937f' : (o.ink ?? (o.col === CORAL || o.col === TEAL ? '#fff' : INK)); let tx = x + w / 2; const icon = o.icon; if (icon) { const q = Math.min(h - 8, o.label ? 44 : 62); g.globalAlpha = o.off ? 0.45 : 1; if (o.label) { this.icon(icon, x + 10 + q / 2, y + h / 2 + dy, q); tx = x + 14 + q + (w - q - 20) / 2; } else this.icon(icon, x + w / 2, y + h / 2 + dy, q); g.globalAlpha = 1; }
+    if (o.label) this.text(o.label, tx, y + h / 2 + z * 0.34 + dy - (o.sub ? z * 0.42 : 0), { size: z, align: 'center', col: ink, font: 'big', weight: 700, max: w - (icon ? 66 : 20) }); if (o.sub) this.text(o.sub, tx, y + h / 2 + z * 0.75 + dy, { size: z * 0.66, align: 'center', col: o.off ? '#a3937f' : FAINT, max: w - 20 });
+    if (o.key && !this.p.touch) { this.box(x + w - 22, y - 7, 28, 24, 8, INK); this.text(o.key, x + w - 8, y + 10, { size: 14, align: 'center', col: PAPER, max: 24 }); }
+    const hit = !o.off && ((over && this.p.released && this.held === id) || (foc && this.go)); if (hit) { this.hits.push(id); this.onpress(); } return hit;
+  }
+  heart(x: number, y: number, r: number, v: number): void { const g = this.g, path = () => { g.beginPath(); g.moveTo(x, y + r * 0.95); g.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.95, y - r * 1.15, x, y - r * 0.42); g.bezierCurveTo(x + r * 0.95, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.95); }; path(); g.fillStyle = 'rgba(74,50,38,.45)'; g.fill(); if (v > 0) { g.save(); path(); g.clip(); g.fillStyle = CORAL; g.fillRect(x - r * 1.4, y - r * 1.4, v >= 1 ? r * 2.8 : r * 1.4, r * 2.8); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(x - r * 0.45, y - r * 0.4, r * 0.24, r * 0.16, -0.6, 0, 7); g.fill(); g.restore(); } path(); g.lineWidth = r * 0.2; g.strokeStyle = PAPER; g.stroke(); }
+  star(x: number, y: number, r: number, col: string, edge?: string): void { const g = this.g; g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832 - 1.5708, q = i % 2 ? r * 0.5 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.lineJoin = 'round'; if (edge) { g.lineWidth = r * 0.32; g.strokeStyle = edge; g.stroke(); } g.fillStyle = col; g.fill(); }
+}
