@@ -1,6 +1,6 @@
 # Alex's Great Crawl: design
 
-**In one line.** Alex falls asleep for his nap and dreams he is four centimetres tall. The house is a country now. Crawl across it, gather, craft, build a pillow fort, dodge the cat and the robot vacuum, and put the night-light back together before the long night.
+**In one line.** Alex falls asleep for his nap and dreams he is four centimeters tall. The house is a country now. Crawl across it, gather, craft, build a pillow fort, dodge the cat and the robot vacuum, and put the night-light back together before the long night.
 
 **Why it should be fun.** Three things, in this order:
 1. *Scale.* A sofa is a cliff, a rug is a meadow, a bath flood is a lake. The best moments are climbing something ordinary and looking down.
@@ -51,4 +51,4 @@ Alex is a first name and an invented character. Hair, skin and outfit are picked
 Vite, TypeScript, Three.js. `src/sim` holds the rules (no drawing, fixed 60 steps a second, seeded). `src/render` draws it. `src/ui` is drawn on a 2D canvas so it can be checked in pictures without a browser. `tools/shots` runs the real game in Node and takes those pictures.
 
 ## Progress
-See the checklist in README.md.
+See the checklist under Status in README.md.

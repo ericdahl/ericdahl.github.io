@@ -42,7 +42,8 @@ async function start(): Promise<void> {
   addEventListener('keyup', (e) => c.key(e.code, false)); addEventListener('blur', () => c.drop());
   // Leaving pointer lock with Escape is how the browser says "pause"
   let was = false; document.addEventListener('pointerlockchange', () => { const l = locked(); if (was && !l && app.mode === 'play' && !app.game.talk) { app.save(); app.go('pause'); } was = l; });
-  app.onmode = () => { if (app.mode !== 'play' && app.mode !== 'photo' && locked()) document.exitPointerLock(); hud.style.cursor = app.mode === 'play' ? 'default' : ''; }; document.addEventListener('visibilitychange', () => { if (document.hidden) { app.save(); if (app.mode === 'play' && !app.game.talk) app.go('pause'); c.drop(); } });
+  let hold = false; // the mouse goes back to looking when a menu closes
+  app.onmode = () => { if (app.mode !== 'play' && app.mode !== 'photo' && locked()) { hold = true; document.exitPointerLock(); } else if (app.mode === 'play' && hold && !c.touch && !c.gamepad) { hold = false; try { void Promise.resolve(hud.requestPointerLock?.()).catch(() => undefined); } catch { /* a click will do it */ } } hud.style.cursor = app.mode === 'play' ? 'default' : ''; }; document.addEventListener('visibilitychange', () => { if (document.hidden) { app.save(); if (app.mode === 'play' && !app.game.talk) app.go('pause'); c.drop(); } });
   app.onphoto = () => { app.stage.render(); view.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `alexs-great-crawl-day-${app.game.s.day}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); };
 
   let last = performance.now(), broke = 0; const frame = (t: number) => {

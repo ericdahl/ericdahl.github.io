@@ -241,7 +241,7 @@ export class House {
     }
     this.cyl(30, 0, 270, 4.5, 1, WALNUT, 'wood'); this.cyl(30, 1, 270, 0.7, 38, WALNUT, 'wood'); this.part('cone', 30, 37, 270, 18, 10, 18, CREAM, 'glow', { solid: false });
     this.lamps.push({ x: 30, y: 40, z: 268, col: 0xffb869, r: 90, power: 1.7, night: true }); if (this.festive) this.lamps.push({ x: 158, y: 22, z: 182, col: 0xff9f80, r: 60, power: 1, night: true });
-    this.toyBlock(128, 0, 200, 4, '1', LEAF, 0.4); this.toyBlock(133, 0, 203, 4, '2', ROSE, 0.1);
+    this.toyBlock(150, 0, 204, 4, '1', LEAF, 0.4); this.toyBlock(155, 0, 207, 4, '2', ROSE, 0.1);
     this.windows.push({ x: 148, z: 290, y: 16, w: 40, h: 34, nx: 0, nz: -1 }, { x: 0, z: 250, y: 20, w: 26, h: 28, nx: 1, nz: 0 });
     for (const [x, p] of [[150, 'hills'], [30, 'boat']] as const) this.decals.push({ text: '', pic: p, x, y: 33, z: 150.3, yaw: 0, w: 18, h: 14, col: '#fff', room: 'living' });
   }

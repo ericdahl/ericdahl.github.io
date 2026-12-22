@@ -133,7 +133,7 @@ export function stepCat(g: Game, dt: number): void {
 // ---- Gus
 export interface Gus { x: number; y: number; z: number; yaw: number; st: 'off' | 'patrol' | 'dock' | 'aim' | 'charge' | 'dazed' | 'jammed' | 'spin' | 'parked' | 'cavalry'; i: number; t: number; v: number; hits: number; ride: boolean; scripted: boolean; done: number; body: Solid; piles: boolean[]; ate: number }
 export const GUS_R = 6.4, GUS_H = 2.5;
-const ROUND: [number, number][] = [[305, 118], [304, 130], [24, 130], [60, 131], [60, 168], [128, 186], [128, 236], [50, 245], [44, 196], [60, 168], [60, 130], [303, 130], [303, 166], [214, 172], [218, 250], [300, 258], [303, 166], [303, 131], [305, 118]];
+const ROUND: [number, number][] = [[305, 118], [304, 130], [24, 130], [60, 131], [60, 168], [128, 186], [128, 236], [42, 245], [42, 196], [60, 168], [60, 130], [303, 130], [303, 166], [214, 172], [218, 250], [300, 258], [303, 166], [303, 131], [305, 118]];
 export function newGus(g: Game): Gus {
   if (g.gus) g.w.remove(g.gus.body);
   const k = g.h.spots.dock, friend = !!g.s.flags.gus; const at = friend && g.s.flags.gx ? { x: g.s.flags.gx, z: g.s.flags.gz } : friend ? { x: 262, z: 98 } : k;
@@ -166,7 +166,7 @@ export function stepGus(g: Game, dt: number, inp: Input): void {
     u.yaw = turn(u.yaw, Math.atan2(w[0] - u.x, w[1] - u.z), dt * 2.4); const face = Math.cos(Math.atan2(w[0] - u.x, w[1] - u.z) - u.yaw); u.v = damp(u.v, face > 0.9 ? 12 : 1, 3, dt);
     const ox = u.x, oz = u.z; shift(g, u, u.x + Math.sin(u.yaw) * u.v * dt, u.z + Math.cos(u.yaw) * u.v * dt); if (on) { p.x += u.x - ox; p.z += u.z - oz; }
     suck(); for (const l of g.loose) if (l.k !== 'sock' && l.k !== 'star' && l.k !== 'bundle' && l.y < 1 && dist(l.x, l.z, u.x, u.z) < GUS_R + 1) { l.amount = 0; u.ate++; }
-    g.loose = g.loose.filter((l) => l.amount > 0);
+    g.loose = g.loose.filter((l) => l.amount > 0); for (const n of g.nodes) if (!n.gone && dist(n.x, n.z, u.x, u.z) < GUS_R + (n.solid ? 3 : 1)) { n.gone = true; if (n.solid) g.w.remove(n.solid); g.emit('puff', n.x, 1, n.z); } // he tidies
     if (u.scripted && s.step === 8 && u.x < Math.min(100, p.x - 22)) g.advance();
     if (q < 3) { u.i++; if (u.scripted && u.i === 3) u.i = 11; if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
     return;
