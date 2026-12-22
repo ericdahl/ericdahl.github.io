@@ -35,6 +35,8 @@ export class Bot {
   jump(x: number, z: number, max = 2.5): boolean { const p = this.g.p; this.tick({ ...this.dir(x, z), jump: true, jumpHeld: true }); for (let k = 0; k < max * 60; k++) { const d = dist(x, z, p.x, p.z), v = d > 0.5 ? this.dir(x, z) : { x: 0, z: 0 }; this.tick({ ...v, jumpHeld: true }); if (p.grounded && k > 8 && d < 0.8) return true; if (p.grounded && k > 50) return d < 1.6; } return false; }
   walk(x: number, z: number, max = 6): boolean { return this.until(() => dist(this.g.p.x, this.g.p.z, x, z) < 0.5, max, () => { const d = dist(this.g.p.x, this.g.p.z, x, z), v = this.dir(x, z), k = d < 1.2 ? 0.4 : 1; return { x: v.x * k, z: v.z * k }; }); }
   climb(dx: number, dz: number, top: number, max = 14): boolean { const p = this.g.p; return this.until(() => p.y >= top - 0.6 && p.grounded, max, () => ({ x: dx, z: dz })); }
+  /** Out of the tub, into the water, and back on the tiles where a splash puts you. */
+  leaveBath(i: (n: number) => Partial<Input> = (n) => ({ jump: n % 30 === 0, jumpHeld: n % 30 < 6 })): boolean { const p = this.g.p; let n = 0; return this.until(() => p.z > 90 && p.y < 1 && p.grounded, 25, () => ({ ...this.dir(172, 100), ...i(n++) })); }
   talk(x: number, z: number): boolean { if (!this.go(x, z, 3.2)) return false; return this.until(() => !!this.g.hint, 3, () => this.dir(x, z)) && (this.tick({ act: true }), true); }
   /** Gather until there is enough. */
   gather(need: Partial<Record<Res, number>>, max = 260, room?: string): boolean {

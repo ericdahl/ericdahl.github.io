@@ -294,7 +294,7 @@ export class House {
     this.box(172, 0, 98, 60, 0.35, 10, 0xe9c9d0, 'knit', { solid: false, bev: 0.1, col2: WHITE });
     // Tub full of foam
     this.box(162, -6, 26, 64, 21, 2, WHITE, 'plain', { bev: 0.8 }); this.box(162, 14, 25.4, 66, 1.4, 4, WHITE, 'plain', { bev: 0.6 }); for (const x of [130.4, 193.6]) { this.box(x, -6, 14, 2, 21, 26, WHITE, 'plain', { bev: 0.8 }); this.box(x, 14, 14, 4, 1.4, 27, WHITE, 'plain', { bev: 0.6 }); }
-    this.box(162, -6, 13.5, 61, 18.6, 24, 0xf2f8ff, 'foam', { bounce: 9 }); for (let i = 0; i < 40; i++) this.ball(134 + this.rnd() * 56, 12.4 + this.rnd() * 0.5, 3 + this.rnd() * 20, 1.2 + this.rnd() * 2, 0xffffff, 'foam', { cast: false });
+    this.box(162, -6, 13.5, 61, 18.6, 24, 0xf2f8ff, 'foam', { bounce: 11 }); for (let i = 0; i < 40; i++) this.ball(134 + this.rnd() * 56, 12.4 + this.rnd() * 0.5, 3 + this.rnd() * 20, 1.2 + this.rnd() * 2, 0xffffff, 'foam', { cast: false });
     this.cyl(188, 15, 8, 1, 6, 0xcfd6da, 'metal'); this.box(185, 20, 8, 8, 1.4, 1.8, 0xcfd6da, 'metal'); this.at('tap', 181.6, 8, 19);
     // Stepping stones: sponge, soap, stool
     this.box(146, -1.4, 66, 14, 3.4, 11, SUN, 'foam', { bounce: 11, bev: 0.8, yaw: 0.2 });

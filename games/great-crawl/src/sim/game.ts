@@ -20,7 +20,7 @@ export type NodeKind = 'tuft' | 'crayon' | 'stack' | 'mound' | 'clump';
 export interface Node { n: number; k: NodeKind; x: number; y: number; z: number; yaw: number; hp: number; size: number; hit: number; gone: boolean; solid?: Solid; col: number }
 export interface Shot { k: 'pom' | 'yarn'; x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; mine: boolean; hit?: boolean }
 export type Pose = 'crawl' | 'air' | 'climb' | 'roll' | 'peek' | 'ride' | 'tug' | 'nap' | 'cry' | 'glide' | 'cheer';
-export interface Player extends Body { yaw: number; vx: number; vz: number; pose: Pose; energy: number; tired: boolean; rollT: number; swing: number; swingN: number; giggleT: number; safe: { x: number; y: number; z: number }; inv: number; since: number; climb: Solid | null; hops: number; t: number; tug: number; regen: number; moved: number; noise: number; air: number }
+export interface Player extends Body { yaw: number; vx: number; vz: number; pose: Pose; energy: number; tired: boolean; rollT: number; swing: number; swingN: number; giggleT: number; safe: { x: number; y: number; z: number }; inv: number; since: number; climb: Solid | null; spring: number; boing: boolean; hops: number; t: number; tug: number; regen: number; moved: number; noise: number; air: number }
 export interface Ev { t: string; x?: number; y?: number; z?: number; n?: number; s?: string }
 export interface Hint { verb: string; what: string; run: () => void; x: number; y: number; z: number; hold?: boolean }
 
@@ -35,7 +35,7 @@ export class Game {
   h: House; w: World; s: Save; p: Player; room: Room;
   ev: Ev[] = []; rnd: Rng;
   loose: Loose[] = []; nodes: Node[] = []; shots: Shot[] = []; foes: Foe[] = [];
-  cat: Cat; gus: Gus; duck = { x: 172, z: 84, yaw: 0, v: 0, on: false };
+  cat: Cat; gus: Gus; duck = { x: 172, y: 0, z: 86, yaw: 0, v: 0, on: false, stuck: 0 };
   solids = new Map<number, Solid[]>();
   talk: { who: Who; lines: [Who, string][]; i: number; then?: () => void } | null = null;
   menu: string | null = null; // the game asks the interface to open something
@@ -51,7 +51,7 @@ export class Game {
 
   constructor(s: Save, festive = false) {
     this.s = s; this.h = new House(festive); this.w = this.h.world; this.rnd = rng(s.day * 977 + 5);
-    this.p = { x: s.x, y: s.y, z: s.z, r: 0.75, h: 1.5, vy: 0, grounded: true, on: null, yaw: s.yaw, vx: 0, vz: 0, pose: 'crawl', energy: 100, tired: false, rollT: 0, swing: 0, swingN: 0, giggleT: 0, safe: { x: s.x, y: s.y, z: s.z }, inv: 0, since: 99, climb: null, hops: 0, t: 0, tug: 0, regen: 0, moved: 0, noise: 0, air: 0 };
+    this.p = { x: s.x, y: s.y, z: s.z, r: 0.75, h: 1.5, vy: 0, grounded: true, on: null, yaw: s.yaw, vx: 0, vz: 0, pose: 'crawl', energy: 100, tired: false, rollT: 0, swing: 0, swingN: 0, giggleT: 0, safe: { x: s.x, y: s.y, z: s.z }, inv: 0, since: 99, climb: null, spring: 0, boing: false, hops: 0, t: 0, tug: 0, regen: 0, moved: 0, noise: 0, air: 0 };
     this.room = roomAt(s.x, s.z); this.cat = newCat(this); this.gus = newGus(this);
     for (const b of s.built) this.setSolids(b);
     if (s.step > 18) this.h.lint.off = true;
@@ -247,7 +247,7 @@ export class Game {
   update(dt: number, i: Input): void {
     if (this.talk || this.ending) return;
     const s = this.s; this.t += dt; s.played += dt;
-    this.clock(dt); this.alex(dt, i); this.things(dt); this.fly(dt);
+    this.clock(dt); this.alex(dt, i); this.things(dt); this.fetch(dt); this.fly(dt);
     stepFoes(this, dt); stepCat(this, dt); stepGus(this, dt, i); stepFort(this, dt);
     if (this.hold) this.longNight(dt);
     const st = STEPS[s.step]; if (st.done?.(this) && !this.talk) this.advance();
@@ -320,11 +320,12 @@ export class Game {
       if (want > 0.05) p.yaw = turn(p.yaw, Math.atan2(wx, wz), dt * (p.grounded ? 11 : 6));
     }
     // Hopping
+    p.spring = i.jump ? 0.75 : Math.max(0, p.spring - dt);
     if (i.jump && p.air <= 0) {
       const v = 11.4 * (this.has('booties') ? 1.2 : 1);
-      if (p.grounded || (p.t < 0.12 && p.hops === 0)) { p.vy = v; p.grounded = false; p.hops = 1; this.emit('hop'); } else if (this.mile('bottom') && p.hops < 2) { p.vy = v * 0.92; p.hops = 2; this.emit('hop'); }
+      if (p.grounded || (p.t < 0.12 && p.hops === 0)) { p.vy = v; p.grounded = false; p.hops = 1; p.boing = false; this.emit('hop'); } else if (this.mile('bottom') && p.hops < 2) { p.vy = v * 0.92; p.hops = 2; p.boing = false; this.emit('hop'); }
     }
-    if (!i.jumpHeld && p.vy > 5 && p.hops > 0 && p.vy < 14.5) p.vy -= 30 * dt;
+    if (!i.jumpHeld && !p.boing && p.vy > 5 && p.hops > 0 && p.vy < 14.5) p.vy -= 30 * dt;
     const ox = p.x, oz = p.z, hit = this.w.slide(p, p.vx * dt, p.vz * dt, p.grounded ? 0.55 : 0.3);
     if (hit) {
       if (hit.s.climb && this.can('climb') && want > 0.2 && wx * -hit.nx + wz * -hit.nz > 0.35 && !p.tired && hit.s.y1 > p.y + 0.8) { p.climb = hit.s; p.vx = p.vz = p.vy = 0; p.grounded = false; this.emit('grab'); return; }
@@ -336,7 +337,7 @@ export class Game {
     const vy = p.vy, land = this.w.fall(p, dt, glide ? 6 : 26, 0.55);
     if (p.grounded) {
       p.t = 0; p.hops = 0;
-      if (land > 0) { const b = p.on?.bounce ?? 0; if (b && land > 4) { p.vy = b * (i.jumpHeld ? 1.35 : 1) * (this.has('booties') ? 1.1 : 1); p.grounded = false; p.hops = 1; this.emit('boing', p.x, p.y, p.z, b); } else this.emit('land', p.x, p.y, p.z, land); if (land > 30) { p.air = 0.2; this.emit('thud'); } }
+      if (land > 0) { const b = p.on?.bounce ?? 0; if (b && land > 4) { p.vy = b * (i.jumpHeld || p.spring > 0 ? 1.35 : 1) * (this.has('booties') ? 1.1 : 1); p.grounded = false; p.hops = 1; p.boing = true; this.emit('boing', p.x, p.y, p.z, b); } else this.emit('land', p.x, p.y, p.z, land); if (land > 30) { p.air = 0.2; this.emit('thud'); } }
       if (!p.on?.bounce && p.on?.piece === undefined && !this.w.waterAt(p.x, p.z)) p.safe = { x: p.x, y: p.y, z: p.z };
     } else void vy;
     if (p.y > 33) this.first('high');
@@ -485,6 +486,17 @@ export class Game {
     const c = this.cookie; if (c.st === 1) { c.t += dt; c.y = Math.max(0, 20.35 - 13 * c.t * c.t); c.x += dt * (c.y > 0 ? 6 : 0); if (c.y <= 0) { c.st = 2; c.t = 0; this.emit('crash', c.x, 0, c.z); if (s.step === 13) { this.first('cookie'); this.advance(); } } } else if (c.st === 2) { c.t += dt; const h = this.h.spots.anthole; if (c.t > 3) { const d = dist(c.x, c.z, h.x, h.z); if (d > 1) { const w = c.x > 240 ? { x: 290, z: 262 } : h, t = c.z < 258 ? { x: Math.max(c.x, 292), z: 262 } : c.x > 212 ? { x: 210, z: 262 } : h; void w; const e = dist(c.x, c.z, t.x, t.z) || 1; c.x += ((t.x - c.x) / e) * dt * 3; c.z += ((t.z - c.z) / e) * dt * 3; } else c.st = 3; } }
   }
   private takeStar(): void { this.emit('star'); if (this.s.step === 6 || this.s.step < 6) { this.s.step = 6; this.advance(); } else if (this.s.step === 17 || this.s.step === 20) { this.star5 = null; this.advance(); } }
+
+  /** Left out at sea with Alex back on the tiles, the Commodore paddles home to fetch him. */
+  private fetch(dt: number): void {
+    const d = this.duck, p = this.p, q = this.h.spots.squeak, far = dist(d.x, d.z, q.x, q.z);
+    if (d.on || far < 0.5 || !p.grounded || this.w.waterAt(p.x, p.z)) { if (!d.on) { d.v = damp(d.v, 0, 3, dt); d.stuck = 0; } return; }
+    const want = Math.atan2(q.x - d.x, q.z - d.z); if (d.v < 1) this.emit('quack', d.x, 0, d.z);
+    d.v = damp(d.v, Math.min(13, 2 + far * 1.5), 2, dt); d.yaw = turn(d.yaw, want, dt * 4);
+    const step = Math.min(far, d.v * dt), dx = Math.sin(want) * step, dz = Math.cos(want) * step, b: Body = { x: d.x, y: -0.5, z: d.z, r: 3, h: 3, vy: 0, grounded: true, on: null };
+    const hit = d.stuck < 0.8 ? this.w.slide(b, dx, dz, 0.1) : null; // nothing in the bath may keep him from coming
+    if (hit) { d.stuck += dt; d.x = b.x; d.z = b.z; } else { d.x += dx; d.z += dz; }
+  }
 
   private sail(dt: number, i: Input): void {
     const d = this.duck, p = this.p, w = this.w.water[0]; const want = Math.min(1, Math.hypot(i.x, i.z));
