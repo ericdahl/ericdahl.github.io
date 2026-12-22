@@ -28,7 +28,7 @@ export const STEPS: Step[] = [
   { text: 'Climb the towel into the Great Flood and find the Commodore', at: 'squeak', grow: 20 },
   { text: 'Sail to the sponge, climb the soap, and pop the bubble with your flinger', at: (g) => (g.p.y > 7 ? g.h.spots.bubble : g.h.spots.soap), grow: 60 },
   { text: 'Hold up the star at the wall of lint', at: 'lint', grow: 30 },
-  { text: 'Trick Gus into the sock piles, then hop on and press his button', at: (g) => g.gus, count: (g) => [[g.gus.hits, 3]], grow: 90 },
+  { text: 'Trick Gus into the sock piles, then hop on and press his button', at: (g) => g.gus, grow: 90 },
   { text: 'Pick up the last star point', at: (g) => g.star5, grow: 60 },
   { text: 'Build the Night Star stand inside your fort', at: nest, count: (g) => [[g.s.inv.block, 6], [g.s.inv.button, 3], [g.s.inv.spark, 2]], done: (g) => piece(g, 'stand'), grow: 40 },
   { text: 'Make the fort strong. When you are ready, light the star', at: (g) => g.standAt(), grow: 20 },

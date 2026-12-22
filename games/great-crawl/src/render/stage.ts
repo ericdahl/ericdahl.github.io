@@ -42,7 +42,7 @@ export class Stage {
     // The nearest lamps get the real lights
     const L: { x: number; y: number; z: number; c: number; r: number; p: number }[] = []; const dark = 1 - day;
     for (const l of g.h.lamps) if (dark > 0.05 || !l.night) L.push({ ...l, c: l.col, p: l.power * 260 * (l.night ? dark : 0.7) });
-    for (const q of g.s.built) if (q.id === 'lamp') L.push({ x: q.x, y: q.y + 2.8, z: q.z, c: 0xffc062, r: 26, p: 40 * (0.35 + dark) }); else if (q.id === 'stand' && g.s.step >= 22) L.push({ x: q.x, y: q.y + 6, z: q.z, c: 0xfff0b0, r: 70, p: 30 + (g.hold ? g.hold.charge * 4 : g.s.step > 23 ? 260 * (0.3 + dark) : 20) });
+    for (const q of g.s.built) if (q.id === 'lamp') L.push({ x: q.x, y: q.y + 2.8, z: q.z, c: 0xffc062, r: 26, p: 40 * (0.35 + dark) }); else if (q.id === 'stand' && g.s.step >= 22) L.push({ x: q.x, y: q.y + 6, z: q.z, c: 0xfff0b0, r: 70, p: 30 + (g.hold ? g.hold.charge * 1.8 : g.s.step > 23 ? 150 * (0.3 + dark) : 20) });
     if (g.has('lantern')) L.push({ x: p.x + Math.sin(p.yaw) * 0.8, y: p.y + 2.2, z: p.z + Math.cos(p.yaw) * 0.8, c: 0xffcf7a, r: 24, p: 26 * dark });
     else if (dark > 0.1) L.push({ x: p.x, y: p.y + 4, z: p.z, c: 0xaab8ff, r: 16, p: 7 * dark });
     L.sort((x, y) => Math.hypot(x.x - p.x, x.z - p.z) - x.r - Math.hypot(y.x - p.x, y.z - p.z) + y.r);

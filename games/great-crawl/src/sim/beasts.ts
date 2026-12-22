@@ -87,7 +87,7 @@ function oldDust(g: Game, f: Foe, dt: number, nest: Built | null): void {
 
 // ---- Marble
 export interface Cat { x: number; y: number; z: number; yaw: number; st: 'sleep' | 'stir' | 'walk' | 'sit' | 'stalk' | 'wiggle' | 'pounce' | 'play' | 'swat' | 'sulk'; t: number; path: number[]; to: number; spd: number; see: number; phase: number; head: number; cool: number }
-const WAY: [number, number][] = [[146, 246], [118, 246], [46, 246], [46, 198], [62, 184], [122, 184], [140, 214], [60, 160], [60, 130], [170, 130], [250, 130], [302, 130], [302, 162], [302, 258], [212, 256], [212, 186], [196, 220], [170, 220]];
+const WAY: [number, number][] = [[146, 246], [118, 246], [46, 246], [46, 198], [62, 184], [122, 184], [140, 214], [60, 160], [60, 130], [170, 130], [250, 130], [302, 130], [302, 162], [302, 258], [217, 250], [212, 186], [196, 220], [170, 220]];
 let LINKS: number[][] | null = null;
 export function links(g: Game): number[][] {
   if (LINKS) return LINKS;
@@ -133,7 +133,7 @@ export function stepCat(g: Game, dt: number): void {
 // ---- Gus
 export interface Gus { x: number; y: number; z: number; yaw: number; st: 'off' | 'patrol' | 'dock' | 'aim' | 'charge' | 'dazed' | 'jammed' | 'spin' | 'parked' | 'cavalry'; i: number; t: number; v: number; hits: number; ride: boolean; scripted: boolean; done: number; body: Solid; piles: boolean[]; ate: number }
 export const GUS_R = 6.4, GUS_H = 2.5;
-const ROUND: [number, number][] = [[305, 118], [304, 130], [24, 130], [60, 131], [60, 168], [128, 186], [128, 236], [50, 245], [44, 196], [60, 168], [60, 130], [303, 130], [303, 166], [214, 172], [209, 256], [300, 258], [303, 166], [303, 131], [305, 118]];
+const ROUND: [number, number][] = [[305, 118], [304, 130], [24, 130], [60, 131], [60, 168], [128, 186], [128, 236], [50, 245], [44, 196], [60, 168], [60, 130], [303, 130], [303, 166], [214, 172], [218, 250], [300, 258], [303, 166], [303, 131], [305, 118]];
 export function newGus(g: Game): Gus {
   if (g.gus) g.w.remove(g.gus.body);
   const k = g.h.spots.dock, friend = !!g.s.flags.gus; const at = friend && g.s.flags.gx ? { x: g.s.flags.gx, z: g.s.flags.gz } : friend ? { x: 262, z: 98 } : k;

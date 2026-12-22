@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { PIECES, RECIPES, RES } from '../sim/data';
+import { HAIR, OUTFITS, PIECES, RECIPES, RES, SKIN } from '../sim/data';
+import { Baby } from '../render/figure';
 import { looseGeo, pieceGeo, shotGeo, cookieGeo } from '../render/things';
 import { plush, U } from '../render/mats';
 import { Geo } from '../render/geo';
@@ -16,10 +17,18 @@ export class Icons {
     const px = new Uint8Array(C * C * 4), rim = U.rim.value.clone(), glow = U.glow.value; U.rim.value.setRGB(0.6, 0.55, 0.5); U.glow.value = 1; const tm = r.toneMapping, bg = r.getClearAlpha(); r.toneMapping = THREE.NoToneMapping; r.setClearColor(0, 0);
     L.forEach(([id, geo], i) => {
       geo.computeBoundingBox(); const b = geo.boundingBox!, c = b.getCenter(new THREE.Vector3()), q = b.getSize(new THREE.Vector3()), R = Math.max(q.x, q.y, q.z) * 0.62 + q.length() * 0.12; mesh.geometry = geo; mesh.position.copy(c).negate().add(new THREE.Vector3(0, 40, 0)); const back = id === 'p-picture' ? Math.PI : 0, a = 0.55 + back, D = R / Math.sin((14 * Math.PI) / 180); cam.position.set(Math.sin(a) * D * 0.87, 40 + D * 0.42, Math.cos(a) * D * 0.87); cam.lookAt(0, 40, 0); r.setRenderTarget(t); r.clear(); r.render(s, cam); r.readRenderTargetPixels(t, 0, 0, C, C, px);
-      const im = g2.createImageData(C, C); for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) { const f = ((C - 1 - y) * C + x) * 4, o = (y * C + x) * 4, al = px[f + 3] / 255; for (let k = 0; k < 3; k++) { const v = al ? Math.min(1, px[f + k] / 255 / al) : 0; im.data[o + k] = 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); } im.data[o + 3] = px[f + 3]; } g2.putImageData(im, (i % n) * C, Math.floor(i / n) * C); this.at.set(id, [(i % n) * C, Math.floor(i / n) * C]);
+      g2.putImageData(this.flip(g2, px, C), (i % n) * C, Math.floor(i / n) * C); this.at.set(id, [(i % n) * C, Math.floor(i / n) * C]);
     });
     r.setRenderTarget(null); r.toneMapping = tm; r.setClearAlpha(bg); U.rim.value.copy(rim); U.glow.value = glow; t.dispose(); m.dispose(); for (const [, geo] of L) geo.dispose();
   }
+  private who = ''; private crowd: HTMLCanvasElement | null = null;
+  /** Alex in each outfit, with the hair and skin picked in the game. */
+  people(r: THREE.WebGLRenderer, hair: number, skin: number): void {
+    const k = `${hair},${skin}`; if (k === this.who) return; this.who = k; const C = 160, n = OUTFITS.length, [cv, g2] = canvas(n * C, C), t = new THREE.WebGLRenderTarget(C, C, { samples: 4 }), s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100), sun = new THREE.DirectionalLight(0xfff0d8, 2.4), px = new Uint8Array(C * C * 4); sun.position.set(-3, 6, 6); s.add(sun, new THREE.HemisphereLight(0xffffff, 0xe6cdb0, 2.2)); cam.position.set(1.2, 41.5, 5.2); cam.lookAt(0, 40.85, 0); const tm = r.toneMapping, a = r.getClearAlpha(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0, 0);
+    OUTFITS.forEach((o, i) => { const b = new Baby(o, HAIR[hair], SKIN[skin]); b.root.position.y = 40; b.pose('sit', 0, 0.2, 0); s.add(b.root); r.setRenderTarget(t); r.clear(); r.render(s, cam); r.readRenderTargetPixels(t, 0, 0, C, C, px); s.remove(b.root); g2.putImageData(this.flip(g2, px, C), i * C, 0); b.root.traverse((q) => (q as THREE.Mesh).geometry?.dispose()); }); r.setRenderTarget(null); r.toneMapping = tm; r.setClearAlpha(a); r.shadowMap.autoUpdate = sh; t.dispose(); this.crowd = cv;
+  }
+  person(g: CanvasRenderingContext2D, i: number, x: number, y: number, s: number): void { if (this.crowd) g.drawImage(this.crowd, i * 160, 0, 160, 160, x - s / 2, y - s / 2, s, s); }
+  private flip(g: CanvasRenderingContext2D, px: Uint8Array, C: number): ImageData { const im = g.createImageData(C, C); for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) { const f = ((C - 1 - y) * C + x) * 4, o = (y * C + x) * 4, al = px[f + 3] / 255; for (let k = 0; k < 3; k++) { const v = al ? Math.min(1, px[f + k] / 255 / al) : 0; im.data[o + k] = 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); } im.data[o + 3] = px[f + 3]; } return im; }
   draw(g: CanvasRenderingContext2D, id: string, x: number, y: number, s: number): void { const a = this.at.get(id); if (a) g.drawImage(this.sheet, a[0], a[1], this.C, this.C, x - s / 2, y - s / 2, s, s); }
 }
 function tool(id: string): THREE.BufferGeometry {
