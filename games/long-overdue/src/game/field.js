@@ -5,12 +5,15 @@ import { isLiquid } from '../art/ground.js';
 import { PROPS } from '../art/props.js';
 import { col } from '../core/gfx.js';
 import { mix } from '../core/raster.js';
-import { person, beast, mover } from '../art/figures.js';
+import { person, beast, mover, critter } from '../art/figures.js';
 import { FOE, GEAR, HEROES } from './data.js';
 import { give, healAll, join, thing } from './rules.js';
 import { wait, all, tween } from '../core/co.js';
 import { Talk } from './talk.js';
 import * as story from './story.js';
+import { backdrop, inTheAir } from '../world/backdrop.js';
+import { topicFor } from './chat.js';
+import { closer, DUETS, namesOf } from './duets.js';
 
 const { sin, cos, hypot, atan2, PI, max, min, abs, floor } = Math;
 const G = 23, JUMP = 8.7, WALK = 4.1, STEP = 0.3, RAD = 0.24;
@@ -19,9 +22,16 @@ const drawn = new Map();
 /** Rooms already drawn, the last few kept. */
 function picture(id, alt, make) { const k = id + alt; if (drawn.has(k)) { const r = drawn.get(k); drawn.delete(k); drawn.set(k, r); return r; } const r = make(); drawn.set(k, r); if (drawn.size > 6) drawn.delete(drawn.keys().next().value); return r; }
 
+/** Some rooms change their light with the story. */
+const settle = (def, s) => { const o = { ...def }; for (const k of ['sky', 'amb', 'dark']) if (typeof o[k] === 'function') o[k] = o[k](s); return o; };
+/** Small lives with nothing to say: who, how many, and whether they leave by air. */
+const WILD = { margin: ['sparrow', 6, 1], fen1: ['pea', 5], fen2: ['pea', 5], fen3: ['pea', 3], shore: ['gull', 5, 1], wreck: ['crab', 4], pools: ['crab', 5], point: ['gull', 4, 1], foyer: ['mouse', 2], dining: ['mouse', 3], gallery: ['mouse', 2], study: ['mouse', 2], stacks: ['mouse', 2], stair: ['mouse', 2], meadow: ['paperbird', 5, 1], gatehouse: ['paperbird', 3, 1], roof: ['paperbird', 3, 1] };
+/** What feet sound like on it. */
+const FEET = { step: 0 }; for (const [k, l] of Object.entries({ stepg: 'grass moss autumn dirt sand rice bluerug redrug greenrug crust quilt quiltred linen dusty', stepw: 'plank plankx dark deck deckx landing creak bedwood', stepc: 'card cardgreen cardblue cardred cardwhite cardgrey cardpink page pagered cut' })) for (const q of l.split(' ')) FEET[q] = k;
+
 export class Field {
   constructor(g, id, mark, face) {
-    this.g = g; this.def = ROOMS[id]; if (!this.def) throw new Error('no room ' + id);
+    this.g = g; if (!ROOMS[id]) throw new Error('no room ' + id); this.def = settle(ROOMS[id], g.s);
     this.id = id; this.t = 0; this.scene = null; this.talk = null; this.parts = []; this.decals = []; this.shake = 0; this.black = 1; this.lockCam = null; this.waters = 0; this.name = this.def.name && g.lastName !== this.def.name ? 3.2 : 0; g.lastName = this.def.name;
     const s = g.s, def = this.def;
     this.plans = [plan(def)]; if (def.alt) this.plans.push(plan({ ...def, map: def.alt }));
@@ -33,20 +43,41 @@ export class Field {
     def.map.forEach((row, y) => [...row].forEach((c, x) => { if (def.marks && c in def.marks) c = def.marks[c]; const k = def.key[c]; if (k?.[2]) set(k[2], x + 0.5, y + 0.5, k[0], { seed: (x * 7 + y * 13) % 11, ...k[3] }); }));
     for (const q of def.props ?? []) { const [kind, x, y, o = {}] = q, X = typeof x === 'string' ? this.spot(x)[0] : x, Y = typeof x === 'string' ? this.spot(x)[1] : y, O = typeof x === 'string' ? y ?? {} : o, { z, ...rest } = O; set(kind, X, Y, z ?? max(0, tile(p, X, Y)), rest); }
     this.props = props;
-    this.pic = picture(id, 0, () => drawRoom(def, p, props)); this.pic2 = def.alt ? picture(id, 1, () => drawRoom({ ...def, map: def.alt }, this.plans[1], props.map(q => ({ ...q, z: q.z === max(0, tile(p, q.x, q.y)) ? max(0, tile(this.plans[1], q.x, q.y)) : q.z })))) : null;
+    this.paint();
     this.things = []; let n = 0;
     for (const q of def.things ?? []) { if (q.when && !q.when(s.flags, s)) { n++; continue; } this.add(q, n++); } this.tally = JSON.stringify(s.flags);
     let [x, y] = this.spot(mark ?? 'S'); { const a = face ?? def.exits?.find(e => e.at === mark)?.inward; if (a !== undefined) for (const d of [1, -1]) { let X = x, Y = y, i = 0; for (; i < 10 && this.exits(X, Y); i++) { X += cos(a) * 0.25 * d; Y += sin(a) * 0.25 * d; } if (tile(p, X, Y) > VOID && !this.exits(X, Y) && !isLiquid(p.mat[floor(Y) * p.W + floor(X)])) { x = X; y = Y; break; } } } const z = this.floor(x, y, 50);
     const m = def.face?.[mark]; this.hero = { who: 'wren', x, y, z, vx: 0, vy: 0, vz: 0, ang: face ?? DIR[m] ?? PI / 4, pose: 'idle', pt: 0, ground: true, swing: 0, safe: [x, y, z], hurt: 0 };
     this.trail = []; this.pals = []; this.muster(); this.cam = null; this.quiet = 0.6; this.stay = new Set(); if (this.exits(x, y)) this.stay.add('exit');
     this.co = (function* (f) { yield* tween(0.35, k => { f.black = 1 - k; }); })(this);
-    g.audio.play(typeof def.tune === 'function' ? def.tune(s) : def.tune); if (def.air) g.audio.air?.(def.air);
+    g.audio.play(typeof def.tune === 'function' ? def.tune(s) : def.tune); g.audio.air?.(def.air ?? null);
     const e = def.enter?.(s); if (e) this.run(e(this.w, s));
+  }
+  /** Draw the room, or fetch it if it was drawn a moment ago. */
+  paint() { const { def, props, id } = this, p = this.plans[0], key = typeof ROOMS[id].amb === 'function' ? '~' + def.amb.join() : ''; this.pic = picture(id + key, 0, () => drawRoom(def, p, props)); this.pic2 = def.alt ? picture(id, 1, () => drawRoom({ ...def, map: def.alt }, this.plans[1], props.map(q => ({ ...q, z: q.z === max(0, tile(p, q.x, q.y)) ? max(0, tile(this.plans[1], q.x, q.y)) : q.z })))) : null; }
+  /** The light has changed: draw it all again. */
+  repaint() { this.def = settle(ROOMS[this.id], this.g.s); this.paint(); }
+  /** Let the small animals out. */
+  release() {
+    this.wild = []; const q = WILD[this.id]; if (!q) return; const p = this.plan, h = this.hero; for (let i = 0, n = 0; i < 200 && n < q[1]; i++) { const x = 1 + Math.random() * (p.W - 2), y = 1 + Math.random() * (p.H - 2), z = this.floor(x, y, 50, 0.2); if (z === VOID || z > 2.6 || isLiquid(this.mat(x, y)) || hypot(x - h.x, y - h.y) < 2.5 || this.solids.some(s => x > s.x0 - 0.3 && x < s.x1 + 0.3 && y > s.y0 - 0.3 && y < s.y1 + 0.3) || this.things.some(s => s.at !== undefined && hypot(s.x - x, s.y - y) < 0.8)) continue; n++; this.wild.push({ kind: q[0], air: q[2], x, y, z, ang: Math.random() * 6.28, t: Math.random(), wait: Math.random() * 3, act: 0 }); }
+  }
+  scamper(c, dt) {
+    const h = this.hero, dx = c.x - h.x, dy = c.y - h.y, d = hypot(dx, dy); c.t += dt * (c.go ? 2 : 0.7); if (c.up) { c.up += dt; c.x += cos(c.ang) * dt * 3.4; c.y += sin(c.ang) * dt * 3.4; c.z += dt * (1.6 + c.up * 3); return; }
+    if (d < (c.air ? 1.7 : 1.9) && abs(h.z - c.z) < 1.6) { if (c.air) { c.up = 0.01; c.go = 1; c.ang = atan2(dy, dx) + (Math.random() - 0.5); this.g.audio.sfx('flap', 0.5); for (const q of this.wild) if (!q.up && hypot(q.x - c.x, q.y - c.y) < 1.6) { q.up = 0.01; q.go = 1; q.ang = c.ang + (Math.random() - 0.5) * 0.8; } return; } c.go = 0.7; c.ang = atan2(dy, dx) + (c.turn ?? 0); c.v = 3.6; }
+    if (c.go > 0) { c.go -= dt; const x = c.x + cos(c.ang) * c.v * dt, y = c.y + sin(c.ang) * c.v * dt, z = this.floor(x, y, c.z, 0.12); if (z === VOID || abs(z - c.z) > 0.3 || isLiquid(this.mat(x, y)) || this.solids.some(s => x > s.x0 - 0.15 && x < s.x1 + 0.15 && y > s.y0 - 0.15 && y < s.y1 + 0.15 && s.z1 > c.z + 0.2)) { c.turn = (Math.random() < 0.5 ? 1 : -1) * (0.8 + Math.random() * 1.2); c.ang += c.turn; } else { c.x = x; c.y = y; c.z = z; } if (c.go <= 0) { c.go = 0; c.turn = 0; } return; }
+    c.act = max(0, c.act - dt * 3); if ((c.wait -= dt) < 0) { c.wait = 0.5 + Math.random() * 2.6; if (Math.random() < 0.6) c.act = 1; else { c.ang += (Math.random() - 0.5) * 2.4; c.go = 0.16 + Math.random() * 0.2; c.v = 1.5; } }
+  }
+  /** Is there something one of us wants to say? */
+  gossip(dt) { if ((this.ask = (this.ask ?? 0.6) - dt) > 0) return; this.ask = 0.4; const c = this.pals.length ? topicFor(this.g, this.id, this.g.s.flags) : null; if (c && c !== this.topic) { this.topicAt = this.t; } this.topic = c; }
+  chat() {
+    const c = this.topic, f = this, g = this.g, s = g.s; if (!c) { g.audio.sfx('no'); return; } this.topic = null; this.run((function* () {
+      const w = f.w; f.staged = true; const who = w.find(c.with[0]); if (who) { who.pose = 'idle'; w.face('wren', c.with[0]); for (const p of f.pals) w.face(p.who, 'wren'); } w.sfx('pop'); s.flags['c:' + c.id] = 1; if (c.run) yield* c.run(w, s); else yield* w.talk(c.text); w.free();
+      const L = closer(s, ['wren', ...c.with]); for (const k of L) { g.audio.jingle('duet'); yield* w.talk(`| [${namesOf(k)}] have a Duet: [${DUETS[k].name}]!\n| ${DUETS[k].text}`); } })());
   }
   get plan() { return this.plans[this.alt]; }
   /** The middle of a marked place. */
   spot(m) { if (Array.isArray(m)) return m; if (this.def.spots?.[m]) return this.def.spots[m]; const a = this.at[m]; if (!a) throw new Error(`room ${this.id}: no mark ${m}`); let x = 0, y = 0; for (const q of a) { x += q[0] + 0.5; y += q[1] + 0.5; } return [x / a.length, y / a.length]; }
-  add(q, n = this.things.length) {
+  add(q, n = 'x' + (this.extra = (this.extra ?? 0) + 1)) {
     const s = this.g.s, id = `${this.id}:${n}`, [x, y] = q.at !== undefined ? this.spot(q.at) : [0, 0];
     if ((q.t === 'box' || q.t === 'loose' || q.t === 'penny' || (q.t === 'crate' && q.once)) && s.flags[id] && q.t !== 'box') return null; if (q.t === 'loose' && story.PAGES.every((_, i) => s.flags['page' + i])) return null;
     const z = q.z ?? (q.at !== undefined ? this.floor(x, y, 50) : 0), o = { ...q, id, x, y, z, hx: x, hy: y, hz: z, ang: typeof q.dir === 'string' ? DIR[q.dir] : q.dir ?? PI / 4, pt: Math.random(), pose: q.pose ?? 'idle', mood: q.mood ?? 'ok', vz: 0 };
@@ -99,12 +130,13 @@ export class Field {
     if (this.co?.next().done) this.co = null;
     if (this.def.tide && !this.scene) { const T = this.def.tide, k = (this.t % T) / T, on = k > 0.5 ? 1 : 0; if ((k > 0.42 && k < 0.5) || k > 0.92) { if (!this.belled) { this.belled = 1; g.audio.sfx('bell'); } } else this.belled = 0; if (on !== this.alt) this.turn(on); }
     if (this.fade > 0) this.fade = max(0, this.fade - dt * 2.2);
+    if (!this.wild) this.release(); for (const c of this.wild) this.scamper(c, dt); this.wild = this.wild.filter(c => !(c.up > 2.2)); if (this.def.weather === 'rain' && (this.storm = (this.storm ?? 9) - dt) < 0) { this.storm = 14 + Math.random() * 16; this.bolt = 0.5; this.g.audio.sfx('thunder', 0.6); } if (this.bolt > 0) this.bolt -= dt;
     for (const s of this.things) this.live(s, dt);
     this.parts = this.parts.filter(p => (p.t += dt) < p.life); for (const p of this.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.g ?? 9) * dt; }
     this.decals = this.decals.filter(d => (d.t += dt) < 6);
     if (this.talk) { this.talk.update(dt, inp); inp.mode = 'ui'; }
     if (this.scene) { inp.mode = 'ui'; if (this.scene.next().done) { this.scene = null; this.quiet = 0.25; this.sync(); } }
-    else if (!this.gone) { inp.mode = 'field'; this.walk(dt, inp); }
+    else if (!this.gone) { inp.mode = 'field'; this.gossip(dt); inp.chatty = !!this.topic; this.walk(dt, inp); }
     this.follow(dt); this.look(dt);
   }
   live(s, dt) {
@@ -131,6 +163,7 @@ export class Field {
   walk(dt, inp) {
     const h = this.hero, g = this.g; if (this.quiet > 0) this.quiet -= dt;
     if (inp.hit.menu || (inp.hit.back && h.ground)) { g.audio.sfx('open'); g.menu(); return; }
+    if (inp.hit.chat && h.ground) { this.chat(); return; }
     // The stick is screen directions; the floor runs at a slant to them.
     const sx = inp.dx, sy = inp.dy, l = hypot(sx, sy); let mx = (sx * 0.5 + sy) , my = (-sx * 0.5 + sy);
     { const q = hypot(mx, my); if (l > 0.05) { mx = mx / q * min(1, l); my = my / q * min(1, l); } else mx = my = 0; }
@@ -157,7 +190,7 @@ export class Field {
       if (h.z < -7) this.dunk(true);
     } else if (!this.stand && isLiquid(this.mat(h.x, h.y)) && h.z <= tile(this.plan, h.x, h.y) + 0.02) this.dunk();
     h.pt += dt; h.pose = h.swing > 0 ? (h.swing > 0.24 ? 'windup' : 'strike') : !h.ground ? (h.vz > 0 ? 'jump' : 'fall') : moving ? 'walk' : 'idle';
-    if (h.pose === 'walk') { const b = floor(h.pt * 4.4); if (b !== h.step) { h.step = b; g.audio.sfx('step', 0.5); } }
+    if (h.pose === 'walk') { const b = floor(h.pt * 4.4); if (b !== h.step) { h.step = b; g.audio.sfx(FEET[this.mat(h.x, h.y)] || 'step', 0.5); } }
     if (inp.hit.a && h.swing <= 0) { const t = this.near(); if (t && h.ground) this.use(t); else if (h.ground) this.stamp(); }
     if (h.swing > 0 && h.swing < 0.22 && !h.hitDone) { h.hitDone = true; this.smack(); }
     // What you walk into.
@@ -180,7 +213,7 @@ export class Field {
     const f = this; this.run((function* () { h.hidden = true; yield* wait(0.35); [h.x, h.y, h.z] = h.safe; h.vx = h.vy = h.vz = 0; h.ground = true; f.stand = null; f.trail = []; for (const p of f.pals) { p.x = h.x; p.y = h.y; p.z = h.z; } h.hidden = false; h.hurt = 0.8; const s = g.s; s.hp.wren = max(1, s.hp.wren - 2); g.audio.sfx('hurt'); yield* wait(0.2); })());
   }
   near() {
-    const h = this.hero; let best = null, bd = 1.25;
+    const h = this.hero; let best = null, bd = 9;
     for (const s of this.things) { if (s.gone || !(s.t === 'npc' && (s.say || s.shop) || s.t === 'sign' || s.t === 'chair' || (s.t === 'box' && !s.open) || s.t === 'look' || s.t === 'tab') || (s.if && !s.if(this.g.s.flags))) continue; const dx = s.x - h.x, dy = s.y - h.y, d = hypot(dx, dy) - (s.r ?? 0.3) + 0.3, dz = abs(s.z - h.z); if (dz > 1.3 || d > (s.reach ?? 1.25)) continue; const a = cos(atan2(dy, dx) - h.ang), e = d - a * 0.35; if ((a > 0.1 || d < 0.75) && e < bd) { bd = e; best = s; } }
     return best;
   }
@@ -234,18 +267,20 @@ export class Field {
     const sky = def.sky ?? [0x1c1830, 0x120e1e], S = k => col(mix(sky[0], sky[1], Math.floor(k * 30) / 30));
     if (this.fade > 0 && this.pic2) { const o = this.alt ? this.pic : this.pic2; scr.room(o, cx, cy, this.t, S); const a = scr.px.slice(); scr.room(main, cx, cy, this.t, S); const line = scr.h * (1 - this.fade); for (let y = floor(line); y < scr.h; y++) scr.px.set(a.subarray(y * scr.w, (y + 1) * scr.w), y * scr.w); if (line < scr.h) scr.rect(0, line, scr.w, 2, 0xffffff, 0.6); }
     else scr.room(main, cx, cy, this.t, S);
+    backdrop(scr, this.id, cx, cy, this.t, g.s.flags);
     this.view = { ox: main.ox - scr.x0, oy: main.oy - scr.y0, at: (x, y, z) => scr.at(x, y, z) };
     const lit = (x, y, z) => def.amb || def.lamps ? lightAt(def, x, y, z + 0.6, [0, 0, 0]) : null;
     if (def.weather === 'rain') this.rain(scr); if (def.weather === 'pages') this.drift(scr);
     for (const d of this.decals) { const [X, Y] = scr.at(d.x, d.y, d.z), a = min(1, (6 - d.t) / 2) * 0.8; scr.hoop(X, Y, 11, 6, 0xc8443a, a, 1.3); scr.mid('DUE', X, Y - 3, 0xc8443a, { a }); }
     const h = this.hero;
+    for (const c of this.wild ?? []) { if (!c.up) scr.shadow(c.x, c.y, c.z, 0.1); scr.figure(critter(c.kind, { t: c.t, act: c.act, fly: c.go > 0 || !!c.up }, c.ang, HW), c.x, c.y, c.z, { mul: lit(c.x, c.y, c.z), alpha: c.up > 1.4 ? max(0, 1 - (c.up - 1.4) / 0.8) : 1 }); }
     for (const s of this.things) {
       if (s.gone) continue; const m = lit(s.x, s.y, s.z);
       if (s.t === 'npc') { if (s.bare) continue; if (s.foe) { scr.shadow(s.x, s.y, s.z, 0.5); scr.figure(beast(s.foe, { t: s.pt * 0.5, act: s.act ?? 0, x: s.x2 }, s.ang, HW, s.size ?? 1), s.x, s.y, s.z + (s.up ?? 0), { mul: m }); continue; } scr.shadow(s.x, s.y, s.z, s.who === 'vellum' ? 0.55 : 0.28); const talk = this.talk?.who === s.who && this.talk.busy; scr.figure(person(s.who, talk && s.pose === 'idle' ? 'talk' : s.pose, s.pose === 'walk' ? s.pt * 2.2 : talk ? s.pt * 1.5 : s.pt * 0.5, s.ang, HW, s.mood), s.x, s.y, s.z, { mul: m }); }
       else if (s.t === 'foe') { const up = s.state === 'spot' ? abs(sin(s.wait * 7.5)) * 0.35 : 0; scr.shadow(s.x, s.y, s.z, 0.3); scr.figure(beast(FOE[s.group[0]].art ?? s.group[0], { t: s.pt * (s.state === 'chase' ? 1.8 : 0.8), act: s.state === 'chase' ? 0.6 : 0 }, s.ang, HW, 1), s.x, s.y, s.z + up, { mul: m, alpha: s.daze > 0 && floor(s.pt * 10) % 2 ? 0.4 : 1 }); if (s.state === 'spot') { const [X, Y] = scr.at(s.x, s.y, s.z + 1.5); scr.mid('!', X, Y - 6, 0xffe060, { k: 2, edge: 0x2a1a30 }); } }
       else if (s.t === 'box') { scr.figure(mover('dropbox', 0, { open: s.open ? 1 : 0, c: s.c }, s.ang, HW), s.x, s.y, s.z + (s.squash ?? 0) * 0.4, { mul: m }); }
       else if (s.t === 'crate') scr.figure(mover('crate', 0, null, 0, HW), s.x, s.y, s.z, { mul: m });
-      else if (s.t === 'loose') { scr.shadow(s.x, s.y, s.z, 0.16); scr.figure(mover('loose', s.pt * 0.35, null, 0, HW, 16), s.x, s.y, s.z); }
+      else if (s.t === 'loose' || s.show === 'loose') { scr.shadow(s.x, s.y, s.z, 0.16); scr.figure(mover('loose', s.pt * 0.35, null, 0, HW, 16), s.x, s.y, s.z); }
       else if (s.t === 'penny') { scr.shadow(s.x, s.y, s.z, 0.1); scr.figure(mover('penny', s.pt * 0.6, null, 0, HW, 12), s.x, s.y, s.z); }
       else if (s.t === 'jelly') scr.figure(mover('jelly', s.pt * 0.8, s.squash ? { squash: Math.round(s.squash * 6) / 6, c: s.c } : s.c ? { c: s.c } : null, 0, HW, 8), s.x, s.y, s.z, { mul: m });
       else if (s.t === 'slab') scr.figure(mover('slab', 0, { w: s.w, d: s.d, kind: s.kind, c: s.c }, 0, HW, 1), s.x, s.y, s.z, { mul: m });
@@ -259,9 +294,16 @@ export class Field {
       if (f > VOID) scr.shadow(p.x, p.y, f, 0.28); const talk = this.talk?.who === p.who && this.talk.busy && p.pose === 'idle'; if (p.hurt > 0) p.hurt -= 1 / 60;
       scr.figure(person(p.who, talk ? 'talk' : p.pose, talk ? p.pt * 1.5 : t, p.ang, HW, p.mood ?? 'ok'), p.x, p.y, p.z, { ghost: 1, mul: lit(p.x, p.y, p.z), alpha: p.hurt > 0 && floor(p.hurt * 14) % 2 ? 0.35 : 1 });
     }
+    if (this.bolt > 0 && g.s.opts.shake) scr.rect(0, 0, scr.w, scr.h, 0xd8e0ff, 0.22 * this.bolt * 2);
+    if (def.dark) this.gloom(scr, def.dark, men);
+    inTheAir(scr, this.id, this.plan, this.t, def);
     for (const p of this.parts) { const [X, Y] = scr.at(p.x, p.y, p.z); if (p.text) scr.mid(p.text, X, Y - 8, p.c, { edge: 0x241a30, a: min(1, (p.life - p.t) * 4) }); else scr.rect(X - p.r / 2, Y - p.r / 2, p.r, p.r, p.c, min(1, (p.life - p.t) * 5)); }
     for (const s of [...this.things, ...men]) if (s.emote && !s.gone) { const [X, Y] = scr.at(s.x, s.y, s.z + (s.tall ?? 1.75)); const w = s.emote.length > 1 ? 18 : 12; scr.card(X - w / 2, Y - 16, w, 14); scr.mid(s.emote, X, Y - 13, s.emote === '!' ? 0xc8443a : 0x2a2438); }
-    if (!this.scene && !this.talk) { const n = this.near(); if (n && h.ground && h.swing <= 0) { const [X, Y] = scr.at(n.x, n.y, n.z + (n.t === 'npc' ? 1.75 : n.t === 'box' || n.t === 'tab' ? 1.15 : 1.3)), b = sin(this.t * 5) * 1.5; const w = { npc: 'Talk', box: 'Open', tab: 'Pull', chair: 'Read', sign: 'Look', look: 'Look' }[n.t]; const q = w.length * 5 + 10; scr.card(X - q / 2, Y - 14 + b, q, 14); scr.mid(w, X, Y - 11 + b, 0x2a2438); } }
+    if (!this.scene && !this.talk) { const n = this.near(); if (n && h.ground && h.swing <= 0) { const [X, Y] = scr.at(n.x, n.y, n.z + (n.t === 'npc' ? n.tall ?? 1.75 : n.t === 'box' || n.t === 'tab' ? 1.15 : 1.3)), b = sin(this.t * 5) * 1.5; const w = { npc: 'Talk', box: 'Open', tab: 'Pull', chair: 'Read', sign: 'Look', look: 'Look' }[n.t]; const q = w.length * 5 + 10; scr.card(X - q / 2, Y - 14 + b, q, 14); scr.mid(w, X, Y - 11 + b, 0x2a2438); } }
+    if (!this.scene && !this.talk) {
+      for (const s of this.things) if (s.want && !s.gone && s !== this.near() && s.want(g.s.flags, g.s)) { const [X, Y] = scr.at(s.x, s.y, s.z + (s.tall ?? (s.t === 'npc' ? 1.75 : 1.5))), b = Math.round(sin(this.t * 3) * 1.5); scr.card(X - 5, Y - 15 + b, 11, 13, { c: 0xfffaf0, top: 0xe0a13a }); scr.rect(X - 2, Y - 8 + b, 5, 1, 0xa89a88); scr.rect(X - 2, Y - 6 + b, 3, 1, 0xa89a88); }
+      const c = this.topic, p = c && this.pals.find(q => q.who === c.with[0]); if (p) { const [X, Y] = scr.at(p.x, p.y, p.z + 1.8), k = min(1, (this.t - this.topicAt) * 4), n = floor(this.t * 3) % 4; if (k > 0) { scr.card(X - 9, Y - 13 * k, 19, 11, { c: 0xfffaf0 }); for (let i = 0; i < 3; i++) scr.rect(X - 5 + i * 4, Y - 13 * k + (n === i ? 4 : 5), 2, 2, 0x2f8f86); } }
+    }
     if (this.name > 0 && !this.talk && def.name) { const k = min(1, (3.2 - this.name) * 4, this.name * 3), w = def.name.length * 7 + 30, dy = scr.w < 380 ? 36 : 0; scr.card(scr.w / 2 - w / 2, -26 + k * (36 + dy), w, 20, { top: def.ink ?? 0xc8443a }); scr.mid(def.name, scr.w / 2, -26 + k * (36 + dy) + 7, 0x2a2438); }
     if (!this.scene && !this.talk) this.hud(scr);
     if (this.black > 0) scr.dim(min(1, this.black)); if (this.talk) this.talk.draw(scr);
@@ -269,9 +311,11 @@ export class Field {
   hud(scr) {
     const s = this.g.s, inp = this.g.input; scr.card(6, 6, 74, 17); scr.text('Wren', 11, 11, 0x2a2438); scr.bar(37, 11, 38, 7, s.hp.wren / this.g.hpMax('wren'), 0x5aa860);
     scr.card(6, 25, 50, 15); scr.text(s.pennies + 'p', 12, 29, 0xa8702a); if (this.pals.length || s.lv > 1) { scr.card(58, 25, 40, 15); scr.text('Lv ' + s.lv, 63, 29, 0x2f6f78); }
-    if (inp.touch && !this.g.over) { const B = inp.buttons(), b = (k, t, c) => { const [x, y, r] = B[k], on = inp.down[k]; scr.disc(x, y, r, 0x241a30, 0.35); scr.disc(x, y, r - 2, c, on ? 0.85 : 0.5); scr.mid(t, x, y - 4, 0xffffff, { edge: 0x241a30 }); }; b('a', this.near() ? 'Do' : 'Stamp', 0xc8443a); b('b', 'Hop', 0x2f8f86); b('menu', '=', 0x6a5a7a); const q = inp.stick; if (q) { scr.hoop(q.x, q.y, 26, 26, 0xffffff, 0.35, 2); scr.disc(q.x + q.dx * 18, q.y + q.dy * 18, 9, 0xffffff, 0.4); } }
-    else { scr.right('Menu: M', scr.w - 8, 9, 0xffffff, { edge: 0x241a30, a: 0.8 }); }
+    if (inp.touch && !this.g.over) { const B = inp.buttons(), b = (k, t, c) => { const [x, y, r] = B[k], on = inp.down[k]; scr.disc(x, y, r, 0x241a30, 0.35); scr.disc(x, y, r - 2, c, on ? 0.85 : 0.5); scr.mid(t, x, y - 4, 0xffffff, { edge: 0x241a30 }); }; if (B.chat) b('chat', '…', 0x2f8f86); b('a', this.near() ? 'Do' : 'Stamp', 0xc8443a); b('b', 'Hop', 0x2f8f86); b('menu', '=', 0x6a5a7a); const q = inp.stick; if (q) { scr.hoop(q.x, q.y, 26, 26, 0xffffff, 0.35, 2); scr.disc(q.x + q.dx * 18, q.y + q.dy * 18, 9, 0xffffff, 0.4); } }
+    else { scr.right('Menu: M', scr.w - 8, 9, 0xffffff, { edge: 0x241a30, a: 0.8 }); if (this.topic) scr.right('Chat: Q', scr.w - 8, 21, 0xbff0e0, { edge: 0x241a30, a: 0.9 }); }
   }
+  /** Lamps in the dark: whoever is carrying one, and whatever is glowing by itself. */
+  gloom(scr, k, men) { const L = [], worn = this.g.s.team.slice(0, 3).some(w => this.g.s.gear[w]?.includes('nightlight')); for (const p of men) { const r = p === this.hero ? 74 + (worn ? 34 : 0) : p.who === 'tilda' ? 120 : 40; const [X, Y] = scr.at(p.x, p.y, p.z + 0.7); L.push([X, Y, r + sin(this.t * 3 + p.x) * 2]); } for (const [x, y, z, r] of this.def.lights ?? []) { const [X, Y] = scr.at(x, y, z); L.push([X, Y, r * 40]); } for (const s of this.things) if (!s.gone && (s.t === 'foe' || s.t === 'chair' || (s.t === 'box' && !s.open))) { const [X, Y] = scr.at(s.x, s.y, s.z + 0.5); if (X > -40 && Y > -40 && X < scr.w + 40 && Y < scr.h + 40) L.push([X, Y, s.t === 'foe' ? 24 : 34]); } scr.night(L, k); }
   rain(scr) { const t = this.t; for (let i = 0; i < 70; i++) { const x = (i * 97 + t * -60 + i * i * 13) % (scr.w + 40), y = (i * 53 + t * 420 + i * 31) % (scr.h + 30); const X = ((x % (scr.w + 40)) + scr.w + 40) % (scr.w + 40) - 20; scr.line(X, y - 9, X - 2, y, 0xb8c8e8, 0.4); } }
   drift(scr) { const t = this.t; for (let i = 0; i < 9; i++) { const x = ((i * 131 + t * (14 + i * 2)) % (scr.w + 60)) - 30, y = ((i * 71 + t * (9 + i) + sin(t + i) * 12) % (scr.h + 40)) - 20, s = mover('scrap', t * 0.3 + i * 0.13, null, 0, 16, 12); scr.pic(s, x, y); } }
 
@@ -293,7 +337,7 @@ function stage(f) {
     *say(who, text, mood) { yield* w.talk(`${who}${mood ? '.' + mood : ''}| ${text}`); },
     *ask(line, choices) { const t = f.talk = new Talk(g, line, f, choices); while (!t.done) yield; f.talk = null; return t.answer; },
     wait,  all,
-    *fade(on, s = 0.4) { const a = f.black; yield* tween(s, k => { f.black = a + ((on ? 1 : 0) - a) * k; }); },
+    *fade(on, s = 0.4) { const a = f.black; yield* tween(s, k => { f.black = a + (Number(on) - a) * k; }); },
     face(who, to) { const q = find(who); if (!q) return; if (typeof to === 'string' && DIR[to] !== undefined && !find(to)) q.ang = DIR[to]; else if (typeof to === 'number') q.ang = to; else { const p = find(to); if (p) q.ang = atan2(p.y - q.y, p.x - q.x); } },
     pose(who, p, mood) { const q = find(who); if (q) { q.pose = p; q.pt = 0; if (mood) q.mood = mood; } },
     mood(who, m) { const q = find(who); if (q) q.mood = m; },

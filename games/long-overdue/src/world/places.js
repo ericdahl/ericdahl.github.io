@@ -1,6 +1,7 @@
 // Every room in the game. A map is rows of letters; the key says how high each is and what it is made of.
 // The far corner is the top left. Marks are letters that name a spot; things are what live there.
 import * as S from '../game/story.js';
+import { NIGHT_ROOMS, addTo } from './more.js';
 
 const SKY = { day: [0x8ec4dc, 0xd8ecdc], fen: [0xf0c890, 0xf8e4c0], night: [0x1a1c34, 0x0e0c1c], sea: [0x78b8d8, 0xf4e4c0], card: [0x9ad0e8, 0xf4f0dc], dusk: [0xf4a878, 0xf8e0b0], in: [0x2a2030, 0x181020], closed: [0x241c34, 0x120c1c], deep: [0x1a3a5a, 0x0e2038] };
 const G = { '.': [0, 'grass'], ':': [0, 'path'], 1: [0.5, 'grass'], 2: [1, 'grass'], 3: [1.5, 'grass'], T: [1, 'grass', 'tree'], t: [0, 'grass', 'tree'], f: [0, 'grass', 'flowers'], b: [0, 'grass', 'bush'], l: [0, 'grass', 'lamp'], '~': [-0.3, 'water'], '=': [0.15, 'deckx'], r: [0, 'grass', 'rock'] };
@@ -209,5 +210,6 @@ export const ROOMS = {
     things: [{ t: 'npc', who: 'abridger', at: 'O', dir: 'n', say: S.finale, when: f => !f.end }, { t: 'trig', at: 'M', run: S.finale, when: f => !f.end }], exits: [{ at: 'E', to: 'closed2', mark: 'N', face: Math.PI / 2 }],
   },
 };
+addTo(ROOMS); Object.assign(ROOMS, NIGHT_ROOMS);
 ROOMS.hall.marks.K = '.'; ROOMS.hall.map[6] = '#K' + ROOMS.hall.map[6].slice(2); ROOMS.closed1.exits[0].mark = 'K';
 for (const [id, r] of Object.entries(ROOMS)) { r.id = id; for (const [i, row] of r.map.entries()) if (row.length !== r.map[0].length) r.map[i] = row.padEnd(Math.max(...r.map.map(q => q.length)), ' ').replaceAll(' ', r.key[' '] ? ' ' : ' '); }

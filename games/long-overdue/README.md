@@ -19,6 +19,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | Walk | Arrows or WASD, or click where to go | Hold and slide on the left | Stick |
 | Talk, open, stamp | Enter, E or Z | Stamp / Do | B or X |
 | Hop | Space | Hop | A |
+| Chat with the party | Q or T | … (when somebody has something to say) | Right shoulder |
 | Satchel (menu) | M | = | Start |
 | Back | X or Escape | Tap Back or x | Back |
 
@@ -28,18 +29,22 @@ The game keeps your place whenever you walk into a room, and three more places b
 
 ## What is in it
 
-- Five places and a village: the Lending House and Margin, the Simmer Fen, Gallowglass Hall, the Dry Sea, the Pop-Up Castle and the Closed Stacks (24 rooms, 12 battle sets)
+- Six places and a village: the Lending House and Margin, the Simmer Fen, Gallowglass Hall, the Dry Sea, the Pop-Up Castle, the Long Goodnight and the Closed Stacks (30 rooms, 15 battle sets)
 - Five heroes, three in a fight, each with their own skills, gear and ways of pressing
-- 31 kinds of foe, 8 of them bosses with their own tricks, one of them hidden
-- 20 loose pages to find, prizes, a shelving game, a shop on a snail, a card catalogue, an ending and credits
-- 15 tunes
+- Ten Duets: win three fights with the same friend, or chat on the road, and the two of you work out a move together
+- 40 kinds of foe, 9 of them bosses with their own tricks, one of them hidden
+- Eight favours to do for people, on the Jobs page of the satchel; one of them is a whole bedtime book
+- A reading desk in the stacks that lets you have any boss again, harder, for ribbons
+- 20 loose pages to find, prizes, a shelving game, a sheep-counting game, a shop on a snail, a card catalogue, an ending and credits
+- Nearly forty things the party say to each other on the way, 20 tunes, and a sound for each place
 
 ## Status
 
 - [x] Whole story playable, first page to credits, plus the hidden boss
 - [x] Keys, mouse, touch and pads
 - [x] Phone layouts, upright and sideways (checked in pictures only)
-- [x] A script plays the whole game at several skill levels, with and without timing help, without getting stuck
+- [x] A script plays the whole game at several skill levels, with and without timing help, without getting stuck: story, bedtime book, every favour and every fight at the desk
+- [x] Games kept by the first edition open and carry on
 - [x] Title, opening and walking tried on the live page in a real browser
 - [ ] Tried on a real phone
 - [ ] Heard by a person: volume, mix, whether the tunes please
@@ -48,11 +53,12 @@ The game keeps your place whenever you walk into a room, and three more places b
 ## Checks and tools
 
 ```
-npm test                          # rules, rooms, words, tunes, and the page in a pretend browser
+npm test                          # rules, rooms, words, tunes, old saves, duets, and the page in a pretend browser
 node tools/play.js 0.8 1          # a robot plays the story; skill 0..1, timing help 0..3, chapter
 node tools/walkable.js            # what cannot be reached on foot
 node tools/look.js /tmp/look DIR  # pictures of every screen at three sizes, from a play.js SAVE folder
 node tools/tryroom.js             # a picture of a room
+node tools/view.js out.png margin 14 11 save.json   # a picture of a room from a saved game
 ```
 
 `SHOTS=folder` keeps pictures of a robot run and `SAVE=folder` a saved game at each chapter. [DESIGN.md](DESIGN.md) says how it all works, spoilers included.

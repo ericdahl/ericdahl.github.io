@@ -1,14 +1,17 @@
 // Plays what the band works out. Silent until the first key or touch, as browsers ask.
-import { bar, barTime, length, RATE, SFX, JINGLE, tick, blip } from './synth.js';
+import { bar, barTime, length, RATE, SFX, JINGLE, AIR, tick, blip } from './synth.js';
 export class Audio {
   constructor(opts) { this.opts = opts; this.cx = null; this.tune = null; this.kept = new Map(); this.bars = new Map(); this.last = {}; }
   wake() {
     if (this.cx) { if (this.cx.state !== 'running' && !this.away) this.cx.resume(); return; } const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!C) return;
-    try { const cx = this.cx = new C(), lim = cx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 5; lim.connect(cx.destination); this.mus = cx.createGain(); this.fx = cx.createGain(); this.mus.connect(lim); this.fx.connect(lim); this.level(); this.from(this.tune); } catch { this.cx = null; }
+    try { const cx = this.cx = new C(), lim = cx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 5; lim.connect(cx.destination); this.mus = cx.createGain(); this.fx = cx.createGain(); this.mus.connect(lim); this.fx.connect(lim); this.bed = cx.createGain(); this.bed.connect(lim); this.level(); this.from(this.tune); this.blow(this.where); } catch { this.cx = null; }
   }
-  level() { if (!this.cx) return; const o = this.opts(); this.mus.gain.value = o.music * 0.62; this.fx.gain.value = o.sound * 0.7; }
+  level() { if (!this.cx) return; const o = this.opts(); this.mus.gain.value = o.music * 0.62; this.fx.gain.value = o.sound * 0.7; this.bed.gain.value = o.sound * 0.34; }
   hush(on) { this.away = on; if (this.cx) on ? this.cx.suspend() : this.cx.resume(); }
   play(name) { if (name === undefined || name === this.tune) return; this.tune = name; this.from(name); }
+  /** The sound of the place itself, under everything. */
+  air(name) { if (name && !AIR[name]) throw new Error('no air called ' + name); if (name === this.where) return; this.where = name; this.blow(name); }
+  blow(name) { if (!this.cx) return; const t = this.cx.currentTime; if (this.gust) { const g = this.gust; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.8); setTimeout(() => g.disconnect(), 1500); } this.gust = null; if (!name) return; let b = this.kept.get('a' + name); if (!b) { b = this.pack(AIR[name]()); this.kept.set('a' + name, b); } const s = this.cx.createBufferSource(), g = this.gust = this.cx.createGain(); s.buffer = b; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.2); s.connect(g); g.connect(this.bed); s.start(); }
   from(name) { if (!this.cx) return; if (this.voice) { const v = this.voice, t = this.cx.currentTime; v.gain.setValueAtTime(v.gain.value, t); v.gain.linearRampToValueAtTime(0, t + 0.35); setTimeout(() => v.disconnect(), 1500); } this.voice = null; if (!name) return; this.voice = this.cx.createGain(); this.voice.connect(this.mus); this.next = this.cx.currentTime + 0.12; this.i = 0; }
   /** Called every frame: keeps a little music ready ahead of time. */
   pump() {
