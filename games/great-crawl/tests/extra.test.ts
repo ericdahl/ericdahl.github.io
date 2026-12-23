@@ -34,3 +34,8 @@ test('the lost lullaby plays from Moss to the last note, reloads and wrong notes
 });
 test('a save from before all this still opens, and finished games find the new chapter', () => { const s = JSON.parse(JSON.stringify({ ...newSave(), step: 24, flags: { clean: 1, gus: 1 }, built: NEST })); for (const k of ['wishes', 'wished', 'stamps', 'found', 'notes', 'best']) delete s[k]; const g = new Game(s), b = new Bot({}, g); b.wait(1); expect(g.s.notes).toEqual([]); expect(g.s.wishes.length).toBe(3); expect(g.task()).toMatch(/see Moss/); });
 test('Moss speaks up when nothing has moved for a while', () => { const b = new Bot({ step: 5, built: NEST, next: 2 }); b.g.foes = []; b.wait(85); expect(b.seen.has('toast')).toBe(true); for (const [i, s] of STEPS.entries()) if (i < 23) expect(s.tip, `step ${i}`).toBeTruthy(); });
+test('the note on the bathroom shelf can be reached from the boat', () => {
+  const b = after({ step: 25, notes: [0, 1, 2, 3, 5] }), g = b.g, d = g.duck; g.place({ x: 172, y: 0, z: 91 }); b.wait(0.3); b.tick({ act: true }); expect(d.on).toBe(true);
+  b.until(() => Math.hypot(d.x - 188, d.z - 70) < 2, 20, () => b.dir(188, 70)); b.wait(0.5, b.dir(195, 66)); b.tick({ ...b.dir(195, 66), jump: true, jumpHeld: true }); let on = false;
+  expect(b.until(() => g.p.y > 29.8 && g.p.grounded, 20, () => ((on ||= !!g.p.climb) ? { x: 1 } : b.dir(195, 66))), `up the towel, at ${g.p.x.toFixed(0)},${g.p.y.toFixed(1)},${g.p.z.toFixed(0)}`).toBe(true); b.walk(207, 78); b.wait(0.5); expect(g.s.notes).toContain(4); expect(g.s.step).toBe(26);
+});
