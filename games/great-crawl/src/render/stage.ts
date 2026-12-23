@@ -40,7 +40,7 @@ export class Stage {
     const mix = (x: number, y: number) => A.setHex(x).lerp(B.setHex(y), k); this.sun.color.copy(mix(a.sun, b.sun)); this.sun.intensity = lerp(a.pow, b.pow, k); this.hemi.color.copy(mix(a.sky, b.sky)); this.hemi.groundColor.copy(mix(a.gnd, b.gnd)); this.hemi.intensity = lerp(a.amb, b.amb, k); (this.scene.fog as THREE.Fog).color.copy(mix(a.fog, b.fog)); this.scene.background = (this.scene.fog as THREE.Fog).color;
     const day = g.daylight; if (g.room.id === 'laundry') { this.sun.intensity *= 0.7; this.hemi.intensity *= 0.85; }
     // Most of the daylight comes in at the windows and lies where it falls; by night they let in a little moon
-    U.sunny.value.copy(this.sun.color).multiplyScalar(day > 0.02 ? this.sun.intensity * 0.34 * (0.35 + 0.65 * day) : 0.2); U.lean.value = day > 0.02 ? clamp((12.5 - t) / 7, -1, 1) * 0.55 : 0.18; this.sun.intensity *= lerp(1, 0.74, day);
+    U.sunny.value.copy(this.sun.color).multiplyScalar(day > 0.02 ? this.sun.intensity * 0.43 * (0.35 + 0.65 * day) : 0.32); U.lean.value = day > 0.02 ? clamp((12.5 - t) / 7, -1, 1) * 0.55 : 0.18; this.sun.intensity *= lerp(1, 0.62, day);
     U.rim.value.copy(this.sun.color).multiplyScalar(0.45 + 0.35 * day); U.glow.value = lerp(1.7, 0.95, day);
     const ang = ((t - 6) / 15) * Math.PI, dir = day > 0.02 ? new THREE.Vector3(Math.cos(ang) * 0.75, 0.95 + Math.sin(ang) * 0.35, 0.5) : new THREE.Vector3(-0.45, 1.1, 0.4); dir.normalize();
     const p = g.p, tx = Math.round(p.x / 2) * 2, tz = Math.round(p.z / 2) * 2; this.sun.target.position.set(tx, p.y * 0.5, tz); this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 130);

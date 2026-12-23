@@ -27,8 +27,8 @@ export const POOL = `
     for (int i = 0; i < ${WINDOWS}; i++) {
       vec4 a = winA[i], b = winB[i], r = winR[i]; if (p.x < r.x-2. || p.z < r.y-2. || p.x > r.z+2. || p.z > r.w+2.) continue;
       vec2 q = p.xz - a.xy; float t = dot(q, b.xy); if (t < .5) continue;
-      float u = dot(q, vec2(b.y, -b.x)) - lean*t, m = pane(u, p.y + t*${DROP} - a.w, a.z, b.z, .3 + t*.022);
-      vec3 l = normalize(vec3(-b.x - b.y*lean, ${DROP}, -b.y + b.x*lean)); s += m * clamp(dot(n, l)*1.25, 0., 1.) * smoothstep(150., 70., t);
+      float u = dot(q, vec2(b.y, -b.x)) - lean*t, m = pane(u, p.y + t*${DROP} - a.w, a.z, b.z, .16 + t*.011);
+      vec3 l = normalize(vec3(-b.x - b.y*lean, ${DROP}, -b.y + b.x*lean)); s += m * clamp(dot(n, l)*1.55, 0., 1.) * smoothstep(150., 70., t);
     }
     return s;
   }

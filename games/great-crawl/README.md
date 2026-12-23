@@ -30,6 +30,8 @@ Roll, peekaboo, climbing and the giggle are milestones: the story teaches them.
 
 **Saving** is automatic, in this browser. The hair, skin and outfit you pick are kept there too and go nowhere else.
 
+**Sound and feel.** Every room has its own echo and its own small noises, everyone has a voice, and phones and gamepads buzz (Settings turns that off). On a phone, Settings and the title offer the whole screen where the browser allows it.
+
 URL options for testing: `?quality=low`, `medium` or `high`, and `?month=12` for the living room tree (it is there every December).
 
 ## Working on it
@@ -43,7 +45,7 @@ npm run build
 
 - `src/sim`: the rules, with no drawing. `house.ts` lays out every room as a list of parts that are both drawn and bumped into. `game.ts` is Alex and the world, `beasts.ts` the bunnies, cat and vacuum, `fort.ts` building, `story.ts` the steps and the talking, `data.ts` recipes, pieces and milestones.
 - `src/sim/extra.ts`: wishes, hide and seek, the grand tour, the lullaby, and what the card says. `npx vitest run --config tools/reach/vitest.config.ts` crawls everywhere with the real rules and lists what cannot be reached or left; run it after moving furniture.
-- `src/render`: shapes, one felt-like material, the rug, the figures, light, and the macro-lens blur.
+- `src/render`: shapes, one felt-like material, fur, the rug, the figures, window light, and the macro lens. On the automatic setting `app.ts` makes the picture a little softer, then plainer, until the game runs smoothly.
 - `src/ui`, `src/audio`, `src/controls.ts`, `src/app.ts`: menus, the music box, input, and what ties it together.
 - `tests/bot.ts` and `tests/play.ts`: the test player. It presses the same buttons a person has.
 
@@ -53,6 +55,7 @@ npm run build
 node tools/shots/ui.mjs       # every menu (W, H and TOUCH=1 for phones)
 node tools/shots/big.mjs      # the set pieces and the ending
 node tools/shots/more.mjs     # ordinary moments around the house
+node tools/shots/listen.mjs   # every sound, room and tune as WAV files, with how loud each one is
 node tools/shots/boot.mjs     # the page's own start-up, with keys, mouse, gamepad and fingers
 ```
 

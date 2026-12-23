@@ -46,7 +46,7 @@ The Night Star, Alex's night-light, has been knocked off its shelf and broken in
 - **The lost lullaby** (after the ending): see Moss. Six notes in high places, one a room, then play the tune back to Grandfather Dust, who is soft and bouncy now.
 
 ## Look and sound
-Everything is made in code: no model, picture or sound files. Soft toy shapes, warm window light with dust in it, a rug that parts as you crawl, macro-lens blur on High. Music is a small music box that changes with the room and the hour.
+Everything is made in code: no model, picture or sound files. Soft toy shapes, warm window light with dust in it, a rug that parts as you crawl, macro-lens blur on High. Daylight comes in at the windows, lies on the floor in panes and moves with the hour; polished floors shine, and Marble, the bunnies and Alex's sleepsuit have real fur on High. Music is a small music box that changes with the room and the hour, over each room's own quiet noises.
 
 ## Privacy
 Alex is a first name and an invented character. Hair, skin and outfit are picked in the game and stay in the player's browser. Do not add real family details.
