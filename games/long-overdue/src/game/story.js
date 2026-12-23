@@ -70,6 +70,9 @@ colophon| The five are written in the [Overdue Ledger]. It is at the top of the 
 export function stacksOpen(f) { return f.intro ? true : refuse('colophon| Tally. When I have finished speaking.'); }
 export function leaveHall(f) { return f.start ? true : refuse('colophon| The stacks, Tally. The arch at the back. The other door is for people who have finished.'); }
 export function* colophon(w, s) { if (s.flags.end) { yield* w.talk(['colophon.happy| Tally. The desk is yours on Wednesdays. Do try to look surprised.', 'colophon| I was very short for a while. I have decided to be kinder to short people. And to short books.', `colophon| There is a door at the back of the stacks I would rather you did not open. I mention it because I know you.`][Math.floor(Math.random() * 3)]); return; } yield* w.talk(s.flags.nibs ? 'colophon| The ledger, Tally. The top of the stacks.' : 'colophon| The [Overdue Ledger]. The stacks. The arch behind me.'); }
+export function stacksEnter(s) {
+  return s.flags.crunch || s.flags.nibs ? null : function* (w) { w.flag('crunch'); w.f.staged = true; yield* wait(0.5); w.cam('nibs'); w.sfx('snip'); yield* wait(1.2); yield* w.talk(`| Crunch.\nwren| Something is eating the dictionaries. Over there, past the low shelf.`); w.cam(null); w.free(); yield* w.talk(`| [Hop] over low shelves with [Space] or the [Hop] button. Keep walking as you do it.`); };
+}
 export function* meetNibs(w, s) {
   if (s.flags.nibs) return; w.flag('nibs'); w.f.staged = true; const n = w.find('nibs'); w.cam([5.4, 5]); yield* wait(0.4); yield* w.talk(`| Crunch. Crunch. Crunch.\nwren| Excuse me?`); w.face('nibs', 'wren'); yield* w.react('nibs', '!');
   yield* w.talk(`nibs.shock| i can explain

@@ -16,7 +16,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 | | Keys | Touch | Pad |
 |---|---|---|---|
-| Walk | Arrows or WASD | Hold and slide on the left | Stick |
+| Walk | Arrows or WASD, or click where to go | Hold and slide on the left | Stick |
 | Talk, open, stamp | Enter, E or Z | Stamp / Do | B or X |
 | Hop | Space | Hop | A |
 | Satchel (menu) | M | = | Start |
@@ -40,7 +40,8 @@ The game keeps your place whenever you walk into a room, and three more places b
 - [x] Keys, mouse, touch and pads
 - [x] Phone layouts, upright and sideways (checked in pictures only)
 - [x] A script plays the whole game at several skill levels, with and without timing help, without getting stuck
-- [ ] Tried in a real browser and on a real phone
+- [x] Title, opening and walking tried on the live page in a real browser
+- [ ] Tried on a real phone
 - [ ] Heard by a person: volume, mix, whether the tunes please
 - [ ] Played by a person: difficulty, pace, jokes
 

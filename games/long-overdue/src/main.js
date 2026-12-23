@@ -10,7 +10,7 @@ const cx = el.getContext('2d', { alpha: false }), g = new Game(store); let img =
 function fit() {
   const cs = getComputedStyle(document.body), dpr = Math.min(4, window.devicePixelRatio || 1), box = document.body.getBoundingClientRect(); void cs;
   const L = el.offsetLeft, T = el.offsetTop, W = Math.max(200, box.width - L * 2), H = Math.max(160, box.height - T), dw = Math.round(W * dpr), dh = Math.round(H * dpr), tall = dh > dw;
-  const k = Math.max(1, Math.floor(Math.min(dw / (tall ? 288 : 416), dh / (tall ? 420 : 232)))), w = Math.ceil(dw / k), h = Math.ceil(dh / k);
+  const k = Math.max(1, Math.floor(Math.min(dw / (tall ? 264 : 396), dh / (tall ? 396 : 222)))), w = Math.ceil(dw / k), h = Math.ceil(dh / k);
   if (g.scr.w === w && g.scr.h === h && img) return; el.width = w; el.height = h; el.style.width = w * k / dpr + 'px'; el.style.height = h * k / dpr + 'px'; g.size(w, h, k); img = new ImageData(g.scr.bytes, w, h);
 }
 fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
