@@ -5,15 +5,15 @@ import { HAIR, SKIN } from '../sim/data';
 import { TOYS } from '../sim/house';
 import { pile } from '../sim/beasts';
 import type { Ghost } from '../sim/fort';
-import { damp, dist, lerp, rng, turn } from '../sim/util';
+import { clamp, damp, dist, lerp, rng, turn } from '../sim/util';
 import type { Who } from '../sim/story';
 import { Stage, type Quality } from './stage';
 import { Carpet } from './carpet';
 import { Baby, mesh } from './figure';
-import { Bunny, Cat3D, Gus3D, antGeo, duck, flop, moss, six, starGeo } from './beasts3d';
+import { Bunny, Cat3D, Gus3D, antGeo, coat, duck, flop, moss, six, starGeo } from './beasts3d';
 import { cookieGeo, looseGeo, mobileTop, nodeGeo, pieceGeo, pileGeo, shotGeo } from './things';
 import { Fx } from './fx';
-import { U, plush } from './mats';
+import { U, plush, setFur } from './mats';
 
 const O = new THREE.Object3D(), COL = new THREE.Color(), KINDS: Loose['k'][] = ['fluff', 'strand', 'block', 'stick', 'button', 'crumb', 'spark', 'loop', 'sock', 'star', 'bundle'], NODES: NodeKind[] = ['tuft', 'crayon', 'stack', 'mound', 'clump'];
 
@@ -21,7 +21,7 @@ const O = new THREE.Object3D(), COL = new THREE.Color(), KINDS: Loose['k'][] = [
 export class View {
   carpet: Carpet; fx: Fx; baby!: Baby; private look = ''; private mat = plush(); private glow = plush(); private ghostOk = new THREE.MeshLambertMaterial({ color: 0x8fe0a8, transparent: true, opacity: 0.55, depthWrite: false }); private ghostNo = new THREE.MeshLambertMaterial({ color: 0xf08a7a, transparent: true, opacity: 0.45, depthWrite: false });
   private loose = new Map<Loose['k'], THREE.InstancedMesh>(); private nodes = new Map<NodeKind, THREE.InstancedMesh>(); private pieces = new Map<number, { m: THREE.Mesh; b: Built; top?: THREE.Mesh; loops?: THREE.Mesh }>(); private pgeo = new Map<string, THREE.BufferGeometry>(); private foes = new Map<number, Bunny>(); private shots = new Map<object, THREE.Mesh>(); private sgeo = { pom: shotGeo('pom'), yarn: shotGeo('yarn') };
-  cat: Cat3D; gus: Gus3D; private friends = {} as Record<Who, THREE.Group>; private duck: THREE.Group; private piles: THREE.Mesh[] = []; private cookie: THREE.Mesh; private ants: THREE.InstancedMesh; private ghost: THREE.Mesh; private ghostId = ''; private beam: THREE.Mesh; private star: THREE.Mesh; laugh = 0; private motes: THREE.Points; private bobs: Record<string, number> = {}; private mobile = mobileTop(); mode: 'play' | 'title' | 'end' = 'play'; private tq = 1; night = false; act: { pose: Parameters<Baby['pose']>[0]; x: number; y: number; z: number; yaw: number; k: number; big?: number } | null = null; mark: { x: number; y: number; z: number } | null = null;
+  cat: Cat3D; gus: Gus3D; private friends = {} as Record<Who, THREE.Group>; private duck: THREE.Group; private piles: THREE.Mesh[] = []; private cookie: THREE.Mesh; private ants: THREE.InstancedMesh; private ghost: THREE.Mesh; private ghostId = ''; private beam: THREE.Mesh; private star: THREE.Mesh; laugh = 0; private motes: THREE.Points; private bobs: Record<string, number> = {}; private mobile = mobileTop(); mode: 'play' | 'title' | 'end' = 'play'; private furry = false; night = false; act: { pose: Parameters<Baby['pose']>[0]; x: number; y: number; z: number; yaw: number; k: number; big?: number } | null = null; mark: { x: number; y: number; z: number } | null = null;
   constructor(public st: Stage) {
     const s = st.scene; this.carpet = new Carpet(s); this.fx = new Fx(s); this.glow.u.wear.value.setRGB(1.15, 1.1, 1);
     for (const k of KINDS) { const m = new THREE.InstancedMesh(looseGeo(k), k === 'spark' || k === 'star' ? this.glow : this.mat, k === 'sock' ? 30 : k === 'star' || k === 'bundle' ? 4 : 220); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, COL.setRGB(1, 1, 1)); s.add(m); this.loose.set(k, m); }
@@ -36,8 +36,10 @@ export class View {
     const n = 260, p = new Float32Array(n * 3), r = rng(2); for (let i = 0; i < n * 3; i++) p[i] = r() * 60; const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(p, 3)); this.motes = new THREE.Points(mg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: U.time, me: U.me, h: { value: 700 }, day: { value: 1 } }, vertexShader: 'uniform float time, h; uniform vec3 me; varying float a; void main(){ vec3 p = position + vec3(time*.5, sin(time*.3+position.x)*1.5, time*.33+sin(time*.2+position.y)); vec3 q = mod(p-me, 60.) - 30.; q.y = abs(q.y)*.7; vec3 w = me + q; w.y = q.y + max(0., me.y-6.); vec4 v = viewMatrix*vec4(w,1.); a = smoothstep(30.,16.,length(q))*smoothstep(1.5,5.,-v.z)*(.5+.5*sin(time*1.7+position.z*3.)); gl_Position = projectionMatrix*v; gl_PointSize = .11*h/max(1.,-v.z); }', fragmentShader: 'varying float a; uniform float day; void main(){ float d = length(gl_PointCoord-.5)*2.; gl_FragColor = vec4(mix(vec3(.4,.5,.9),vec3(1.,.9,.65),day)*a*smoothstep(1.,0.,d)*.55,1.); }' })); this.motes.frustumCulled = false; this.motes.renderOrder = 7; s.add(this.motes);
   }
   enter(g: Game): void { this.st.enter(g); for (const p of this.pieces.values()) this.drop(p); this.pieces.clear(); for (const f of this.foes.values()) this.st.scene.remove(f.root); this.foes.clear(); this.dress(g); this.bobs = {}; }
-  quality(q: Quality): void { this.st.quality(q); this.carpet.build(q === 'high' ? 9000 : q === 'medium' ? 4500 : 1500, q === 'low' ? 26 : 46); this.fx.scale = q === 'low' ? 0.5 : 1; this.motes.visible = q !== 'low'; this.tq = q === 'low' ? 0 : 1; }
-  dress(g: Game): void { const k = `${g.s.outfit}${g.s.hair}${g.s.skin}`; if (k === this.look) return; this.look = k; if (this.baby) this.st.scene.remove(this.baby.root); this.baby = new Baby(OUTFITS.find((o) => o.id === g.s.outfit) ?? OUTFITS[0], HAIR[g.s.hair], SKIN[g.s.skin]); this.st.scene.add(this.baby.root); }
+  quality(q: Quality): void { this.st.quality(q); this.carpet.build(q === 'high' ? 9000 : q === 'medium' ? 4500 : 1500, q === 'low' ? 26 : 46); this.fx.scale = q === 'low' ? 0.5 : 1; this.motes.visible = q !== 'low'; this.fluff(q === 'high'); }
+  /** Fur is for machines that can take it. */
+  private fluff(on: boolean): void { if (on && !this.furry && !this.friends.flop.getObjectByName('fur')) coat(this.friends.flop, 6, 0.09, 15); const was = this.furry; this.furry = on; this.cat.fluff(on); setFur(this.friends.flop, on); if (this.baby) { if (on && !was && !this.baby.root.getObjectByName('fur')) this.baby.fluff(); setFur(this.baby.root, on); } for (const b of this.foes.values()) b.fluff(on); }
+  dress(g: Game): void { const k = `${g.s.outfit}${g.s.hair}${g.s.skin}`; if (k === this.look) return; this.look = k; if (this.baby) this.st.scene.remove(this.baby.root); this.baby = new Baby(OUTFITS.find((o) => o.id === g.s.outfit) ?? OUTFITS[0], HAIR[g.s.hair], SKIN[g.s.skin]); if (this.furry) this.baby.fluff(); this.st.scene.add(this.baby.root); }
   private drop(p: { m: THREE.Mesh; top?: THREE.Mesh; loops?: THREE.Mesh }): void { this.st.scene.remove(p.m); }
   private geo(id: PieceId, seed: number): THREE.BufferGeometry { const k = id + seed; if (!this.pgeo.has(k)) this.pgeo.set(k, pieceGeo(id, seed)); return this.pgeo.get(k)!; }
 
@@ -46,11 +48,11 @@ export class View {
     // Alex
     const b = this.baby, a = this.act; this.laugh = Math.max(0, this.laugh - dt);
     if (a) { b.root.position.set(a.x, a.y, a.z); b.root.rotation.y = a.yaw; b.root.scale.setScalar(a.big ?? 1); b.pose(a.pose, a.k, t, dt); }
-    else { b.root.scale.setScalar(1); b.root.position.set(p.x, p.y + (p.pose === 'nap' ? 0.1 : 0), p.z); b.root.rotation.y = turn(b.root.rotation.y, p.yaw, dt * 16); const sw = p.swing > 0 ? p.swing / 0.38 : 0; b.pose(p.pose, p.moved, t, dt, { swing: sw, laugh: this.laugh, speed: Math.hypot(p.vx, p.vz), vy: p.vy, cape: g.has('cape'), lantern: g.has('lantern') && g.daylight < 0.6, tool: sw > 0 ? (g.s.toss === 'pom' && g.shots.some((q) => q.age < 0.3 && q.mine) ? 'flinger' : g.has('maraca') ? 'maraca' : g.has('rattle') ? 'rattle' : '') : '' }); const f = p.inv > 0 && p.pose !== 'roll' ? Math.max(0, Math.sin(t * 30)) * 0.12 : 0; b.mat.u.flash.value.setRGB(f, f * 0.6, f * 0.5); }
+    else { b.root.scale.setScalar(1); b.root.position.set(p.x, p.y + (p.pose === 'nap' ? 0.1 : 0), p.z); b.root.rotation.y = turn(b.root.rotation.y, p.yaw, dt * 16); const sw = p.swing > 0 ? p.swing / 0.38 : 0; b.pose(p.pose, p.moved, t, dt, { swing: sw, laugh: this.laugh, speed: Math.hypot(p.vx, p.vz), vy: p.vy, look: this.interest(g), wide: g.cat.see > 0.4, cape: g.has('cape'), lantern: g.has('lantern') && g.daylight < 0.6, tool: sw > 0 ? (g.s.toss === 'pom' && g.shots.some((q) => q.age < 0.3 && q.mine) ? 'flinger' : g.has('maraca') ? 'maraca' : g.has('rattle') ? 'rattle' : '') : '' }); const f = p.inv > 0 && p.pose !== 'roll' ? Math.max(0, Math.sin(t * 30)) * 0.12 : 0; b.mat.u.flash.value.setRGB(f, f * 0.6, f * 0.5); }
     // Friends
     for (const w of ['moss', 'flop', 'six'] as Who[]) { const f = g.friend(w)!, m = this.friends[w], away = this.mode === 'end' && w !== 'moss' && false; m.visible = !away; m.position.set(f.x, f.y, f.z); const near = dist(f.x, f.z, p.x, p.z) < 14; m.rotation.y = turn(m.rotation.y, near && p.pose !== 'peek' ? Math.atan2(p.x - f.x, p.z - f.z) : f.yaw, dt * 3); const bob = m.getObjectByName('bob')!, talking = g.talk?.who === w; this.bobs[w] = damp(this.bobs[w] ?? 0, talking ? 1 : 0, 8, dt); const q = Math.sin(t * (talking ? 11 : 2)) * (0.015 + this.bobs[w] * 0.03); const k = w === 'six' ? 1.5 : 1; bob.scale.set(k * (1 - q), k * (1 + q), k * (1 - q)); const h = m.getObjectByName('head'); if (h) h.rotation.z = Math.sin(t * 0.9) * 0.06 + this.bobs[w] * Math.sin(t * 7) * 0.06; }
     const d = g.duck; this.duck.position.set(d.x, -0.75 + Math.sin(t * 2) * 0.12, d.z); this.duck.rotation.set(Math.sin(t * 1.5) * 0.03 - d.v * 0.006, d.yaw, Math.sin(t * 1.9) * 0.04);
-    this.cat.update(g.cat, t, dt, g.s.step <= 11); this.cat.root.visible = dist(g.cat.x, g.cat.z, p.x, p.z) < 170; this.gus.update(g.gus, t, dt);
+    this.cat.update(g.cat, t, dt, g.s.step <= 11, p); if (p.grounded && p.pose === 'crawl' && Math.hypot(p.vx, p.vz) > 6.5 && p.y < 0.4 && Math.random() < dt * 7) this.fx.add('puff', 1, p.x - Math.sin(p.yaw) * 0.8, p.y + 0.15, p.z - Math.cos(p.yaw) * 0.8, 0xe9dfcf, { v: 0.8, up: 0.5, s: 0.5, grow: 1.2, life: 0.6, g: 0, a: 0.28 }); this.cat.root.visible = dist(g.cat.x, g.cat.z, p.x, p.z) < 170; this.gus.update(g.gus, t, dt);
     this.piles.forEach((m, i) => { const q = pile(g, i), on = g.gus.piles[i] && !(g.s.step > 19); m.visible = g.s.step >= 18; m.position.set(q.x, 0, q.z); const s = damp(m.scale.y, on ? 1 : 0.18, 6, dt); m.scale.set(1 + (1 - s) * 0.35, s, 1 + (1 - s) * 0.35); });
     const c = g.cookie; this.cookie.visible = c.st < 3; this.cookie.position.set(c.x, c.y + (c.st === 2 ? 0.9 : 0), c.z); this.cookie.rotation.set(c.st === 1 ? c.t * 5 : 0, 0, c.st === 0 && c.push > 0 ? -0.03 : 0);
     this.march(g, t);
@@ -71,7 +73,13 @@ export class View {
     const mk = this.mark; this.beam.visible = !!mk && this.mode === 'play'; if (mk) { this.beam.position.set(mk.x, mk.y - 0.5, mk.z); const q = dist(mk.x, mk.z, p.x, p.z); this.beam.scale.set(Math.min(1.6, 0.6 + q * 0.01), 1, Math.min(1.6, 0.6 + q * 0.01)); this.beam.visible = q > 5; }
     // What the carpet leans away from
     const push = U.push.value; push[0].set(p.x, p.y, p.z, 1.9); let i = 1; for (const f of g.foes) if (i < 5 && dist(f.x, f.z, p.x, p.z) < 26) push[i++].set(f.x, f.y, f.z, 1.6 * f.size); if (dist(g.cat.x, g.cat.z, p.x, p.z) < 36) push[i++].set(g.cat.x, 0, g.cat.z, 6); if (g.gus.st !== 'off') push[i++].set(g.gus.x, 0, g.gus.z, 8.5); if (i < 8) { const m = g.friend('moss')!; push[i++].set(m.x, m.y, m.z, 3); } for (; i < 8; i++) push[i].set(0, 99, 0, 1);
-    this.carpet.update(p.x, p.z); (this.motes.material as THREE.ShaderMaterial).uniforms.day.value = day; const px = this.st.h * this.st.r.getPixelRatio() * 0.9; (this.motes.material as THREE.ShaderMaterial).uniforms.h.value = px; this.fx.update(dt, px, lerp(0.45, 1, day)); void this.tq;
+    this.carpet.update(p.x, p.z); (this.motes.material as THREE.ShaderMaterial).uniforms.day.value = day; const px = this.st.h * this.st.r.getPixelRatio() * 0.9; (this.motes.material as THREE.ShaderMaterial).uniforms.h.value = px; this.fx.update(dt, px, lerp(0.45, 1, day));
+  }
+  /** What Alex turns his head to look at: trouble first, then whatever he could use, then friends and stars. */
+  private interest(g: Game): { yaw: number; up: number } | null {
+    const p = g.p; let b: { x: number; y: number; z: number } | null = null, bd = 1e9; const see = (o: { x: number; y: number; z: number }, h: number, pull: number, far: number) => { const d = dist(o.x, o.z, p.x, p.z); if (d < far && d > 0.8 && d * pull < bd) { const a = turn(0, Math.atan2(o.x - p.x, o.z - p.z) - p.yaw, 9); if (Math.abs(a) < 2.1) { bd = d * pull; b = { x: o.x, y: o.y + h, z: o.z }; } } };
+    if (g.cat.st !== 'sleep') see({ x: g.cat.x, y: 0, z: g.cat.z }, 6, 0.3, 45); if (g.gus.st !== 'off' && g.gus.st !== 'parked') see({ x: g.gus.x, y: 0, z: g.gus.z }, 2, 0.35, 45); for (const f of g.foes) see(f, 1, 0.5, 18); if (g.hint) see({ x: g.hint.x, y: g.hint.y, z: g.hint.z }, 0.6, 0.6, 12); for (const w of ['moss', 'flop', 'six'] as Who[]) see(g.friend(w)!, 2, 1, 12); for (const l of g.loose) if (l.k === 'star' || l.k === 'sock') see(l, 1, 0.6, 20);
+    if (!b) return null; const o = b as { x: number; y: number; z: number }, d = dist(o.x, o.z, p.x, p.z); return { yaw: turn(0, Math.atan2(o.x - p.x, o.z - p.z) - p.yaw, 9), up: clamp(Math.atan2(o.y - p.y - 1.1, d), -0.6, 0.8) };
   }
   /** The ants: a line back and forth from their hole, or carrying a cookie home. */
   private march(g: Game, t: number): void {
@@ -86,7 +94,7 @@ export class View {
     for (const [k, m] of this.nodes) { m.count = c.get(k)!; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
   private beasts(g: Game, t: number): void {
-    const ids = new Set<number>(); for (const f of g.foes) { ids.add(f.n); let b = this.foes.get(f.n); if (b && b.white !== f.white) { this.st.scene.remove(b.root); b = undefined; } if (!b) { b = new Bunny(f.k, f.white, this.glow); this.st.scene.add(b.root); this.foes.set(f.n, b); } b.root.visible = dist(f.x, f.z, g.p.x, g.p.z) < 110; if (b.root.visible) b.update(f, t); if (f.k === 'fizz' && b.root.visible && Math.random() < 0.15) this.fx.add('spark', 1, f.x, f.y + 1, f.z, 0xfff0a0, { v: 4, s: 0.4, life: 0.3 }); }
+    const ids = new Set<number>(); for (const f of g.foes) { ids.add(f.n); let b = this.foes.get(f.n); if (b && b.white !== f.white) { this.st.scene.remove(b.root); b = undefined; } if (!b) { b = new Bunny(f.k, f.white, this.glow); if (this.furry) b.fluff(true); this.st.scene.add(b.root); this.foes.set(f.n, b); } b.root.visible = dist(f.x, f.z, g.p.x, g.p.z) < 110; if (b.root.visible) b.update(f, t); if (f.k === 'fizz' && b.root.visible && Math.random() < 0.15) this.fx.add('spark', 1, f.x, f.y + 1, f.z, 0xfff0a0, { v: 4, s: 0.4, life: 0.3 }); }
     for (const [n, b] of this.foes) if (!ids.has(n)) { this.st.scene.remove(b.root); this.foes.delete(n); }
     const live = new Set<object>(g.shots); for (const s of g.shots) { let m = this.shots.get(s); if (!m) { m = new THREE.Mesh(this.sgeo[s.k], this.mat); m.castShadow = true; this.st.scene.add(m); this.shots.set(s, m); } m.position.set(s.x, s.y, s.z); m.rotation.set(s.x * 1.3, 0, -s.z * 1.3); } for (const [s, m] of this.shots) if (!live.has(s)) { this.st.scene.remove(m); this.shots.delete(s); }
   }
@@ -95,9 +103,9 @@ export class View {
   event(e: Ev, g: Game): void {
     const f = this.fx, x = e.x ?? 0, y = e.y ?? 0, z = e.z ?? 0, dust = 0xe9dfcf;
     switch (e.t) {
-      case 'hop': f.add('puff', 5, x, y + 0.2, z, dust, { v: 3, up: 0.4, s: 0.7, life: 0.45, a: 0.5 }); break;
-      case 'land': if (e.n! > 9) f.add('puff', Math.min(14, e.n! * 0.5), x, y + 0.2, z, dust, { v: 5, up: 0.5, s: 0.8, life: 0.5, a: 0.5 }); break;
-      case 'boing': f.add('ring', 1, x, y + 0.2, z, 0xffffff, { v: 0, up: 0, g: 0, s: 2, grow: 2, life: 0.35, a: 0.7 }); f.add('puff', 6, x, y, z, 0xffffff, { v: 5, s: 0.7, life: 0.4 }); break;
+      case 'hop': this.baby.bump(2.2); f.add('puff', 5, x, y + 0.2, z, dust, { v: 3, up: 0.4, s: 0.7, life: 0.45, a: 0.5 }); break;
+      case 'land': this.baby.bump(-Math.min(6, e.n! * 0.22)); if (e.n! > 9) f.add('puff', Math.min(14, e.n! * 0.5), x, y + 0.2, z, dust, { v: 5, up: 0.5, s: 0.8, life: 0.5, a: 0.5 }); break;
+      case 'boing': this.baby.bump(3.5); f.add('ring', 1, x, y + 0.2, z, 0xffffff, { v: 0, up: 0, g: 0, s: 2, grow: 2, life: 0.35, a: 0.7 }); f.add('puff', 6, x, y, z, 0xffffff, { v: 5, s: 0.7, life: 0.4 }); break;
       case 'roll': f.add('puff', 9, x, y + 0.3, z, dust, { v: 3, s: 0.8, life: 0.5, a: 0.6 }); break;
       case 'bonk': f.add('star', 6, x, y, z, 0xffd75e, { v: 9, s: 0.55, life: 0.45, g: 10 }); f.add('puff', 7, x, y, z, 0xcfc7dc, { v: 5, s: 0.6 }); f.add('ring', 1, x, y, z, 0xffffff, { v: 0, up: 0, g: 0, s: 1.4, grow: 2.2, life: 0.25 }); this.st.shake = Math.max(this.st.shake, 0.22 + Math.min(0.3, e.n! * 0.05)); break;
       case 'poof': f.add('puff', 26 * Math.min(3, e.n!), x, y, z, g.s.flags.clean ? 0xffffff : 0xcfc7dc, { v: 6 * Math.sqrt(e.n!), s: 1.1 * Math.sqrt(e.n!), life: 1.1, g: 1.5, box: 0.6 * e.n! }); break;

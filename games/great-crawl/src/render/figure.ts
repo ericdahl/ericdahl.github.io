@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Geo } from './geo';
-import { plush } from './mats';
-import { damp, lerp } from '../sim/util';
+import { furry, plush } from './mats';
+import { clamp, damp, lerp } from '../sim/util';
 import type { Outfit } from '../sim/data';
 import type { Pose } from '../sim/game';
 
@@ -16,7 +16,7 @@ const SIT: Joints = [0.24, -0.06, 0, 0.05, 0, 0, -0.5, 0.35, -0.5, -0.5, 0.35, -
 
 export class Baby {
   root = new THREE.Group(); private hip: THREE.Group; private head: THREE.Group; private arms: THREE.Group[] = []; private fore: THREE.Group[] = []; private legs: THREE.Group[] = []; private shin: THREE.Group[] = [];
-  private j: Joints = [...STAND]; private open: THREE.Mesh; private shut: THREE.Mesh; private mouths: THREE.Mesh[] = []; private cape: THREE.Mesh; tools: Record<string, THREE.Mesh> = {}; private blink = 2; mat = plush(); private spin = 0; lantern: THREE.Mesh;
+  private j: Joints = [...STAND]; private open: THREE.Mesh; private shut: THREE.Mesh; private mouths: THREE.Mesh[] = []; private cape: THREE.Mesh; tools: Record<string, THREE.Mesh> = {}; private blink = 2; mat = plush(); private spin = 0; lantern: THREE.Mesh; private sq = 0; private sv = 0; private ly = 0; private lp = 0;
   constructor(o: Outfit, hair: number, skin: number, big = 1) {
     const m = this.mat, R = this.root, a = o.a, b = o.b; R.scale.setScalar(big);
     this.hip = node(R); const tail = o.ears;
@@ -60,11 +60,15 @@ export class Baby {
     this.cape = mesh((g) => { const W = 7, H = 6; g.look({ col: 0xe8745c, col2: 0xfdf6e6, mat: 'knit' }); const id: number[][] = []; for (let j = 0; j <= H; j++) { id.push([]); for (let i = 0; i <= W; i++) { const u = i / W - 0.5, v = j / H; id[j].push(g.v(u * (1 + v * 1.2) * 1.3, 0.72 - v * 1.5, -0.32 - v * 0.45 + u * u * 0.8, 0, 0.3, -1, u * 5, v * 5)); } } for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { g.quad(id[j][i], id[j][i + 1], id[j + 1][i + 1], id[j + 1][i]); g.quad(id[j][i], id[j + 1][i], id[j + 1][i + 1], id[j][i + 1]); } }, m, this.hip);
     this.shut.visible = false; this.mouths[1].visible = false; for (const t of Object.values(this.tools)) t.visible = false; this.lantern.visible = this.cape.visible = false;
   }
+  /** Give the cloth a nap and the hair some hair. */
+  fluff(): void { const not = new Set<THREE.Object3D>([...Object.values(this.tools), this.cape, this.lantern, this.open, this.shut, ...this.mouths]), L: THREE.Mesh[] = []; this.root.traverse((o) => { if ((o as THREE.Mesh).material === this.mat && !not.has(o)) L.push(o as THREE.Mesh); }); for (const m of L) furry(m, this.mat, 7, 0.05, 30); }
+  /** A knock from above or below: he squashes, then settles. */
+  bump(v: number): void { this.sv += v; }
   /** Drive the joints. `k` is distance crawled, which turns the limbs over. */
-  pose(p: Pose | 'stand' | 'step' | 'sit' | 'wave' | 'lie', k: number, t: number, dt: number, o: { swing?: number; laugh?: number; speed?: number; vy?: number; cape?: boolean; tool?: string; lantern?: boolean; sad?: boolean } = {}): void {
+  pose(p: Pose | 'stand' | 'step' | 'sit' | 'wave' | 'lie', k: number, t: number, dt: number, o: { swing?: number; laugh?: number; speed?: number; vy?: number; cape?: boolean; tool?: string; lantern?: boolean; sad?: boolean; look?: { yaw: number; up: number } | null; wide?: boolean } = {}): void {
     const s = Math.sin(k * 2.1), c = Math.cos(k * 2.1), q = o.speed ?? 0, L = 1.16; let J: Joints = [...STAND], rate = 14;
     const crawl = (a: number): Joints => [0.53 + Math.abs(c) * 0.035 * a, L, s * 0.07 * a, -L + 0.12 + Math.abs(s) * 0.05, s * 0.09 * a, 0, -L - 0.1 + s * 0.6 * a, 0.14, -0.12 - Math.max(0, c) * 0.5 * a, -L - 0.1 - s * 0.6 * a, 0.14, -0.12 - Math.max(0, -c) * 0.5 * a, -L - 0.05 - s * 0.5 * a, 0.1, 1.52, -L - 0.05 + s * 0.5 * a, 0.1, 1.52];
-    if (p === 'crawl') { J = crawl(Math.min(1, q / 4)); if (q < 0.4) { J[3] += Math.sin(t * 1.7) * 0.05; J[4] = Math.sin(t * 0.6) * 0.45 * (Math.sin(t * 0.23) > 0 ? 1 : 0); J[0] += Math.sin(t * 2.4) * 0.008; } }
+    if (p === 'crawl') { J = crawl(Math.min(1, q / 4)); if (q < 0.4) { J[3] += Math.sin(t * 1.7) * 0.05; if (!o.look) J[4] = Math.sin(t * 0.6) * 0.45 * (Math.sin(t * 0.23) > 0 ? 1 : 0); J[0] += Math.sin(t * 2.4) * 0.008; } }
     if (p === 'air') J = [0.6, 0.95, 0, -0.95, 0, 0, -1.9, 0.5, -0.3, -1.9, 0.5, -0.3, -0.5 - (o.vy ?? 0) * 0.02, 0.35, 0.9, -0.5 - (o.vy ?? 0) * 0.02, 0.35, 0.9];
     if (p === 'glide') J = [0.6, 1.4, Math.sin(t * 2) * 0.08, -1.25, 0, 0, -1.7, 1.15, -0.1, -1.7, 1.15, -0.1, 0.05, 0.3, 0.15, 0.05, 0.3, 0.15];
     if (p === 'climb') J = [0.5, 0.05, s * 0.06, -0.45, 0, 0, -2.6 + s * 0.5, 0.2, -0.3, -2.6 - s * 0.5, 0.2, -0.3, -1.1 - s * 0.45, 0.4, 1.35, -1.1 + s * 0.45, 0.4, 1.35];
@@ -80,6 +84,9 @@ export class Baby {
     if (p === 'step') { J = [...STAND]; J[0] -= Math.abs(s) * 0.04; J[2] = s * 0.12; J[7] = J[10] = 1.1; J[12] = s * 0.6; J[15] = -s * 0.6; J[14] = Math.max(0, c) * 0.7; J[17] = Math.max(0, -c) * 0.7; J[3] = -0.12; }
     if (p === 'wave') { J = [...SIT]; J[9] = -2.9; J[10] = 0.3 + Math.sin(t * 9) * 0.35; }
     if (o.swing && p !== 'climb') { const w = o.swing, u = w > 0.55 ? (1 - w) / 0.45 : w / 0.55; J[9] = lerp(J[9], w > 0.55 ? -L - 2.1 : -L - 0.2, Math.min(1, u * 1.6)); J[11] = -0.4; J[2] = w > 0.55 ? -0.2 : 0.2; rate = 34; }
+    // Look at whatever is interesting, and feel the landing
+    const can = o.look && !o.swing && (p === 'crawl' || p === 'sit' || p === 'ride' || p === 'stand' || p === 'climb'); this.ly = damp(this.ly, can ? clamp(o.look!.yaw, -0.95, 0.95) : 0, 5, dt); this.lp = damp(this.lp, can ? clamp(o.look!.up, -0.45, 0.6) : 0, 5, dt); if (p === 'crawl') { J[5] -= this.ly * 0.85; J[4] += this.ly * 0.45; J[3] -= this.lp * 0.8; } else { J[4] += this.ly * 0.8; J[3] -= this.lp; }
+    this.sv += (-this.sq * 260 - this.sv * 15) * Math.min(dt, 0.033); this.sq = clamp(this.sq + this.sv * Math.min(dt, 0.033), -0.32, 0.25); const sy = 1 + this.sq + Math.sin(t * 2.6) * 0.008; this.hip.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy)); this.open.position.x = this.ly * 0.018; this.open.scale.y = o.wide ? 1.12 : 1;
     for (let i = 0; i < 18; i++) this.j[i] = dt ? damp(this.j[i], J[i], rate, dt) : J[i]; const j = this.j;
     this.spin = p === 'roll' ? this.spin + dt * 15 : 0; this.hip.position.set(0, j[0], p === 'crawl' || p === 'air' || p === 'glide' ? -0.42 : 0); this.hip.rotation.set(j[1], 0, j[2] + (p === 'roll' ? 0 : 0), 'YXZ'); if (p === 'roll') { this.hip.rotation.x = 0.6 + this.spin; this.hip.position.y = 0.72; }
     this.head.rotation.set(j[3], j[4], j[5], 'YXZ'); this.arms[0].rotation.set(j[6], 0, -j[7], 'YXZ'); this.fore[0].rotation.x = j[8]; this.arms[1].rotation.set(j[9], 0, j[10], 'YXZ'); this.fore[1].rotation.x = j[11]; this.legs[0].rotation.set(j[12], 0, -j[13], 'YXZ'); this.shin[0].rotation.x = j[14]; this.legs[1].rotation.set(j[15], 0, j[16], 'YXZ'); this.shin[1].rotation.x = j[17];
