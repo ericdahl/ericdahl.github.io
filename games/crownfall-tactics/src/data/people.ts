@@ -63,6 +63,8 @@ export function outfit(jobId: string, tier: number, r: HasRng, support?: string)
 
 export interface FoeSpec {
   id: string;
+  /** Only there if this was decided. */
+  if?: Record<string, number | number[]>;
   job?: string;
   beast?: string;
   name?: string;

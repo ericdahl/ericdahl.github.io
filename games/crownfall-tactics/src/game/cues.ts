@@ -1,4 +1,5 @@
 import type { Cue } from '../data/story';
+import { holds, type Flags } from '../data/story/script';
 import { addUnit, alive, checkOver, round } from '../sim/battle';
 import { hash } from '../sim/rng';
 import type { Battle, Ev } from '../sim/types';
@@ -8,7 +9,8 @@ import { foeUnit, guestUnit, type Save } from './company';
 export function arm(b: Battle, cues: Cue[]): void {
   for (const c of cues) if (c.change && c.when.hp) { const u = b.units.find((q) => q.id === c.when.hp![0]); if (u) u.floor = Math.max(1, Math.floor((u.base.hp * c.when.hp[1]) / 100)); }
 }
-export function due(b: Battle, c: Cue): boolean {
+export function due(b: Battle, c: Cue, flags: Flags = {}): boolean {
+  if (!holds(flags, c.if)) return false;
   const w = c.when, u = (id: string) => b.units.find((q) => q.id === id);
   if (b.over) return false;
   if (w.round !== undefined && round(b) < w.round) return false;
@@ -38,8 +40,9 @@ export function apply(s: Save, b: Battle, c: Cue, level: number, tier: number): 
       if (g.heal) { const n = Math.min(u.base.hp - u.hp, Math.round((u.base.hp * g.heal) / 100)); u.hp += n; ev.push({ t: 'heal', u: u.id, n }); }
     }
   }
-  for (const f of c.add ?? []) ev.push(...addUnit(b, foeUnit(s, f, level, tier, hash(c.id + f.id))));
+  for (const f of c.add ?? []) if (holds(s.flags, f.if)) ev.push(...addUnit(b, foeUnit(s, f, level, tier, hash(c.id + f.id))));
   for (const q of c.guests ?? []) ev.push(...addUnit(b, guestUnit(s, q, level)));
+  if (c.hazards) b.hazards = [...(b.hazards ?? []), ...c.hazards.map((h) => ({ ...structuredClone(h), i: 0, next: round(b) + h.next }))];
   checkOver(b, ev);
   return ev;
 }

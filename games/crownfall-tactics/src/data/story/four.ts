@@ -3,6 +3,7 @@ import type { Encounter } from './types';
 export const CH4: Encounter[] = [
   {
     id: 'bank', n: 15, chapter: 4, title: 'One Bank', node: 'ford', map: 'bank', level: 18, tier: 4, pay: 3200, day: 352,
+    advice: 'Stay by your allies and let the Vigil wade across to you. The Saint is slow, so leave it until last.',
     blurb: 'Three houses have come to Sallow Ford. They are standing on three different banks, and there are only two.',
     goal: { t: 'rout' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[5, 10], [4, 10], [6, 10], [5, 9], [7, 9], [4, 9], [3, 9], [5, 11], [6, 11]],
@@ -10,10 +11,22 @@ export const CH4: Encounter[] = [
       { id: 'a1', team: 2, name: 'Vessaly Marshal', job: 'vanguard', x: 9, y: 9, f: 'vessaly', dir: 2, ai: 'steady', look: { fem: true, hair: '#7a4a26', style: 'bun', skin: '#8c5636', beard: undefined } },
       { id: 'a2', team: 2, name: 'Ser Aldous', job: 'lancer', x: 10, y: 9, f: 'thornwald', dir: 2, look: { fem: false, hair: '#a8692f', style: 'short', beard: 'moustache', skin: '#f3cfae', cape: '#2c4d2a' } },
       { id: 'a3', team: 2, name: 'Morcant Captain', job: 'duelist', x: 11, y: 8, f: 'morcant', dir: 2 },
-      { id: 'v1', job: 'vanguard', x: 4, y: 4, f: 'vigil', lv: 1 }, { id: 'v2', job: 'lancer', x: 5, y: 3, f: 'vigil' }, { id: 'v3', job: 'lampwright', x: 4, y: 2, f: 'vigil' }, { id: 'v4', job: 'kindler', x: 6, y: 3, f: 'vigil' }, { id: 'v5', job: 'ranger', x: 9, y: 3, f: 'vigil' },
-      { id: 'z1', beast: 'hollow', x: 9, y: 5 }, { id: 'z2', beast: 'hollow', x: 11, y: 5 }, { id: 'z3', beast: 'hollow', x: 7, y: 4 }, { id: 'v7', job: 'duelist', x: 7, y: 2, f: 'vigil' }, { id: 'saint', beast: 'saint', x: 5, y: 1, boss: true, hp: 1.3, lv: 1 },
+      { id: 'tallow', if: { silver: 0 }, team: 2, name: 'Brother Tallow', job: 'lampwright', x: 8, y: 9, f: 'vigil', dir: 2 },
+      { id: 'fa', if: { flank: 0 }, team: 2, name: 'Vessaly Archer', job: 'ranger', x: 10, y: 10, f: 'vessaly', dir: 2 }, { id: 'fb', if: { flank: 0 }, team: 2, name: 'Vessaly Archer', job: 'ranger', x: 3, y: 11, f: 'vessaly', dir: 2 },
+      { id: 'fc', if: { flank: 1 }, team: 2, name: 'Duke Harrod', job: 'vanguard', x: 8, y: 10, f: 'thornwald', lv: 1, hp: 1.3, eq: { weapon: 'great4', head: 'helm4', body: 'mail4' }, dir: 2, look: { hair: '#d8d2c4', style: 'short', beard: 'full', skin: '#e8b890', age: 'old', scale: 1.15, cape: '#2c4d2a', fem: false } },
+      { id: 'fd', if: { flank: 2 }, team: 2, name: 'Morcant Blade', job: 'duelist', x: 10, y: 10, f: 'morcant', dir: 2 }, { id: 'fe', if: { flank: 2 }, team: 2, name: 'Morcant Clerk', job: 'hexer', x: 8, y: 10, f: 'morcant', dir: 2 },
+      { id: 'v1', job: 'vanguard', x: 4, y: 4, f: 'vigil', lv: 1 }, { id: 'v2', job: 'lancer', x: 5, y: 3, f: 'vigil', lv: 1 }, { id: 'v3', if: { silver: [1, 2] }, job: 'lampwright', x: 4, y: 2, f: 'vigil' }, { id: 'v4', job: 'kindler', x: 6, y: 3, f: 'vigil', lv: 1 }, { id: 'v5', job: 'ranger', x: 9, y: 3, f: 'vigil', lv: 1 },
+      { id: 'z1', beast: 'hollow', x: 9, y: 5 }, { id: 'z2', beast: 'hollow', x: 11, y: 5 }, { id: 'z3', beast: 'hollow', x: 7, y: 4 }, { id: 'v7', job: 'duelist', x: 7, y: 2, f: 'vigil', lv: 1 }, { id: 'v8', job: 'vanguard', x: 6, y: 2, f: 'vigil', lv: 1 }, { id: 'saint', beast: 'saint', x: 5, y: 1, boss: true, hp: 1.5, lv: 1 },
     ],
-    cues: [{ id: 'more', when: { round: 3 }, add: [{ id: 'z4', beast: 'direwolf', x: 11, y: 3 }, { id: 'z5', beast: 'direwolf', x: 2, y: 3 }, { id: 'v6', job: 'hexer', x: 5, y: 1, f: 'vigil' }], script: `
+    cues: [{ id: 'jory', when: { round: 2 }, if: { jory: 0 }, add: [{ id: 'jk', team: 2, name: 'Jory Kessel', job: 'envoy', x: 11, y: 9, f: 'ledger', eq: { weapon: 'xbow3', head: 'cap3', body: 'jack3' }, second: 'cutpurse', skills: ['unnerve', 'rouse', 'word'], dir: 2, look: { hair: '#7a2f1e', style: 'spiky', beard: 'stubble', skin: '#f3cfae', eyes: '#4d6b46', cape: '#7a2e2a', fem: false } }, { id: 'jp', team: 2, name: 'Sergeant Pike', job: 'vanguard', x: 12, y: 10, f: 'ledger', dir: 2 }], script: `
+@look 11,9
+jk/smile: Sorry I'm late! I've been in every pub from here to the pass! Nobody believed a word of it!
+wren: Then who's that behind you?
+jk: Pike! Pike believed me! I owed him money!` }, { id: 'hob', when: { round: 3 }, if: { hob: 0 }, add: [{ id: 'hb', team: 2, name: 'Hob Tanner', job: 'recruit', x: 2, y: 10, f: 'brigand', lv: 1, hp: 1.3, eq: { weapon: 'axe3', head: 'cap3', body: 'jack3' }, dir: 2, look: { hair: '#4a2f1f', style: 'spiky', beard: 'full', skin: '#d69c70', scar: true, fem: false } }], script: `
+@look 2,10
+hb: Captain! You let me walk, a year ago! Right here, on that bridge!
+wren/shock: Hob Tanner?
+hb/smile: I said I'd remember! I didn't know what use it'd be!` }, { id: 'more', when: { round: 3 }, add: [{ id: 'z4', beast: 'direwolf', x: 11, y: 3 }, { id: 'z5', beast: 'direwolf', x: 2, y: 3 }, { id: 'v6', job: 'hexer', x: 5, y: 1, f: 'vigil' }, { id: 'z6', beast: 'hollow', x: 6, y: 1, lv: 1 }, { id: 'z7', beast: 'hollowbow', x: 10, y: 2, lv: 1 }], script: `
 @look 9,9
 a2: Madam! Your left!
 a1: I see it! ...Thank you!
@@ -32,7 +45,15 @@ bastian/smile: Hear that, Captain? That's a Thornwald saying "madam" to a Vessal
 @put marshal 10,9 w
 @put aldous 9,11 n
 @look 7,9 8
+@if jory=0
 > It took all summer. Lucan wrote forty letters. Jory Kessel stood on tables in every tavern from Merrow to the pass, and was very loud, and very annoying. It snowed early that year.
+@end
+@if jory=1
+> It took all summer. Lucan wrote forty letters, and Jory Kessel carried them, and stayed to supper, and told the good bits aloud. It snowed early that year.
+@end
+@if jory=2
+> It took all summer. Lucan wrote forty letters. Half of them came back unopened. Nobody in the taverns had heard a word about any lamp. It snowed early that year.
+@end
 harrod: I said I'd come. I never said I'd stand next to THAT.
 ysolde: I've brought eight thousand men and my own chair, Harrod. Do try to rise to it.
 harrod: You sold these people! For twelve thousand!
@@ -44,6 +65,15 @@ wren: I've got nothing clever. There's a law that says in fourteen days the thro
 lucan: As a lawyer's son, I'd call that a consensus.
 harrod/smile: Hah! I could agree to that.
 ysolde/smile: God help us. So could I.
+@if silver=0
+osric: Before you do. Pass this round. It's the die that struck the chin.
+> It went from hand to hand. Three houses looked at it. So did a stout priest in white who had come to read them the Vigil's terms.
+@put vigilant 6,8 e
+vigilant/sad: That's my brother's cutting. He told me he was making buttons. ...Would you have a coat that isn't this one?
+@gone vigilant
+@end
+harrod: Well, then. You'll want somebody at your shoulder, Captain. They've all offered. God knows why.
+@choice flank Who stands beside the company? | Vessaly: two archers on the slope | Thornwald: Harrod himself, and his sword | Morcant: a duelist, and a clerk who knows hexes
 ilse/shock: Captain! North bank!
 @look 6,3
 @sfx bell
@@ -75,15 +105,21 @@ wick/sad: He's underneath. They've put him on the door.`,
   },
   {
     id: 'causeway', n: 16, chapter: 4, title: 'The Causeway', node: 'causeway', map: 'causeway', level: 19, tier: 4, pay: 3400, day: 364,
+    advice: 'The sea takes the road from behind, a piece at a time. Keep walking. Only Captain Roe has to fall.',
     blurb: 'The sea road to Hallowmere. The tide is out until midnight.',
     goal: { t: 'slay', id: 'gatecap' }, clause: { t: 'rounds', n: 9 }, max: 6, dir: 2,
     tiles: [[5, 16], [6, 16], [7, 16], [5, 17], [6, 17], [7, 17], [4, 17], [4, 16], [8, 17]],
     foes: [
-      { id: 'gatecap', name: 'Gate Captain Roe', job: 'lancer', x: 6, y: 2, f: 'vigil', lv: 2, boss: true, named: true, hp: 1.35, look: { fem: true, hair: '#c99a4a', style: 'bob', skin: '#b87a4e', beard: undefined, scar: false, cape: '#e2813a' }, eq: { weapon: 'spear4', off: 'shield3', head: 'helm3', body: 'mail3', acc: 'spring2' }, skills: ['vault2', 'skewer', 'brace', 'sweep'], second: 'vanguard', loot: 'spear4' },
+      { id: 'gatecap', name: 'Gate Captain Roe', job: 'lancer', x: 6, y: 2, f: 'vigil', lv: 1, boss: true, named: true, hp: 1.2, look: { fem: true, hair: '#c99a4a', style: 'bob', skin: '#b87a4e', beard: undefined, scar: false, cape: '#e2813a' }, eq: { weapon: 'spear4', off: 'shield3', head: 'helm3', body: 'mail3', acc: 'spring2' }, skills: ['vault2', 'skewer', 'brace', 'sweep'], second: 'vanguard', loot: 'spear4' },
       { id: 's1', job: 'vanguard', x: 6, y: 12, f: 'vigil', lv: -1 }, { id: 's2', job: 'lancer', x: 4, y: 13, f: 'vigil', lv: -1 }, { id: 's3', job: 'ranger', x: 8, y: 8, f: 'vigil', lv: -1, pw: 0.9 }, { id: 's5', job: 'hourkeeper', x: 6, y: 6, f: 'vigil' },
       { id: 's6', job: 'kindler', x: 7, y: 5, f: 'vigil', lv: -2 }, { id: 's7', beast: 'harpy', x: 9, y: 7, lv: -2, pw: 0.85 }, { id: 's8', beast: 'harpy', x: 3, y: 8, lv: -2, pw: 0.85 },
     ],
-    cues: [{ id: 'tide', when: { round: 5 }, script: `
+    hazards: [{ id: 'tide', kind: 'tide', next: 4, every: 2, once: true, terr: 'deep', pct: 18, name: 'The sea takes the road', warn: 'The tide is coming in behind you', sets: [
+      [[0, 17], [1, 17], [2, 17], [3, 17], [4, 17], [5, 17], [6, 17], [7, 17], [8, 17], [9, 17], [10, 17], [11, 17], [12, 17], [4, 16], [5, 16], [6, 16], [7, 16], [8, 16], [4, 15], [5, 15], [6, 15], [7, 15], [8, 15]],
+      [[2, 14], [3, 14], [4, 14], [5, 14], [6, 14], [7, 14], [8, 14], [9, 14], [10, 14], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13], [8, 13], [9, 13], [10, 13], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12]],
+      [[5, 11], [6, 11], [7, 11], [5, 10], [6, 10], [7, 10], [8, 10], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9]],
+    ] }],
+    cues: [{ id: 'tide', when: { round: 3 }, script: `
 @sfx fx_wave
 @shake 0.7
 pim/shock: The road's getting narrower! Is the road meant to get narrower?
@@ -137,12 +173,13 @@ wick: He says it's been long enough, and will you please open the door.
   },
   {
     id: 'ossuary', n: 17, chapter: 4, title: 'The Ossuary', node: 'hallowmere', map: 'ossuary', level: 20, tier: 4, pay: 3600, day: 365,
+    advice: 'Only Marrick has to be put to rest. He catches blades, so use magic, arrows from the side, or anything at his back.',
     blurb: 'Under the mother house. Marrick is on the door.',
     goal: { t: 'slay', id: 'marrick2' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[6, 11], [7, 11], [5, 11], [8, 11], [6, 12], [7, 12], [5, 12], [8, 12], [6, 13]],
     foes: [
-      { id: 'marrick2', name: 'Marrick', job: 'duelist', x: 7, y: 2, f: 'penny', lv: 1, boss: true, named: true, hp: 1.7, undead: true, look: { fem: false, hair: '#8a8a8c', style: 'long', beard: 'moustache', skin: '#c9cbb8', age: 'old', eyes: '#ffb050', c1: '#4a5f6b', c2: '#ffb050', scale: 1.05 }, eq: { weapon: 'sword4', off: 'sword4', head: 'cap4', body: 'jack4' }, skills: ['vein', 'crescent', 'draw', 'mercy', 'mooncut'], passives: ['catch', 'move1'] },
-      { id: 'o1', beast: 'hollow', x: 5, y: 5 }, { id: 'o2', beast: 'hollow', x: 9, y: 5 }, { id: 'o3', beast: 'hollowbow', x: 3, y: 4 }, { id: 'o4', beast: 'hollowbow', x: 10, y: 4 }, { id: 'o5', beast: 'hollow', x: 6, y: 7, name: 'Hollow Knight', hp: 1.3, lv: 1 }, { id: 'o6', beast: 'direwolf', x: 2, y: 7 }, { id: 'o7', beast: 'direwolf', x: 11, y: 7 },
+      { id: 'marrick2', name: 'Marrick', job: 'duelist', x: 7, y: 2, f: 'penny', boss: true, named: true, hp: 1.45, undead: true, look: { fem: false, hair: '#8a8a8c', style: 'long', beard: 'moustache', skin: '#c9cbb8', age: 'old', eyes: '#ffb050', c1: '#4a5f6b', c2: '#ffb050', scale: 1.05 }, eq: { weapon: 'sword4', off: 'sword4', head: 'cap4', body: 'jack4' }, skills: ['vein', 'crescent', 'draw', 'mercy', 'mooncut'], passives: ['catch', 'move1'] },
+      { id: 'o1', beast: 'hollow', x: 5, y: 5 }, { id: 'o2', beast: 'hollow', x: 9, y: 5 }, { id: 'o3', beast: 'hollowbow', x: 3, y: 4, lv: -1 }, { id: 'o4', beast: 'hollowbow', x: 10, y: 4, lv: -1 }, { id: 'o5', beast: 'hollow', x: 6, y: 7, name: 'Hollow Knight', hp: 1.2 }, { id: 'o6', beast: 'direwolf', x: 2, y: 7, lv: -1 }, { id: 'o7', beast: 'direwolf', x: 11, y: 7, lv: -1 },
       { id: 'o9', job: 'lampwright', x: 8, y: 1, f: 'vigil' },
     ],
     cues: [{ id: 'mar', when: { hp: ['marrick2', 50] }, script: `
@@ -173,8 +210,19 @@ marrick2: Wren.
 @wait 0.9
 marrick2: ...You'll call this one.`,
     opening: `
-bastian/sad: I'll do it, lass. You needn't.
-wren/sad: No. He asked me.`,
+bastian/sad: I'll do it, lass. You needn't. I've buried four captains.
+@choice farewell Who puts Marrick to rest? | Wren: he asked you to call it | Bastian: he has known him longest
+@if farewell=0
+wren/sad: No. He asked me.
+bastian: ...Aye. He did.
+@nerve wren 8
+@learn wren copper
+@else
+wren/sad: Twenty years, Bastian.
+bastian/sad: Twenty-six. He never could count. Stay at my shoulder, Captain. I'd not like to do it alone.
+@learn bastian nottoday
+@bond wren bastian
+@end`,
     after: `
 @map ossuary crypt
 @music sad
@@ -193,6 +241,11 @@ wren: No. Quietly.
 marrick2: Well. That's why you're still here.
 bastian/sad: You owe me for nine weeks.
 marrick2/smile: Jory owes me forty. Get it off him.
+@if jory=1
+@put jory 9,5 w
+jory/sad: Forty-three. There's interest. I've got it here. I've been carrying it about.
+marrick2/smile: Buy them a drink. All of them. Not turnips.
+@end
 @wait 0.6
 marrick2: Have you still got it?
 > She took it off over her head. It was warm. That was only from her neck.
@@ -207,17 +260,24 @@ bastian: Up, then. Captain.`,
   },
   {
     id: 'greatlamp', n: 18, chapter: 4, title: 'The Great Lamp', node: 'hallowmere', map: 'greatlamp', level: 21, tier: 4, pay: 0, day: 366,
+    advice: 'When she puts on the crown, the Lamp starts to turn. Red ground is where it looks next. Keep off it, and finish her helpers from the edges.',
     blurb: 'The top of the tower. It is one hour to midnight, and then it is the law.',
     goal: { t: 'slay', id: 'ismene' }, max: 6, dir: 2,
     tiles: [[7, 12], [6, 12], [8, 12], [6, 13], [8, 13], [5, 13], [4, 11], [5, 11], [9, 11]],
     foes: [
-      { id: 'ismene', name: 'First Keeper Ismene', job: 'keeper', x: 7, y: 5, f: 'vigil', lv: 2, boss: true, named: true, hp: 2.1, ai: 'steady', look: { body: 'human', fem: true, hair: '#e8e0d0', style: 'long', skin: '#f3cfae', c1: '#efe6d2', c2: '#e2813a', age: 'old', eyes: '#a8692f', crown: true, beard: undefined, scar: false }, eq: { weapon: 'staff4', head: 'hood4', body: 'robe4', acc: 'charm3' }, skills: ['glare', 'mend2', 'halo', 'hush', 'stop'], passives: ['habit'] },
+      { id: 'ismene', name: 'First Keeper Ismene', job: 'keeper', x: 7, y: 5, f: 'vigil', lv: 2, boss: true, named: true, hp: 1.9, ai: 'steady', look: { body: 'human', fem: true, hair: '#e8e0d0', style: 'long', skin: '#f3cfae', c1: '#efe6d2', c2: '#e2813a', age: 'old', eyes: '#a8692f', crown: true, beard: undefined, scar: false }, eq: { weapon: 'staff4', head: 'hood4', body: 'robe4', acc: 'charm3' }, skills: ['glare', 'mend2', 'halo', 'hush', 'stop'], passives: ['habit'] },
       { id: 'i1', job: 'vanguard', x: 5, y: 7, f: 'vigil' }, { id: 'i2', job: 'vanguard', x: 9, y: 7, f: 'vigil' }, { id: 'i3', job: 'lancer', x: 7, y: 9, f: 'vigil' }, { id: 'i4', job: 'invoker', x: 6, y: 4, f: 'vigil' }, { id: 'i5', job: 'ranger', x: 11, y: 6, f: 'vigil', lv: -1 }, { id: 'i6', job: 'hexer', x: 3, y: 6, f: 'vigil' },
     ],
     cues: [{
       id: 'crown', when: { hp: ['ismene', 35] }, music: 'final',
-      change: { id: 'ismene', heal: 100, hp: 1.1, ma: 2, sp: 2, body: 'ismene', name: 'Ismene, Lamp Eternal', skills: ['glare', 'chorus', 'lampbeam', 'toll', 'years', 'leech'], free: true },
-      add: [{ id: 'j1', beast: 'saint', x: 4, y: 7, hp: 0.6 }, { id: 'j2', beast: 'wisp', x: 10, y: 7 }, { id: 'j3', beast: 'wisp', x: 7, y: 3 }],
+      change: { id: 'ismene', heal: 100, ma: 1, sp: 1, body: 'ismene', name: 'Ismene, Lamp Eternal', skills: ['glare', 'chorus', 'lampbeam', 'toll', 'years', 'leech'], free: true },
+      hazards: [{ id: 'beam', kind: 'beam', next: 2, every: 1, pct: 12, spare: 1, name: 'The Lamp looks', warn: 'The Lamp is turning', sets: [
+        [[6, 9], [7, 9], [8, 9], [6, 10], [7, 10], [8, 10], [6, 11], [7, 11], [8, 11], [6, 12], [7, 12], [8, 12], [6, 13], [7, 13], [8, 13]],
+        [[1, 6], [1, 7], [1, 8], [2, 6], [2, 7], [2, 8], [3, 6], [3, 7], [3, 8], [4, 6], [4, 7], [4, 8], [5, 6], [5, 7], [5, 8]],
+        [[6, 1], [7, 1], [8, 1], [6, 2], [7, 2], [8, 2], [6, 3], [7, 3], [8, 3], [6, 4], [7, 4], [8, 4], [6, 5], [7, 5], [8, 5]],
+        [[9, 6], [9, 7], [9, 8], [10, 6], [10, 7], [10, 8], [11, 6], [11, 7], [11, 8], [12, 6], [12, 7], [12, 8], [13, 6], [13, 7], [13, 8]],
+      ] }],
+      add: [{ id: 'j1', beast: 'saint', x: 4, y: 7, hp: 0.6 }, { id: 'j2', beast: 'wisp', x: 10, y: 7 }],
       script: `
 @look 7,5 9
 ismene/sad: I'm eighty-one. I've buried everyone that I ever taught to read. Do you know what I hated? That it stopped. You'd have somebody, a whole person, with all their jokes. And it just stopped.
@@ -252,6 +312,9 @@ wren/sad: ...He said there was nowhere to sit down.
 ismene: Who did?
 wren/angry: All of them! She's been telling you for years! A little girl's been telling you, at breakfast! You've got ten thousand people in there, and they are TIRED!
 @wait 0.6
+@if silver=1
+ismene: You brought my silver home, too. I felt it come up the road. That was thoughtful.
+@end
 ismene/grim: They don't know what's good for them. I'm so sorry, Captain. You are going to be very bright.`,
     opening: `
 bastian: Well, Captain? How many?
@@ -398,6 +461,43 @@ export const EPILOGUE = `
 pim: My mother says that lamps burn differently now. She says that when you blow one out, it's just out.
 bastian: Is she still selling candles?
 pim: She's doing ever so well.
+> The company has got bigger. It has also got a good deal of news.
+@if with_hob=1
+@put hob 3,8 e
+hob: That's my bridge. I was arrested on that bridge. Best thing that ever happened to me.
+@else
+@if hob=0
+> Hob Tanner has a tannery again. There's a sign over the door, with a hand on it, waving.
+@end
+@if hob=1
+> There's a tree by the ford with a rope mark on it. Wren takes her hat off when she passes. She has never said why.
+@end
+@end
+@if aldous=0
+> Ser Aldous Thornwald mints the new coin. There's nothing under the chin. He checks every one himself, and it takes him all day.
+@else
+> Ser Aldous Thornwald was ransomed, at last, for two thousand and ten. He sends Wren a bill for it every midwinter. She has kept them all.
+@end
+@if with_jory=1
+@put jory 7,9 w
+jory/smile: Forty-three marks buys a great many drinks. I kept the receipt. He'd have liked the receipt.
+@else
+@if jory=0
+> Jory Kessel tells the story in taverns. In his version there were nine hundred Hollows, and he was there for all of them.
+@end
+@if jory=2
+> Nobody has seen Jory Kessel since the snow. Every so often a letter comes with no name on it, and one mark inside.
+@end
+@end
+@if silver=2
+> At Candlewick they're casting bells. It's owned by eleven families. None of the bells is quite in tune, and they won't hear a word about it.
+@end
+@if silver=1
+> There's an old wagon at the bottom of the river, by the shallow place, with four thousand marks in it. Everybody in the company knows exactly where. Nobody has gone to look.
+@end
+@if buried=1
+> And there's a stone by the road, for the ones who didn't come back. {fallen} It says: they were counted.
+@end
 ilse/smile: Rider coming. On his own. In a hurry.
 bastian: What do you say, Captain? How many?
 > She looks up the hill. She has a penny on a cord round her neck, bent nearly double. She's stopped telling people that it stopped an arrow. She tells them it was a door.

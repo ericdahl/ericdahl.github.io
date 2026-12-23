@@ -6,6 +6,7 @@ import { placeProps, type Glow, type PropOut } from './props';
 import { Shape, solidMaterial } from './shape';
 import type { Soft } from './soft';
 import { STEP, TerrainMesh, floorY } from './terrain';
+import { CLOUDS, MIST, VH, VW, vista } from './vista';
 
 interface Mood {
   sun: string; sunPow: number; dir: [number, number, number]; up: string; down: string; amb: number;
@@ -32,6 +33,7 @@ const FAR = 90;
 const quadVert = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 /** The 3D scene, its camera and the picture-making after it. */
+const ease = (k: number) => k * k * (3 - 2 * k);
 export class Stage {
   scene = new THREE.Scene();
   camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, FAR);
@@ -47,7 +49,19 @@ export class Stage {
   map: BattleMap | null = null;
   terrain = new TerrainMesh();
   mood: Mood = MOODS.day;
+  sky: Sky = 'day';
   time = 0;
+  /** A shove of the camera towards the board that eases off, for heavy blows. */
+  kick = 0;
+  /** How far the world is darkened behind a spell, and where that is heading. */
+  dim = 0; dimTo = 0;
+  /** A blow that bends the picture: where on screen, how strong, how long ago. */
+  private bend = { x: 0.5, y: 0.5, n: 0, t: 9 };
+  ripple(at: THREE.Vector3, n: number): void { const p = at.clone().project(this.camera); this.bend = { x: p.x * 0.5 + 0.5, y: p.y * 0.5 + 0.5, n, t: 0 }; }
+  /** The battle opens from further off and swings round into place. */
+  rise = 0;
+  /** 2 is everything, 1 drops the costly shadows, 0 also draws fewer, bigger pixels. */
+  quality = 2;
   width = 1; height = 1; // css pixels
   private rows = 1;
   pixel = 2; // css pixels per drawn pixel
@@ -95,16 +109,17 @@ export class Stage {
     this.comp = mk(COMPOSITE, {
       a: { value: null }, z: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, top: { value: new THREE.Color() }, low: { value: new THREE.Color() },
       lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3() }, sat: { value: 1 }, vig: { value: 0.3 }, bloom: { value: 0.5 }, far: { value: FAR }, t: { value: 0 }, haze: { value: new THREE.Vector4() },
-      stars: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, scroll: { value: new THREE.Vector2() },
+      stars: { value: 0 }, vista: { value: null }, inv: { value: new THREE.Matrix4() }, cloud: { value: 0 }, mist: { value: 0 }, dim: { value: 0 }, bend: { value: new THREE.Vector4() }, flash: { value: 0 }, fade: { value: 0 }, scroll: { value: new THREE.Vector2() },
     });
     this.resize(1280, 720, 1);
   }
 
+  private dpr = 1;
   resize(w: number, h: number, dpr: number): void {
-    this.width = w; this.height = h;
+    this.width = w; this.height = h; this.dpr = dpr;
     // Aim for about 400 drawn rows, in whole device pixels
     const rows = h * dpr, r = this.renderer, card = r instanceof THREE.WebGLRenderer;
-    this.pixel = Math.max(1, Math.round(rows / (card ? 420 : 300))) / dpr;
+    this.pixel = Math.max(1, Math.round(rows / (card && this.quality > 0 ? 420 : 300))) / dpr;
     const lw = Math.ceil(w / this.pixel), lh = Math.ceil(h / this.pixel);
     this.rows = lh;
     if (!card) { r.resize(lw, lh); return; }
@@ -119,7 +134,17 @@ export class Stage {
     this.bloomB = new THREE.WebGLRenderTarget(lw >> 1, lh >> 1, o);
   }
 
+  setQuality(q: number): void {
+    if (q === this.quality) return;
+    this.quality = q;
+    const n = q > 1 ? 2048 : 1024;
+    if (this.sun.shadow.mapSize.x !== n) { this.sun.shadow.mapSize.set(n, n); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    this.resize(this.width, this.height, this.dpr);
+  }
+
+  private back: THREE.DataTexture | null = null;
   setMood(k: Sky): void {
+    this.sky = k;
     const m = (this.mood = MOODS[k]);
     this.sun.color.set(m.sun); this.sun.intensity = m.sunPow;
     this.hemi.color.set(m.up); this.hemi.groundColor.set(m.down); this.hemi.intensity = m.amb;
@@ -127,6 +152,11 @@ export class Stage {
     u.top.value.set(m.top); u.low.value.set(m.low);
     u.lift.value.set(...m.lift); u.gain.value.set(...m.gain); u.sat.value = m.sat; u.vig.value = m.vig; u.bloom.value = m.bloom;
     u.stars.value = m.stars ? 1 : 0;
+    u.cloud.value = CLOUDS[k] ?? 0; u.mist.value = MIST[k] ?? 0;
+    this.back?.dispose();
+    this.back = new THREE.DataTexture(vista(k), VW, VH, THREE.RGBAFormat);
+    this.back.wrapS = THREE.RepeatWrapping; this.back.magFilter = this.back.minFilter = THREE.NearestFilter; this.back.needsUpdate = true;
+    u.vista.value = this.back;
     const hz = new THREE.Color(m.haze ?? '#000000');
     u.haze.value.set(hz.r, hz.g, hz.b, m.haze ? 1 : 0);
     this.terrain.water.uniforms.light.value.set(m.water);
@@ -196,11 +226,11 @@ export class Stage {
     const c = this.camera;
     const a = this.width / this.height;
     // Lock the view height to whole drawn pixels so textures sit still
-    const h = this.zoom;
+    const h = this.zoom * (1 - this.kick * 0.1) * (1 + ease(this.rise) * 0.45), yaw = this.yaw - ease(this.rise) * 0.7, pitch = this.pitch - ease(this.rise) * 0.16;
     const ox = -this.shiftNow.x * h * a, oy = this.shiftNow.y * h;
     c.top = h / 2 + oy; c.bottom = -h / 2 + oy; c.left = (-h * a) / 2 + ox; c.right = (h * a) / 2 + ox;
     c.updateProjectionMatrix();
-    const off = new THREE.Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
+    const off = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     c.position.copy(this.target).addScaledVector(off, 40);
     c.up.set(0, 1, 0);
     c.lookAt(this.target);
@@ -224,6 +254,9 @@ export class Stage {
     this.shiftNow.x = lerp(this.shiftNow.x, this.shift.x, k); this.shiftNow.y = lerp(this.shiftNow.y, this.shift.y, k);
     this.shake = Math.max(0, this.shake - dt * 3.2);
     this.flash = Math.max(0, this.flash - dt * 3);
+    this.kick = Math.max(0, this.kick - dt * (0.6 + this.kick * 2.4));
+    this.rise = Math.max(0, this.rise - dt / 2.4); this.bend.t += dt;
+    this.dim = lerp(this.dim, this.dimTo, 1 - Math.exp(-dt * 6));
     this.solid.u.time.value = this.sway.u.time.value = this.time;
     this.terrain.water.uniforms.t.value = this.terrain.lava.uniforms.t.value = this.time;
     for (const s of this.sails) s.rotation.z = this.time * 0.55;
@@ -248,7 +281,10 @@ export class Stage {
     const u = this.comp.uniforms;
     u.a.value = this.rt.texture; u.z.value = this.rt.depthTexture; u.b.value = this.bloomA.texture;
     u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.t.value = this.time; u.flash.value = this.flash; u.fade.value = Math.max(this.fade, this.dark);
-    u.scroll.value.set(this.yaw * 0.6, 0);
+    const q = this.bend, bk = q.t / 0.55; u.bend.value.set(q.x, q.y, bk * 0.75, bk < 1 ? q.n * (1 - bk) * (1 - bk) * 0.03 : 0);
+    u.dim.value = this.dim; u.inv.value.multiplyMatrices(this.camera.matrixWorld, this.camera.projectionMatrixInverse);
+    // The scenery slides as the board turns, and a little as the view moves
+    u.scroll.value.set(this.yaw / (Math.PI * 2), 0);
     pass(this.comp, null);
   }
 
@@ -283,24 +319,42 @@ export class Stage {
 
 const COMPOSITE = `
 varying vec2 vUv;
-uniform sampler2D a, z, b; uniform vec2 px, scroll; uniform vec3 top, low, lift, gain; uniform float sat, vig, bloom, far, t, stars, flash, fade; uniform vec4 haze;
+uniform sampler2D a, z, b, vista; uniform mat4 inv; uniform float cloud, mist, dim; uniform vec4 bend; uniform vec2 px, scroll; uniform vec3 top, low, lift, gain; uniform float sat, vig, bloom, far, t, stars, flash, fade; uniform vec4 haze;
 float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-float D(vec2 o) { return texture2D(z, (floor(vUv / px) + 0.5 + o) * px).r * far; }
+vec2 at; // where this pixel looks, once any blow has bent the picture
+float D(vec2 o) { return texture2D(z, (floor(at / px) + 0.5 + o) * px).r * far; }
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 void main() {
-  vec2 uv = (floor(vUv / px) + 0.5) * px;
+  at = vUv;
+  if (bend.w != 0.0) { vec2 v = (vUv - bend.xy) * vec2(px.y / px.x, 1.0); float m = length(v); at -= v / max(m, 0.001) * vec2(px.x / px.y, 1.0) * bend.w * smoothstep(0.11, 0.0, abs(m - bend.z)); }
+  vec2 uv = (floor(at / px) + 0.5) * px;
   vec3 c = texture2D(a, uv).rgb;
   float d = D(vec2(0.0));
   bool sky = d > far * 0.995;
   float l = D(vec2(-1, 0)), r = D(vec2(1, 0)), u = D(vec2(0, 1)), w = D(vec2(0, -1));
   // Backdrop: two colours, drifting bands of mist, a few stars
-  float g = uv.y + (n(uv * vec2(3.0, 7.0) + vec2(t * 0.02 + scroll.x, 0.0)) - 0.5) * 0.22;
+  float g = uv.y + (n(uv * vec2(3.0, 7.0) + vec2(t * 0.02 + scroll.x * 3.8, 0.0)) - 0.5) * 0.22;
   vec3 back = mix(low, top, smoothstep(0.05, 0.95, floor(g * 14.0 + h(floor(uv / px)) * 0.9) / 14.0));
-  back += low * 0.16 * smoothstep(0.55, 0.8, n(uv * vec2(2.4, 9.0) + vec2(t * 0.03 + scroll.x, 3.0)));
+  back += low * 0.16 * smoothstep(0.55, 0.8, n(uv * vec2(2.4, 9.0) + vec2(t * 0.03 + scroll.x * 3.8, 3.0)));
   if (stars > 0.5) { vec2 s = floor(uv / px) + floor(scroll * 200.0); back += vec3(0.8, 0.85, 1.0) * step(0.9985, h(s)) * (0.5 + 0.5 * sin(t * 2.0 + h(s.yx) * 40.0)) * uv.y; }
+  vec3 air = back;
+  // Three cut-out layers, each hazier the further off it stands
+  float asp = px.y / px.x;
+  for (int i = 0; i < 3; i++) {
+    float q = float(i);
+    vec4 v = texture2D(vista, vec2(scroll.x * (1.0 + q * 0.35) + uv.x * asp * (0.2 + q * 0.03) + 0.31 * q, uv.y * 0.94 + 0.03));
+    float on = i == 0 ? v.r : i == 1 ? v.g : v.b;
+    vec3 tone = mix(low, top, 0.55 + q * 0.1) * (0.98 - q * 0.17);
+    if (stars > 0.5) tone *= 0.8 - q * 0.12;
+    tone = mix(tone, low, smoothstep(0.75 - q * 0.12, 0.1, uv.y) * (stars > 0.5 ? 0.5 : 0.75));
+    back = mix(back, tone, on * 0.92);
+    if (i > 0) back += (i == 1 ? 1.0 - v.b : v.b) * v.a * vec3(1.0, 0.68, 0.3) * (stars > 0.5 ? 0.9 : 0.45) * on;
+  }
   if (sky) c = mix(back, c, clamp(texture2D(a, uv).a, 0.0, 1.0)) + 0.0;
   else {
+    vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz;
+    if (cloud > 0.0) { float k = n(wp.xz * 0.2 + vec2(t * 0.11, t * 0.05)) * 0.65 + n(wp.xz * 0.47 + vec2(t * 0.16, -t * 0.03)) * 0.35; c *= 1.0 - cloud * smoothstep(0.42, 0.62, k); }
     float far1 = max(max(l, r), max(u, w)) - d;       // something behind us: we are an edge
     float lx = l + r - 2.0 * d, ly = u + w - 2.0 * d; // creases
     float convex = max(lx, ly);
@@ -312,7 +366,12 @@ void main() {
     c = mix(c, c * vec3(0.2, 0.17, 0.26), ink * 0.85);
     if (haze.a > 0.5) c = mix(c, haze.rgb, 0.07 + 0.24 * smoothstep(0.35, 0.8, n(uv * vec2(3.0, 6.0) + vec2(t * 0.05, t * 0.01))));
   }
-  c += texture2D(b, uv).rgb * bloom;
+  // The cut edge of the land sinks into the air below it
+  if (!sky) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; c = mix(c, air, clamp((-0.12 - wp.y) / 0.95, 0.0, 1.0)); }
+  if (!sky && mist > 0.0) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; float k = n(wp.xz * 0.45 + vec2(t * 0.13, t * 0.06)) * 0.6 + n(wp.xz * 1.1 - vec2(t * 0.09, 0.0)) * 0.4; c = mix(c, mix(low, top, 0.25) * 1.05, clamp(mist * smoothstep(1.5, -0.2, wp.y - k * 0.9) * (0.35 + k), 0.0, 0.55)); }
+  // A spell draws the light out of everything that is not burning
+  c *= 1.0 - dim * 0.62 * (1.0 - smoothstep(0.75, 1.35, max(c.r, max(c.g, c.b))));
+  c += texture2D(b, uv).rgb * bloom * (1.0 + dim * 0.6);
   c = c * gain + lift * 0.35;
   float lum = dot(c, vec3(0.3, 0.59, 0.11));
   c = mix(vec3(lum), c, sat);
@@ -320,7 +379,7 @@ void main() {
   c *= 1.32;
   vec2 q = uv - 0.5;
   c *= 1.0 - vig * smoothstep(0.18, 0.85, dot(q, q) * 1.9);
-  c = mix(c, vec3(1.0, 0.98, 0.92), flash);
+  c = mix(c, min(vec3(1.0), c * 2.4 + 0.12) * vec3(1.0, 0.98, 0.92), flash);
   c *= 1.0 - fade;
   gl_FragColor = vec4(srgb(clamp(c, 0.0, 1.0)), 1.0);
 }`;

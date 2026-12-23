@@ -4,7 +4,7 @@ import { item } from '../src/data/items';
 import { STORY } from '../src/data/story';
 import { SITES } from '../src/data/world';
 import { apply, arm, due } from '../src/game/cues';
-import { dress, equip, fit, hands, hire, hirePrice, jobsFor, newSave, setJob, settle, stock, storyBattle, suggest, topLevel, unlocked, wildBattle, worth, type Diff, type Save } from '../src/game/company';
+import { altOf, dress, equip, fit, hands, hire, hirePrice, jobsFor, newSave, setJob, settle, stock, storyBattle, suggest, topLevel, unlocked, wildBattle, worth, type Diff, type Save } from '../src/game/company';
 import { aiTurn } from '../src/sim/auto';
 import { advance, round, unit } from '../src/sim/battle';
 import type { Battle, Char } from '../src/sim/types';
@@ -45,9 +45,9 @@ function fight(s: Save, b: Battle, level: number, tier: number, cues: NonNullabl
   for (const u of b.units) if (u.ai === 'player') u.ai = ['lampwright', 'apothecary', 'envoy', 'apostate'].includes(u.job) ? 'support' : 'steady';
   for (let i = 0; i < 700 && !b.over; i++) {
     advance(b);
-    for (const c of [...left]) if (due(b, c)) { left.splice(left.indexOf(c), 1); apply(s, b, c, level, tier); for (const u of b.units) if (u.ai === 'player') u.ai = 'steady'; }
+    for (const c of [...left]) if (due(b, c, s.flags)) { left.splice(left.indexOf(c), 1); apply(s, b, c, level, tier); for (const u of b.units) if (u.ai === 'player') u.ai = 'steady'; }
     if (b.over || !b.active) continue;
-    for (const _ of aiTurn(b, unit(b, b.active))) { for (const c of [...left]) if (due(b, c)) { left.splice(left.indexOf(c), 1); apply(s, b, c, level, tier); } }
+    for (const _ of aiTurn(b, unit(b, b.active))) { for (const c of [...left]) if (due(b, c, s.flags)) { left.splice(left.indexOf(c), 1); apply(s, b, c, level, tier); } }
   }
 }
 function squadOf(s: Save, n: number, must: string[]): Char[] {
@@ -56,8 +56,10 @@ function squadOf(s: Save, n: number, must: string[]): Char[] {
   return f.sort((a, b) => pri(b) - pri(a)).slice(0, n);
 }
 /** How often a plain AI wins each battle first time, with a party that has only ever done what the story asked. */
-export function odds(diff: Diff, seed: number, n: number): { id: string; win: number; rounds: number; fell: number; lv: string; foe: number; marks: number }[] {
+export function odds(diff: Diff, seed: number, n: number, flags: Record<string, number> = {}, only?: string[]): { id: string; win: number; rounds: number; fell: number; lv: string; foe: number; marks: number }[] {
   const s = newSave(diff, seed), out: ReturnType<typeof odds> = [];
+  Object.assign(s.flags, flags);
+  let n0 = n;
   for (const e of STORY) {
     if (s.won >= 3) { // One hunt or skirmish along the way
       const w = wildBattle(s, 'tarnwood'), sq = squadOf(s, 5, ['wren']); outfitAll(s, sq);
@@ -65,18 +67,20 @@ export function odds(diff: Diff, seed: number, n: number): { id: string; win: nu
       const keep = structuredClone(s); fight(s, w, topLevel(s), 1, []); if (w.over === 'won' && s.won % 2) settle(s, w, { title: '', where: '', pay: 100 + topLevel(s) * 40, level: topLevel(s) }); else Object.assign(s, keep);
     }
     while (s.chars.length < e.max + 2) { const h = hands(s).filter((c) => hirePrice(c) <= s.marks).sort((a, b) => b.level - a.level)[0]; if (!h) break; hire(s, h); }
-    const sq = squadOf(s, e.max, ['wren', ...(e.must ?? [])]); outfitAll(s, sq);
+    const alt = altOf(s, e), tiles = alt?.tiles ?? e.tiles, max = alt?.max ?? e.max, dir = alt?.dir ?? e.dir;
+    const sq = squadOf(s, max, ['wren', ...(e.must ?? [])]); outfitAll(s, sq);
+    if (only && !only.includes(e.id)) n0 = 1; else n0 = n;
     let win = 0, rounds = 0, fell = 0; let best: Battle | undefined, last: Battle | undefined;
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < n0; k++) {
       s.rng = (s.rng + 7919) >>> 0;
       const b = storyBattle(s, e);
-      sq.forEach((c, i) => { const [x, y] = e.tiles[i]; b.units.push(toUnit(c, 0, x, y, e.dir, 'player')); });
+      sq.forEach((c, i) => { const [x, y] = tiles[i]; b.units.push(toUnit(c, 0, x, y, dir, 'player')); });
       for (const u of b.units) if (u.team === 0) u.ct = 34 + ((u.base.sp * 7 + u.x * 13 + u.y * 5) % 40);
       fight(s, b, e.level, e.tier, e.cues ?? []);
-      rounds += round(b) / n; fell += b.fell.length / n; last = b;
+      rounds += round(b) / n0; fell += b.fell.length / n0; last = b;
       if (b.over === 'won') { win++; if (!best || b.fell.length < best.fell.length) best = b; }
     }
-    out.push({ id: e.id, win: win / n, rounds, fell, lv: sq.map((c) => c.level).join('/'), foe: e.level, marks: s.marks });
+    out.push({ id: e.id, win: win / n0, rounds, fell, lv: sq.map((c) => c.level).join('/'), foe: e.level, marks: s.marks });
     const b = best ?? last!; b.over = 'won'; b.lost = [];
     settle(s, b, { title: e.title, where: e.title, pay: e.pay, reward: e.reward, joins: e.joins, level: e.level }); s.won++;
   }

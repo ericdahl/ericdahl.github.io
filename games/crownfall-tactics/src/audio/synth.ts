@@ -11,6 +11,9 @@ export class Band {
   sfx: GainNode;
   wet: GainNode;
   private noise: AudioBuffer;
+  private long: AudioBuffer;
+  /** Everything a place sounds like goes through here. */
+  air: GainNode;
   constructor(public ac: Ctx) {
     this.out = ac.createGain();
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -15; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
@@ -21,6 +24,10 @@ export class Band {
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const t = i / len; lp += (rnd() - lp) * (0.55 - t * 0.42); d[i] = lp * (1 - t) ** 3.2 * (i < 400 ? i / 400 : 1); } }
     const v = ac.createConvolver(); v.buffer = ir;
     this.wet = ac.createGain(); this.wet.connect(v); const vg = ac.createGain(); vg.gain.value = 0.9; v.connect(vg).connect(this.out);
+    this.air = ac.createGain(); this.air.connect(this.out);
+    // A long, soft-edged roar that loops without a seam
+    const ln = ac.sampleRate * 7, lap = ac.sampleRate; this.long = ac.createBuffer(2, ln, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const q = this.long.getChannelData(c), raw = new Float32Array(ln + lap); for (let i = 0; i < raw.length; i++) raw[i] = rnd(); for (let i = 0; i < ln; i++) q[i] = i < lap ? raw[i] * Math.sqrt(i / lap) + raw[ln + i] * Math.sqrt(1 - i / lap) : raw[i]; }
     this.noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const n = this.noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = rnd();
   }
@@ -60,6 +67,42 @@ export class Band {
     V[h.inst]();
   }
 
+  // ---- places
+
+  /** A steady bed of noise that swells and falls. */
+  private bed(to: AudioNode, type: BiquadFilterType, f: number, q: number, v: number, rate: number, depth: number, sway = 0): AudioScheduledSourceNode[] {
+    const t = this.ac.currentTime, s = this.ac.createBufferSource(); s.buffer = this.long; s.loop = true;
+    const g = this.ac.createGain(); g.gain.value = v; g.connect(to);
+    const b = this.filter(type, f, q, g); s.connect(b); s.start(t, (f * 0.013) % 6);
+    const out: AudioScheduledSourceNode[] = [s];
+    for (const [hz1, amt, at] of [[rate, v * depth, g.gain], [rate * 0.61, sway, b.frequency]] as const) if (amt) { const o = this.ac.createOscillator(), k = this.ac.createGain(); o.frequency.value = hz1; k.gain.value = amt; o.connect(k).connect(at); o.start(t); out.push(o); }
+    return out;
+  }
+  /** Start a place. Returns how to stop it and what it does now and then. */
+  ambience(layers: string[]): { bus: GainNode; stop: () => void; now: { at: number; gap: [number, number]; go: (t: number) => void }[] } {
+    const t = this.ac.currentTime, bus = this.ac.createGain(); bus.gain.setValueAtTime(0.0001, t); bus.gain.linearRampToValueAtTime(1, t + 2.5); bus.connect(this.air);
+    const send = this.ac.createGain(); send.gain.value = 0.3; bus.connect(send); send.connect(this.wet);
+    const on: AudioScheduledSourceNode[] = [], now: { at: number; gap: [number, number]; go: (t: number) => void }[] = [];
+    const r = (a: number, b: number) => a + Math.random() * (b - a), side = () => this.pan(r(-0.8, 0.8), bus);
+    const often = (a: number, b: number, go: (t: number) => void) => now.push({ at: t + r(1, b), gap: [a, b], go });
+    const L: Record<string, () => void> = {
+      breeze: () => { on.push(...this.bed(bus, 'bandpass', 420, 0.5, 0.05, 0.09, 0.55, 160), ...this.bed(bus, 'highpass', 5200, 0.3, 0.006, 0.13, 0.8)); },
+      gale: () => { on.push(...this.bed(bus, 'bandpass', 520, 1.1, 0.11, 0.11, 0.6, 260), ...this.bed(bus, 'bandpass', 1150, 5, 0.05, 0.07, 0.9, 380)); },
+      rain: () => { on.push(...this.bed(bus, 'highpass', 2600, 0.3, 0.055, 0.07, 0.15), ...this.bed(bus, 'bandpass', 800, 0.4, 0.03, 0.05, 0.2)); often(7, 22, (q) => { const g = this.env(q, 0.5, 0.2, 0.4, r(2, 4)); g.connect(side()); this.hiss(q, q + 6, this.filter('lowpass', 130, 0.6, g), 0.5); }); },
+      river: () => { on.push(...this.bed(bus, 'bandpass', 950, 0.7, 0.032, 0.5, 0.25, 200)); often(0.25, 0.9, (q) => this.ping(q, r(420, 900), 0.09, 0.012, side(), 'sine', 1.5)); },
+      sea: () => { on.push(...this.bed(bus, 'lowpass', 620, 0.4, 0.09, 0.12, 0.7, 220), ...this.bed(bus, 'highpass', 3000, 0.3, 0.012, 0.12, 0.9)); often(9, 24, (q) => { const to = side(); for (let i = 0; i < 3; i++) this.ping(q + i * 0.28, r(1150, 1350), 0.22, 0.016, to, 'triangle', 0.72); }); },
+      fire: () => { on.push(...this.bed(bus, 'lowpass', 260, 0.5, 0.05, 0.9, 0.3)); often(0.08, 0.6, (q) => { const g = this.env(q, 0.001, r(0.02, 0.08), 0, 0.03); g.connect(side()); this.hiss(q, q + 0.06, this.filter('bandpass', r(1400, 4200), 2, g)); }); },
+      rumble: () => { on.push(...this.bed(bus, 'lowpass', 95, 0.7, 0.3, 0.17, 0.4)); often(3, 8, (q) => { for (const m of [1, 1.51, 2.3]) this.ping(q, 640 * m, 0.7, 0.012, side(), 'sine'); }); },
+      hum: () => { on.push(...this.bed(bus, 'bandpass', 150, 3, 0.09, 0.06, 0.5, 20)); for (const f of [73.4, 110.2]) { const o = this.ac.createOscillator(), g = this.ac.createGain(); o.frequency.value = f; g.gain.value = 0.012; o.connect(g).connect(bus); o.start(t); on.push(o); } },
+      birds: () => often(1.6, 6, (q) => { const to = side(), f = r(2300, 4300), n = 2 + Math.floor(r(0, 4)), v = r(0.008, 0.02), up = r(0.8, 1.3); for (let i = 0; i < n; i++) this.ping(q + i * r(0.09, 0.15), f * r(0.94, 1.08), 0.07, v, to, 'sine', up); }),
+      crickets: () => { for (const [f, gap] of [[4300, 0.9], [4720, 1.25]]) { const to = this.pan(f > 4500 ? 0.6 : -0.5, bus); often(gap, gap * 1.5, (q) => { for (let i = 0; i < 4; i++) this.ping(q + i * 0.045, f, 0.022, 0.009, to, 'triangle'); }); } often(14, 34, (q) => { const to = side(); this.ping(q, 392, 0.3, 0.02, to, 'sine', 0.93); this.ping(q + 0.5, 370, 0.7, 0.02, to, 'sine', 0.9); }); },
+      frogs: () => often(1.5, 6, (q) => { const to = side(), f = r(150, 230), n = 1 + Math.floor(r(0, 3)); for (let i = 0; i < n; i++) { const g = this.env(q + i * 0.3, 0.02, 0.03, 0.06, 0.06); g.connect(to); this.osc('sawtooth', f, q + i * 0.3, q + i * 0.3 + 0.2, this.filter('bandpass', f * 4, 4, g)); } }),
+      drips: () => often(1.4, 5, (q) => this.ping(q, r(900, 1900), 0.12, 0.03, side(), 'sine', 1.35)),
+    };
+    for (const l of layers) L[l]?.();
+    return { bus, now, stop: () => { const e = this.ac.currentTime; bus.gain.cancelScheduledValues(e); bus.gain.setValueAtTime(bus.gain.value, e); bus.gain.linearRampToValueAtTime(0.0001, e + 1.6); for (const s of on) s.stop(e + 1.7); setTimeout(() => { bus.disconnect(); send.disconnect(); }, 2200); } };
+  }
+
   // ---- effects: small recipes over a few shared tools
 
   private whoosh(t: number, a: number, b: number, d: number, v: number, to: AudioNode, q = 1.2): void { const g = this.env(t, d * 0.35, v, d * 0.4, d * 0.6); g.connect(to); const f = this.filter('bandpass', a, q, g); f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + d); this.hiss(t, t + d * 1.5, f); }
@@ -68,7 +111,7 @@ export class Band {
   private crackle(t: number, d: number, v: number, to: AudioNode, f = 2600): void { for (let i = 0; i < d * 26; i++) { const at = t + ((i * 0.6180339) % 1) * d, g = this.env(at, 0.001, v * (0.4 + ((i * 0.37) % 0.6)), 0, 0.03); g.connect(to); this.hiss(at, at + 0.05, this.filter('bandpass', f * (0.6 + ((i * 0.73) % 1)), 3, g)); } }
   private chord(t: number, ns: number[], gap: number, d: number, v: number, to: AudioNode, type: OscillatorType = 'triangle'): void { ns.forEach((n, i) => this.ping(t + i * gap, hz(n), d, v, to, type)); }
 
-  effect(id: string, t: number, pan: number): void {
+  effect(id: string, t: number, pan: number, tone = 0): void {
     const dry = this.pan(pan, this.sfx), send = this.ac.createGain(); send.gain.value = 0.35; send.connect(this.wet);
     const o = this.ac.createGain(); o.connect(dry); o.connect(send);
     const w = this.whoosh.bind(this), th = this.thump.bind(this), p = this.ping.bind(this), cr = this.crackle.bind(this), ch = this.chord.bind(this);
@@ -81,7 +124,9 @@ export class Band {
       hit: () => { th(t, 170, 55, 0.11, 0.6, o); w(t, 2400, 700, 0.07, 0.5, o); }, crit: () => { th(t, 210, 38, 0.3, 0.85, o); steel(t, 1.1); w(t, 3400, 400, 0.2, 0.6, o); }, dot: () => { w(t, 1300, 500, 0.12, 0.2, o); p(t, 190, 0.14, 0.14, o, 'triangle', 0.7); }, fall: () => { th(t, 120, 38, 0.36, 0.6, o); th(t + 0.12, 90, 34, 0.2, 0.4, o); w(t + 0.05, 800, 160, 0.3, 0.3, o); },
       miss: () => w(t, 1300, 500, 0.2, 0.22, o), parry: () => steel(t, 1), heal: () => ch(t, [72, 76, 79, 84], 0.055, 0.5, 0.11, o, 'sine'), bless: () => ch(t, [76, 81, 88], 0.05, 0.36, 0.09, o, 'sine'), curse: () => ch(t, [57, 56, 50], 0.06, 0.4, 0.13, o, 'sawtooth'), react: () => { p(t, 880, 0.12, 0.13, o, 'square', 1.5); }, slam: () => { th(t, 130, 28, 0.55, 1, o); w(t, 700, 110, 0.45, 0.7, o, 0.5); cr(t + 0.06, 0.4, 0.3, o, 700); },
       raise: () => { ch(t, [62, 69, 74, 78, 81], 0.08, 0.9, 0.12, o, 'sine'); w(t, 600, 5000, 0.8, 0.12, o, 2); }, gone: () => { p(t, 740, 1.3, 0.11, o, 'sine', 0.5); p(t + 0.1, 554, 1.3, 0.09, o, 'sine', 0.5); w(t, 3000, 300, 1, 0.1, o, 2); }, coin: () => { p(t, 1975, 0.09, 0.13, o, 'square'); p(t + 0.07, 2637, 0.3, 0.12, o, 'square'); }, win_small: () => ch(t, [74, 78, 81, 86], 0.07, 0.4, 0.12, o),
-      turn: () => ch(t, [69, 74], 0.07, 0.24, 0.11, o), hover: () => p(t, 1046, 0.03, 0.035, dry), ok: () => { p(t, 784, 0.07, 0.09, dry, 'triangle'); p(t + 0.045, 1175, 0.09, 0.08, dry, 'triangle'); }, back: () => { p(t, 784, 0.06, 0.08, dry, 'triangle'); p(t + 0.045, 523, 0.1, 0.08, dry, 'triangle'); }, deny: () => { p(t, 175, 0.11, 0.12, dry, 'square', 0.9); }, type: () => p(t, 420 + ((t * 977) % 60), 0.018, 0.028, dry, 'triangle'),
+      turn: () => ch(t, [69, 74], 0.07, 0.24, 0.11, o), hover: () => p(t, 1046, 0.03, 0.035, dry), ok: () => { p(t, 784, 0.07, 0.09, dry, 'triangle'); p(t + 0.045, 1175, 0.09, 0.08, dry, 'triangle'); }, back: () => { p(t, 784, 0.06, 0.08, dry, 'triangle'); p(t + 0.045, 523, 0.1, 0.08, dry, 'triangle'); }, deny: () => { p(t, 175, 0.11, 0.12, dry, 'square', 0.9); }, voice: () => { const f = tone * (0.94 + Math.random() * 0.13), g = this.env(t, 0.008, 0.075, 0.03, 0.045); g.connect(o); this.osc('sawtooth', f, t, t + 0.12, this.filter('bandpass', 520 + tone * 1.7, 2.2, g)); this.osc('triangle', f, t, t + 0.12, this.filter('lowpass', 900, 0.5, g)); },
+      step_wood: () => { th(t, 190, 110, 0.045, 0.16, o); w(t, 900, 500, 0.03, 0.08, o); }, step_stone: () => { w(t, 2600, 1500, 0.025, 0.13, o); th(t, 240, 150, 0.025, 0.07, o); }, step_wet: () => { w(t, 700, 1900, 0.09, 0.2, o, 1.6); p(t + 0.03, 520, 0.05, 0.03, o, 'sine', 1.5); }, step_snow: () => { w(t, 1500, 3200, 0.07, 0.15, o, 0.8); w(t + 0.05, 2600, 1200, 0.05, 0.1, o, 0.8); },
+      type: () => p(t, 420 + ((t * 977) % 60), 0.018, 0.028, dry, 'triangle'),
       bell: () => { for (const [m, a, r] of [[1, 0.5, 4.5], [2.01, 0.3, 3], [2.74, 0.26, 2.2], [4.1, 0.12, 1.2], [0.5, 0.3, 4]]) p(t, 196 * m, r, a * 0.55, o); th(t, 300, 180, 0.05, 0.2, o); },
       fx_slash: () => { steel(t, 0.5); w(t, 4200, 1400, 0.1, 0.36, o); }, fx_pierce: () => { w(t, 5000, 2200, 0.08, 0.4, o); steel(t, 0.3); }, fx_arc: () => { w(t, 1000, 4800, 0.24, 0.45, o); steel(t + 0.05, 0.4); }, fx_flurry: () => { for (let i = 0; i < 3; i++) { th(t + i * 0.09, 190, 70, 0.07, 0.4, o); w(t + i * 0.09, 2200, 900, 0.06, 0.3, o); } }, fx_thud: () => { th(t, 150, 50, 0.16, 0.7, o); }, fx_bite: () => { w(t, 1800, 500, 0.09, 0.5, o); cr(t, 0.1, 0.4, o, 1600); },
       fx_break: () => { steel(t, 1); cr(t + 0.03, 0.3, 0.45, o, 3200); }, fx_arrow: () => { w(t, 3600, 1900, 0.2, 0.5, o, 3); }, fx_volley: () => { for (let i = 0; i < 7; i++) w(t + i * 0.06, 3800, 1700, 0.18, 0.42, o, 3); }, fx_stone: () => { w(t, 900, 1500, 0.2, 0.18, o); th(t + 0.22, 260, 110, 0.07, 0.4, o); }, fx_wave: () => { th(t, 95, 40, 0.4, 0.7, o); w(t, 300, 1500, 0.42, 0.55, o, 0.7); }, fx_quake: () => { for (let i = 0; i < 4; i++) th(t + i * 0.09, 110 - i * 12, 30, 0.3, 0.6, o); cr(t, 0.7, 0.4, o, 600); w(t, 400, 90, 0.7, 0.5, o, 0.5); }, fx_ground: () => { th(t, 130, 45, 0.3, 0.6, o); cr(t, 0.4, 0.4, o, 900); }, fx_land: () => { th(t, 160, 34, 0.4, 0.9, o); steel(t, 0.5); }, fx_whip: () => { w(t, 700, 5200, 0.12, 0.4, o); w(t + 0.12, 5000, 2500, 0.04, 0.6, o); },
@@ -105,6 +150,9 @@ export class Synth implements Sound {
   private now: { id: string; bus: GainNode; send: GainNode; hits: Hit[]; beats: number; sec: number; loop: boolean; t0: number; i: number } | null = null;
   private last = new Map<string, number>();
   private asleep = false;
+  private air: ReturnType<Band['ambience']> | null = null;
+  private airNow = '';
+  private airWant: string[] = [];
 
   /** Browsers only allow sound after a click or a key. */
   wake(): void {
@@ -113,23 +161,32 @@ export class Synth implements Sound {
       if (!AC) return;
       try { this.ac = new AC(); this.band = new Band(this.ac); } catch { this.ac = null; return; }
       this.volumes(this.vm, this.vs);
+      if (this.airWant.length) { const w = this.airWant; this.airNow = ''; this.ambient(w); }
       if (this.want) { const w = this.want; this.want = null; this.music(w); }
     }
-    if (this.ac.state === 'suspended' && !this.asleep) void this.ac.resume();
+    if (this.ac.state !== 'running' && !this.asleep) this.ac.resume().catch(() => { /* not from this touch; the next one */ });
   }
-  rest(on: boolean): void { this.asleep = on; if (this.ac) void (on ? this.ac.suspend() : this.ac.resume()); }
+  rest(on: boolean): void { this.asleep = on; if (this.ac) (on ? this.ac.suspend() : this.ac.resume()).catch(() => { /* a later touch wakes it */ }); }
   volumes(m: number, s: number): void {
     this.vm = m; this.vs = s;
     if (!this.band) return;
-    this.band.music.gain.value = m * 0.95; this.band.sfx.gain.value = s * 0.9;
+    this.band.music.gain.value = m * 0.95; this.band.sfx.gain.value = s * 0.9; this.band.air.gain.value = s * 1.7;
   }
-  play(id: string, pan = 0): void {
+  ambient(layers: string[]): void {
+    this.airWant = layers;
+    const key = layers.join();
+    if (!this.band || key === this.airNow) return;
+    this.airNow = key;
+    this.air?.stop();
+    this.air = layers.length ? this.band.ambience(layers) : null;
+  }
+  play(id: string, pan = 0, hz = 0): void {
     if (!this.ac || !this.band || this.vs <= 0 || this.ac.state !== 'running') return;
     const t = this.ac.currentTime;
     // The same sound twice in a breath is only louder
     if (t - (this.last.get(id) ?? -1) < 0.035) return;
     this.last.set(id, t);
-    this.band.effect(id, t + 0.005, pan);
+    this.band.effect(id, t + 0.005, pan, hz);
   }
   music(id: string | null): void {
     if (this.want === id) return;
@@ -144,6 +201,7 @@ export class Synth implements Sound {
     this.now = { id: id!, bus, send, hits: s.hits, beats: s.beats, sec: 60 / tune.bpm, loop: tune.loop, t0: t + (id === 'victory' ? 0.05 : 0.5), i: 0 };
   }
   update(): void {
+    if (this.air && this.ac?.state === 'running' && this.vs > 0) for (const e of this.air.now) if (e.at < this.ac.currentTime + 0.05) { e.go(Math.max(e.at, this.ac.currentTime + 0.01)); e.at = Math.max(e.at, this.ac.currentTime) + e.gap[0] + Math.random() * (e.gap[1] - e.gap[0]); }
     const n = this.now;
     if (!n || !this.ac || !this.band || this.ac.state !== 'running') return;
     const till = this.ac.currentTime + 0.35;

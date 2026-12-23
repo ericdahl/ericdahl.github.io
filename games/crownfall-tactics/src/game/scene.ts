@@ -1,7 +1,7 @@
 import { buildMap, mapSpec, type Sky } from '../data/maps';
 import { COLORS, type Faction, type FoeSpec } from '../data/people';
 import { companion, CAST } from '../data/story/cast';
-import { parse, type Beat } from '../data/story/script';
+import { flow, parse, type Beat, type Deed, type Flags } from '../data/story/script';
 import type { Anim } from '../render/figure';
 import type { Equipment, Look } from '../sim/types';
 import type { Gui } from '../ui/gui';
@@ -10,13 +10,15 @@ import { Talk, type Speaker } from '../ui/talk';
 import type { App, Screen } from './app';
 import type { Actor } from './board';
 
+/** What scenes may read and change outside themselves. */
+export interface World { flags: Flags; deed: (d: Deed) => string | undefined }
 interface Part { name: string; look: Look; job: string; eq: Equipment; color?: string }
 
 /** Reads stage directions and makes them happen, in a scene of its own or in the middle of a battle. */
 export class Stagehand {
   picks: Record<string, number> = {};
   private begun = false;
-  constructor(private app: App, private talk: Talk, private foes: FoeSpec[] = [], private worn: (id: string) => Equipment | undefined = () => undefined) {}
+  constructor(private app: App, private talk: Talk, private foes: FoeSpec[] = [], private worn: (id: string) => Equipment | undefined = () => undefined, private world: World = { flags: {}, deed: () => undefined }) {}
   private get board() { return this.app.board; }
 
   private part(id: string): Part {
@@ -35,7 +37,7 @@ export class Stagehand {
 
   async run(src: string, stop: () => boolean = () => false): Promise<void> {
     this.begun = false;
-    for (const b of parse(src)) { if (stop()) return; await this.beat(b); }
+    for (const b of flow(parse(src), this.world.flags)) { if (stop()) return; await this.beat(b); }
     this.talk.skipping = false;
   }
   private async beat(b: Beat): Promise<void> {
@@ -97,7 +99,9 @@ export class Stagehand {
       case 'flash': if (!skip) board.stage.flash = 1; break;
       case 'turn': board.stage.turn(b.n); await this.wait(0.4); break;
       case 'dark': { if (skip) { board.stage.dark = b.on ? 1 : 0; break; } for (let t = 0; t < 1; t += board.tick * 1.2) { board.stage.dark = b.on ? t : 1 - t; await app.wait(0); } board.stage.dark = b.on ? 1 : 0; break; }
-      case 'choice': this.talk.skipping = false; this.picks[b.key] = await this.talk.choose(b.opts, b.key === 'crown' ? 'Who gets the crown?' : undefined); break;
+      case 'choice': this.talk.skipping = false; this.world.flags[b.key] = this.picks[b.key] = await this.talk.choose(b.opts, b.ask ?? (b.key === 'crown' ? 'Who gets the crown?' : undefined)); break;
+      case 'if': case 'else': case 'end': break;
+      default: { const s = this.world.deed(b); if (s) { board.toast(s); app.sound.play('win_small'); await app.wait(1.3); } }
     }
   }
 }
@@ -107,9 +111,9 @@ export class Scene implements Screen {
   talk = new Talk();
   hand: Stagehand;
   private gone = false;
-  constructor(private app: App, src: string, foes: FoeSpec[], worn: (id: string) => Equipment | undefined, done: (picks: Record<string, number>) => void) {
-    this.talk.tick = () => app.sound.play('type');
-    this.hand = new Stagehand(app, this.talk, foes, worn);
+  constructor(private app: App, src: string, foes: FoeSpec[], worn: (id: string) => Equipment | undefined, world: World | undefined, done: (picks: Record<string, number>) => void) {
+    this.talk.tick = (hz) => app.sound.play(hz ? 'voice' : 'type', 0, hz);
+    this.hand = new Stagehand(app, this.talk, foes, worn, world);
     void this.hand.run(src, () => this.gone).then(() => { if (!this.gone) done(this.hand.picks); });
   }
   leave(): void { this.gone = true; }

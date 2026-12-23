@@ -48,19 +48,20 @@ export class Reckoning implements Screen {
 }
 export class Beaten implements Screen {
   private t = 0;
-  constructor(private why: string, private retry: () => void, private leave_: () => void) {}
+  constructor(private why: string, private retry: () => void, private leave_: () => void, private tip = '') {}
   update(dt: number): void { this.t += dt; }
   draw(ui: Gui): void {
-    const a = Math.min(1, this.t), w = 420, h = 232, x = (ui.W - w) / 2, y = (ui.H - h) / 2;
+    const a = Math.min(1, this.t), w = 460, more = this.tip ? 26 + ui.wrap(this.tip, 400, 15).length * 19 : 0, h = 232 + more, x = (ui.W - w) / 2, y = (ui.H - h) / 2;
     ui.g.fillStyle = `rgba(16,6,12,${a * 0.68})`; ui.g.fillRect(0, 0, ui.W, ui.H);
     ui.g.globalAlpha = a;
     ui.panel('bt', { x, y, w, h });
     ui.text('The company breaks', ui.W / 2, y + 52, { size: 34, font: 'title', align: 'center', color: '#f0a08a' });
     ui.para(this.why, x + 30, y + 80, w - 60, { size: 16, font: 'serif', italic: true, align: 'center', color: '#d9cfb4' });
+    if (this.tip) { ui.rule(x + 30, y + 122, w - 60); ui.para(this.tip, x + 30, y + 144, w - 60, { size: 15, color: INK.text }); }
     ui.g.globalAlpha = 1;
     if (this.t < 0.6) return;
-    if (ui.button('bt-r', { x: x + 30, y: y + 130, w: w - 60, h: 36 }, 'Fight it again', { primary: true, keys: ['Enter'] })) this.retry();
-    if (ui.button('bt-l', { x: x + 30, y: y + 174, w: w - 60, h: 34 }, 'Back to the map', { keys: ['Escape'] })) this.leave_();
+    if (ui.button('bt-r', { x: x + 30, y: y + 130 + more, w: w - 60, h: 36 }, 'Fight it again', { primary: true, keys: ['Enter'] })) this.retry();
+    if (ui.button('bt-l', { x: x + 30, y: y + 174 + more, w: w - 60, h: 34 }, 'Back to the map', { keys: ['Escape'] })) this.leave_();
   }
 }
 /** A page of words on black: chapters, and the end. */

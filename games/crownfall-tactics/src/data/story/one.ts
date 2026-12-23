@@ -3,12 +3,13 @@ import type { Encounter } from './types';
 export const CH1: Encounter[] = [
   {
     id: 'ford', n: 1, chapter: 1, title: 'The Toll at Sallow Ford', node: 'ford', map: 'ford', level: 1, tier: 1, pay: 300, day: 0,
+    advice: 'Hold your side of the river and let them come over the bridge. Bastian and the recruits can shove a man into the water.',
     blurb: 'Two weeks of watching a toll chest for the Vessaly reeve. Nothing ever happens at a ford.',
     goal: { t: 'rout' }, clause: { t: 'nofall' }, max: 5, dir: 2,
     tiles: [[5, 10], [4, 10], [6, 10], [5, 9], [7, 9], [4, 9], [7, 10], [5, 11]],
     guests: [{ id: 'marrick', x: 6, y: 9, dir: 2, lv: 4, tier: 2, known: ['vein', 'crescent', 'mercy'] }],
     foes: [
-      { id: 'brigand', name: 'Hob the Bailiff', x: 4, y: 3, look: { beard: 'full', scar: true, hair: '#4a2f1f', style: 'spiky' }, boss: true, hp: 1.15, loot: 'axe1', eq: { weapon: 'axe1', head: 'cap1', body: 'jack1' } },
+      { id: 'brigand', name: 'Hob Tanner', x: 4, y: 3, look: { beard: 'full', scar: true, hair: '#4a2f1f', style: 'spiky' }, boss: true, hp: 1.15, loot: 'axe1', eq: { weapon: 'axe1', head: 'cap1', body: 'jack1' } },
       { id: 'b2', x: 5, y: 4 }, { id: 'b3', x: 9, y: 4, skills: ['stone'] }, { id: 'b4', x: 10, y: 4 }, { id: 'b5', x: 2, y: 3, job: 'recruit', skills: ['stone'] }, { id: 'b6', x: 6, y: 3, loot: 'salve' },
     ],
     music: 'battle',
@@ -54,9 +55,12 @@ wren/shock: Me?
 marrick: I'll be right beside you. I'm only the sword.`,
     opening: `
 marrick: Deep water either side. They'll want the bridge, and the shallow place to the east. Pick your ground and let them come to it.
+marrick: And if a man is fool enough to stand on a bridge in front of you, use your shoulder. It's November. He won't thank you.
 wren: And if they don't come?
 marrick/smile: Then we've been paid to stand in the sun.`,
-    cues: [{ id: 'low', when: { foes: 2 }, script: `
+    cues: [{ id: 'bridge', when: { round: 2 }, script: `
+bastian: They can't swim, Captain. Look at them looking at it.
+marrick/smile: Then I'd call that a hint.` }, { id: 'low', when: { foes: 2 }, script: `
 marrick: You see it? They stopped being six men a minute ago. Now they're just men.
 wren: I see it.` }],
     after: `
@@ -66,7 +70,38 @@ wren: I see it.` }],
 @put wren 6,9 n
 @put bastian 4,11 e
 @put pim 7,11 w
-@look 5,9 8
+@put hob 5,7 s
+@put reeve 8,8 w
+@hold hob kneel
+@look 5,8 7.5
+> When it was over, the man who had led them was still there. He was sitting on the bridge with his hands on his head and river water running out of his boots.
+hob: Hob Tanner. I had a tannery. Then I had a tannery and a tax. Then I had an axe.
+reeve: Hang him. It's the law. There's a tree just there.
+marrick: You called it, Wren. So call this one, too.
+@choice hob What becomes of Hob Tanner? | Let him walk home: he has had a bad morning | Give him to the reeve: there is a reward of 150 marks | Offer him a job: he hits like a gate
+@if hob=0
+wren: Go home, Hob Tanner.
+hob/shock: Just... go?
+wren: There's no king. I don't know whose law it is either.
+hob: I'll remember that. I don't know what use it'll be. But I'll remember it.
+@gone hob
+@end
+@if hob=1
+wren/sad: ...He's yours, Reeve.
+hob: That's fair. That's quite fair. You're the lass who counts, aren't you? I saw your lips moving.
+@gone hob
+@marks 150
+> Marrick didn't say anything. He watched the reeve tie the knot, and he didn't say anything for some time.
+@end
+@if hob=2
+wren: Three marks a day and a share. Can you follow orders?
+hob: I couldn't follow my own.
+wren: Good. You won't miss them.
+@hold hob idle
+@join hob
+marrick/smile: Your first hire, and he tried to rob us. I hired Bastian the same way.
+@end
+@gone reeve
 bastian: Fifteen marks a head and a chest full of someone else's money. Nobody even bit me.
 pim: Someone bit ME.
 marrick: You called that well.
@@ -81,11 +116,12 @@ marrick: Everyone. Loudly. It's the only way I know.`,
   },
   {
     id: 'market', n: 2, chapter: 1, title: 'Harrowgate Market', node: 'harrowgate', map: 'market', level: 2, tier: 1, pay: 350, day: 4,
+    advice: 'The crossbow on the east roof hurts most. Its stairs are on the south side. Backs cannot dodge, so go round the Sergeant and not through him.',
     blurb: 'Pay day, and the captain wants to ask around about the coin. The Red Ledger is in town too.',
     goal: { t: 'rout' }, clause: { t: 'rounds', n: 9 }, max: 5, dir: 2,
     tiles: [[6, 11], [5, 11], [7, 11], [8, 11], [5, 12], [6, 12], [7, 12], [8, 12]],
     foes: [
-      { id: 'r1', job: 'vanguard', x: 6, y: 4, f: 'ledger', name: 'Sergeant Pike' }, { id: 'r2', job: 'recruit', x: 4, y: 6, f: 'ledger', lv: -1 }, { id: 'r3', job: 'recruit', x: 9, y: 6, f: 'ledger', lv: -1 },
+      { id: 'r1', job: 'vanguard', x: 6, y: 4, f: 'ledger', name: 'Sergeant Pike', hp: 0.9 }, { id: 'r2', job: 'recruit', x: 4, y: 6, f: 'ledger', lv: -1 }, { id: 'r3', job: 'recruit', x: 9, y: 6, f: 'ledger', lv: -1 },
       { id: 'r4', job: 'ranger', x: 13, y: 8, f: 'ledger', eq: { weapon: 'xbow1', head: 'cap1', body: 'jack1' }, dir: 1, lv: -1 }, { id: 'r6', job: 'apothecary', lv: -1, x: 8, y: 2, f: 'ledger', loot: 'salts' },
     ],
     music: 'tense',
@@ -151,13 +187,14 @@ wren: All right. Who's hiring?`,
   },
   {
     id: 'mill', n: 3, chapter: 1, title: 'Fennick’s Mill', node: 'mill', map: 'mill', level: 3, tier: 1, pay: 450, day: 12,
+    advice: 'Climb together. Ilse can hold her roof for a few turns, so there is no need to run ahead of each other to reach her.',
     blurb: 'House Vessaly has signed the Bent Penny. First orders: Thornwald foresters are taking grain at the mill. Stop them.',
     goal: { t: 'rout' }, clause: { t: 'keep', ids: ['ilse'] }, max: 5, dir: 2,
     tiles: [[4, 13], [5, 13], [6, 13], [3, 13], [7, 13], [5, 12], [6, 12], [8, 13]],
     guests: [{ id: 'ilse', x: 7, y: 2, dir: 0 }],
     foes: [
       { id: 'f1', job: 'vanguard', x: 5, y: 6, f: 'thornwald', name: 'Forester Gault', boss: true, loot: 'sword1' }, { id: 'f2', job: 'recruit', x: 4, y: 8, f: 'thornwald' }, { id: 'f3', job: 'ranger', x: 8, y: 6, f: 'thornwald' },
-      { id: 'f4', job: 'recruit', x: 9, y: 7, f: 'thornwald' }, { id: 'f5', beast: 'wolf', name: 'Forest Hound', x: 6, y: 5 }, { id: 'f6', beast: 'wolf', name: 'Forest Hound', x: 3, y: 7 },
+      { id: 'f4', job: 'recruit', x: 9, y: 7, f: 'thornwald', lv: -1 }, { id: 'f5', beast: 'wolf', name: 'Forest Hound', x: 6, y: 5, lv: -1 }, { id: 'f6', beast: 'wolf', name: 'Forest Hound', x: 3, y: 7, lv: -1 },
     ],
     joins: ['ilse'], reward: ['bow2'], music: 'battle',
     before: `
@@ -168,6 +205,15 @@ wren: All right. Who's hiring?`,
 @put pim 3,13 n
 @put miller 4,11 s
 @look 4,12 8
+@if hob=0
+@put hob 6,12 w
+hob: Captain! It is captain, now? I heard. I'm sorry. He had a nice way with him.
+hob: There's six up there with dogs. I walked past twice with a sack on my shoulder. Nobody looks at a man with a sack.
+@item firepot 2
+@item salve 3
+hob: These fell off something. I'd want somebody to have them who doesn't hang people.
+@gone hob
+@end
 > House Vessaly pays by the month and in advance. It pays in bright new coin. Wren signs anyway. Nine people have to eat.
 miller: You're Vessaly's? You took your time. They've had the barley and they've had the pig. Now they're after the girl.
 wren: What girl?
@@ -176,6 +222,9 @@ bastian: Thornwald foresters. That's a lot of men for a girl.
 miller: They say she killed one of theirs.
 pim: Did she?
 miller: I didn't like to ask. She'd come to pay for a loaf.
+@if hob=1
+miller: They hanged a man down at the ford, too. He asked if the girl who counts was coming. The reeve told him no.
+@end
 wren: How many, up there?
 miller: Six, with the dogs.
 wren: ...Somebody who pays for a loaf in the middle of a war. Right. We're going up.`,
@@ -210,6 +259,7 @@ ilse/smile: ...I'll need arrows.`,
   },
   {
     id: 'marsh', n: 4, chapter: 1, title: 'The Drowned Road', node: 'marsh', map: 'marsh', level: 4, tier: 1, pay: 550, day: 21,
+    advice: 'Bring Osric back to you with his first turn, and fight on the stones. The reeds slow everybody who steps in them.',
     blurb: 'Marching orders: Castle Brackwater, by way of the marsh. Somebody else is on the road, and running.',
     goal: { t: 'rout' }, clause: { t: 'nofall' }, protect: ['osric'], max: 5, dir: 3,
     tiles: [[2, 5], [2, 6], [3, 5], [3, 6], [1, 5], [1, 6], [4, 6], [4, 5]],
@@ -277,10 +327,12 @@ osric: I can still do the words. I don't believe in who I'm saying them to. It s
   },
   {
     id: 'brackwater', n: 5, chapter: 1, title: 'Brackwater Gate', node: 'brackwater', map: 'brackwater', level: 5, tier: 1, pay: 800, day: 30,
+    advice: 'Only Ser Aldous has to fall. If the bridge is too much, try the other way in.',
     blurb: 'Vessaly means to have the castle before the frost. The Bent Penny gets the honour of the front gate.',
     goal: { t: 'slay', id: 'aldous' }, clause: { t: 'chests', n: 1 }, max: 6, dir: 2,
     tiles: [[6, 11], [7, 11], [5, 11], [6, 12], [5, 12], [7, 12], [4, 11], [8, 11], [4, 12]],
     chests: [{ x: 9, y: 0, marks: 400 }],
+    alt: [{ if: { postern: 1 }, tiles: [[12, 2], [12, 3], [13, 3], [13, 2], [12, 4], [13, 4]], max: 5, dir: 1, turn: 2 }],
     foes: [
       { id: 'aldous', name: 'Ser Aldous', job: 'vanguard', x: 6, y: 1, f: 'thornwald', lv: 2, boss: true, named: true, hp: 1.35, tier: 2, look: { hair: '#a8692f', style: 'short', beard: 'moustache', skin: '#f3cfae', cape: '#2c4d2a', scale: 1.06 }, ai: 'hold', skills: ['sunblade', 'rush', 'cow', 'challenge'], loot: 'helm2' },
       { id: 'g1', job: 'vanguard', x: 6, y: 5, f: 'thornwald' }, { id: 'g2', job: 'recruit', x: 7, y: 5, f: 'thornwald' }, { id: 'g3', job: 'ranger', x: 2, y: 4, f: 'thornwald', ai: 'hold' }, { id: 'g4', job: 'ranger', x: 11, y: 4, f: 'thornwald', ai: 'hold' },
@@ -306,12 +358,24 @@ marshal: Behind you. Encouragingly.
 @gone marshal
 osric: There will be a pay chest. Thornwald's quarter fell due on Tuesday. If I could just see inside it.
 ilse: He wants us to storm a castle so he can check his sums.
-wren: So do I.`,
+wren: So do I.
+ilse: There's another way in. There's a little door high up on the east wall, where the cooks tip the slops. I've sold them venison through it. It'd fit five of us, if they were quiet and didn't mind the smell.
+bastian: Five. Inside. With all of them.
+ilse/smile: Behind all of them.
+@choice postern How do you take Brackwater? | By the front gate: six of you, over the bridge | By the slops door: five of you, on the wall above them
+@if postern=1
+wren: The marshal wants the gate knocked on. She can knock on it herself.
+@end`,
     opening: `
 @look 6,1
 aldous: That's far enough! This castle has stood for three hundred years, and I am not going to be the one who has to write home about it!
+@if postern=1
+@look 12,3
+wren: Now. Before he turns round. The drop won't hurt if you mind your feet, and it'll hurt them a good deal more.
+@else
 @look 6,10
-wren: Archers on both walls. Don't bunch up on the bridge. And if you see the chest, open it.`,
+wren: Archers on both walls. Don't bunch up on the bridge. There's a moat. Use it. And if you see the chest, open it.
+@end`,
     cues: [{ id: 'half', when: { hp: ['aldous', 50] }, script: `
 @look 6,1
 aldous/angry: Is that Ilse Fenn? You brought the POACHER?
@@ -325,6 +389,7 @@ ilse/smile: Hello, Aldous. How's the oak?` }],
 @put bastian 6,3 n
 @put ilse 8,3 n
 @put pim 5,3 n
+@put marshal 8,2 w
 @look 7,2 7.5
 @hold aldous kneel
 aldous: Well. That's me written off. You fight like people who don't get a pension.
@@ -336,6 +401,27 @@ wren/grim: Your pay. And mine. We've been killing each other all day with the sa
 @wait 0.6
 aldous/shock: ...That isn't possible. My uncle would never.
 wren: I don't think he knows. I don't think any of them turned one over.
+@if hob=1
+aldous: I suppose there's a tree picked out.
+@else
+aldous: I suppose I'm to be hanged. I should like it done by somebody who's sober.
+@end
+marshal: I'll give you six hundred marks for him, Captain. His uncle will pay me two thousand.
+@face wren n
+@choice aldous What becomes of Ser Aldous? | Send him home: with the coin in his pocket | Sell him to the marshal: 600 marks
+@if aldous=0
+wren: Take that home. Put it in your uncle's hand, and make him look at it.
+aldous/shock: You'd let me... Madam, I'll do it. He'll shout. I warn you, he always shouts.
+@gone aldous
+marshal: That was two thousand marks, Captain.
+wren: Yours, not mine.
+@else
+wren: Take care of him.
+marshal: Like silver.
+@marks 600
+aldous/sad: I would have told him, you know. If you had asked me to.
+@gone aldous
+@end
 bastian: What do we do, Captain?
 wren: Marrick asked out loud, in a square. So we won't do that.
 wren: We find out who holds the other end. Quietly. One question at a time.
