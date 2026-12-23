@@ -11,3 +11,5 @@ export * from '../../src/game/deeds';
 
 export { Wake } from '../../src/game/wake';
 export { TUNES, parse } from '../../src/audio/tunes';
+export { POST, delivered } from '../../src/game/deeds';
+export { FISH, Cast, fishAt } from '../../src/game/fish';

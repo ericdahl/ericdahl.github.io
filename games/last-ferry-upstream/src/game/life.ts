@@ -13,7 +13,7 @@ const SOFT = new Set<number>([M.snow, M.sand, M.mud]);
 export class Life {
   beasts: Beast[] = []; prints: Print[] = []; rings: Ring[] = []; dust: { x: number; y: number; vx: number; vy: number; t: number; c: string }[] = []; private water: number[] = []; private open: number[] = []; private next = 2; private foot = 1; leap: { x: number; y: number; t: number; big: boolean } | null = null;
   constructor(private p: Place, private f: Flags, private rnd: () => number = Math.random) {
-    for (let y = 1; y < p.h - 1; y++) for (let x = 1; x < p.w - 1; x++) { const m = p.at(x, y); if (m === M.water) { if (!p.props.some((q) => (q.kind === 'ferry' || q.kind === 'barge' || q.kind === 'reedboat') && Math.abs(q.x - x) < 3.4 && y > q.y - 4 && y < q.y + 2)) this.water.push(y * p.w + x); } else if (p.walkable(x, y) && (m === M.grass || m === M.dirt || m === M.cobble || m === M.sand || m === M.meadow || m === M.plank)) this.open.push(y * p.w + x); }
+    for (let y = 1; y < p.h - 1; y++) for (let x = 1; x < p.w - 1; x++) { const m = p.at(x, y); if (m === M.water) { if (!p.props.some((q) => ['ferry', 'barge', 'reedboat', 'sail', 'buoy'].includes(q.kind) && Math.abs(q.x - x) < 3.4 && y > q.y - 4 && y < q.y + 2)) this.water.push(y * p.w + x); } else if (p.walkable(x, y) && (m === M.grass || m === M.dirt || m === M.cobble || m === M.sand || m === M.meadow || m === M.plank)) this.open.push(y * p.w + x); }
     if (p.indoor || p.id.startsWith('weir') || f.night) { this.cats(); return; }
     const dead = p.era === 'quiet' && !f.dam, held = p.era === 'reed' && !f.day; if (!dead) {
       const birds = p.era === 'sea' ? ['gull', 'gull', 'pigeon'] : p.era === 'mill' && !f.dam ? ['pigeon', 'pigeon', 'sparrow'] : ['sparrow', 'robin', 'sparrow'];

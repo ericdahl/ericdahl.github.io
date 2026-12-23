@@ -20,7 +20,7 @@ export const SEA: Record<string, (f: Flags) => Place> = {
     // the museum, which has columns, because it has seen a picture
     p.prop('house', 18.5, 11, { w: 6, v: 6, roof: '#7a5a8c', wall: 'stone', b: [6, 2], wh: 34, rh: 22, door: 0.5, col: '#d0c8bc', win: 'arch' }).exit(18, 10, 1, 1, 'sea:museum', 9, 13, 3).prop('pillar', 16.4, 12, {}).prop('pillar', 20.6, 12, {});
     p.prop('stall', 25, 23.4, { c: '#4a8fa8' }).prop('barrel', 27.4, 23.6).prop('crate', 29.6, 26).prop('crate', 28.6, 26.6).prop('net', 7, 18.2).prop('net', 20.5, 24.4).prop('bench', 26.4, 15.4).prop('buoy', 29.6, 16.8, { b: [0, 0] });
-    p.prop('sail', 39.5, 19, { b: [0, 0] }).prop('sail', 42, 28, { c: '#4a8fb0', b: [0, 0] }).prop('buoy', 36.6, 26, { b: [0, 0] }).prop('buoy', 43, 13.6, { b: [0, 0] });
+    p.prop('sail', 39.5, 19, { b: [0, 0] }).prop('sail', 42, 28, { c: '#4a8fb0', b: [0, 0] }).prop('buoy', 36.6, 26, { b: [0, 0] }).prop('buoy', 43.4, 17, { b: [0, 0] });
     if (f.cord) p.prop('cords', 27, 17.6, { n: 7 }).prop('cords', 11, 21.4, { n: 5 }).prop('cords', 30, 14.4, { n: 6, b: [1, 1] });
     if (f.day) p.prop('bunting', 15, 14.4, { w: 6 }).prop('shrine', 28.5, 18.6, { n: 8, b: [0, 0] }).spot('shrine', 28, 18);
     for (const [x, y] of [[13, 14.6], [24, 14.6], [13, 22], [28.6, 21]] as const) p.prop('lamp', x, y, { vane: f.lamps ? 1 : undefined, off: f.lamps ? undefined : 1 }).light(x, y - 2.4, f.lamps ? 50 : 1, '#d8fff4', false);
@@ -46,7 +46,7 @@ export const SEA: Record<string, (f: Flags) => Place> = {
     return p;
   },
   'sea:museum': (f) => {
-    const p = room('sea:museum', 'sea', 20, 16, flag, '#7a6a8c', 'The Osselmouth Museum', f); p.music = 'museum'; p.mood = { mul: '#e0d4cc', air: 'motes' };
+    const p = room('sea:museum', 'sea', 20, 16, flag, 'stone', 'The Osselmouth Museum', f); p.music = 'museum'; p.mood = { mul: '#e0d4cc', air: 'motes' };
     wayOut(p, 9, 15, 'sea:town', 18, 11); p.rect(8, 5, 4, 8, M.rug);
     const shown: [string, Record<string, unknown>][] = [['kettle', {}], ['spoon', {}], [f.bell ? 'bell' : 'boot', f.bell ? { p: { s: 0.5 } } : {}], ['reedboat', {}], [f.tree ? 'sapling' : 'log', f.tree ? { p: { k: f.tree } } : {}], [f.lamps ? 'lantern' : 'candles', {}]];
     shown.forEach(([k, o], i) => { const x = i % 2 ? 15 : 5, y = 6 + Math.floor(i / 2) * 3; p.prop('case', x, y, { k, ...o }).spot(`case:${i}`, x - 1, y - 1, 2, 1).light(x, y - 1.5, 34, '#fff0c8', false); });
@@ -56,7 +56,7 @@ export const SEA: Record<string, (f: Flags) => Place> = {
   },
   // ---- the drowned light: the tide is in or it is out, and either way half the doors are wrong
   'sea:light': (f) => {
-    const p = cave('sea:light', 'sea', 42, 34, 'stone', 'The Drowned Light', '#8fb8c8', 'weir'), out = !!f.tide;
+    const p = cave('sea:light', 'sea', 42, 34, 'stone', 'The Drowned Light', '#8fb8c8', 'light'), out = !!f.tide;
     carve(p, flag, [13, 23, 11, 11], [29, 21, 10, 11], [30, 5, 9, 9], [14, 4, 10, 11], [2, 21, 8, 11]);
     p.exit(16, 33, 5, 1, 'sea:strand', 37, 14, 0).exit(17, 3, 4, 1, 'sea:lamp', 12, 21, 3);
     const mat = (m: 5 | 6, x: number, y: number, w: number, h: number) => { p.raise(x, y, w, h, 0).rect(x, y, w, h, m); };
@@ -72,7 +72,7 @@ export const SEA: Record<string, (f: Flags) => Place> = {
     p.music = 'under'; p.back = 'light'; p.mood.air = 'motes'; return p;
   },
   'sea:lamp': (f) => {
-    const p = cave('sea:lamp', 'sea', 26, 24, 'stone', 'The Lamp Room', f.light ? '#fff0d0' : '#7fa0b8', 'weir');
+    const p = cave('sea:lamp', 'sea', 26, 24, 'stone', 'The Lamp Room', f.light ? '#fff0d0' : '#7fa0b8', 'light');
     carve(p, flag, [4, 5, 18, 12], [10, 16, 6, 8]); p.exit(10, 23, 6, 1, 'sea:light', 18, 5, 0);
     p.prop('lens', 13, 8, { lit: f.light ? 1 : undefined, b: [2, 1] }).light(13, 6, f.light ? 160 : 50, f.light ? '#ffe9a0' : '#8ff0e4', false).spot('greatlens', 12, 7, 2, 1);
     for (const [x, y, v] of [[6, 8, 0], [20, 8, 1], [6, 14, 2], [20, 14, 3]] as const) if (!f.light) p.prop('drift', x, y, { v }); else if (v < 2) p.prop('crate', x, y);

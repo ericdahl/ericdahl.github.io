@@ -21,8 +21,9 @@ This gives away the whole story. It is here so that anybody can carry on from it
 | Bell | Osselminster | 800 years up | timber houses under an abbey | autumn; a bell that never stops |
 | Mill | Osselby Mills | home | brick, gaslight, soot | brown air; then clean |
 | Quiet | what is left | 300 years down | ruins in ash | no music at all; then green |
+| Sea | Osselmouth | 1,000 years down | whitewashed houses, a harbour, a museum | spray and gulls; the same tune, let out as far as it goes |
 
-Each age has the same five places: town, hill, wood, fen, gorge. One tune, "Little boat", is arranged for each age.
+Each of the first four ages has the same five places: town, hill, wood, fen, gorge. The Sea Age has its own (below). One tune, "Little boat", is arranged for each age.
 
 ## Story
 
@@ -35,6 +36,23 @@ Each age has the same five places: town, hill, wood, fen, gorge. One tune, "Litt
 5. **The headwater.** Esk will not believe her. After the fight he cannot put the river down, and everybody she has helped comes to take an end.
 
 **The last choice** is on the jetty, that night. *Catch her*: Ibb grows up at Reedfoot, and there never was a Teal. *Let her go*: she gets where she got. *Sing to her* (needs the song written down): Esk hears words only his daughter could know, and comes downstream with her.
+
+## The sea (optional)
+
+Opens once the Iron Weir is broken. The river reaches the sea for the first time in the story, and brings a thousand years of lost property with it, all on one afternoon. It has filled the lighthouse and is calling out at night: "Does anybody want this?"
+
+- **Osselmouth**: Sula Finch keeps the light (there has always been a J in the family). Old Mudge keeps a book of fish. Jory is king of the boulder. **The museum** gets everything wrong, by the kettle.
+- **The Long Strand**, then **the Drowned Light**: tide wheels. In, the rafts float; out, the culverts drain. `tests/places.test.ts` walks every state of it, so that nobody can be shut in.
+- **Everything Let Go** is the other end of the last boss, *Everything Held Back*. Esk could not let go of anything; this is everything anybody did. It is not wicked. It wants to be somebody's.
+- At the bottom of the heap is a knotted cord, from **Mara**, Ibb's mother, who went to see where the river goes and sent word: "It is very big. Come and see." It never arrived, which is why Esk says *tomorrow*. Oda reads it, and people begin to tie answers. If you have it, Esk hears it before the last battle.
+
+## Small occupations
+
+**Fishing** (`fish.ts`): 21 things, by age, depth and what has been done. `Cast` is the rules with no drawing. A small golden pike lives in the Reed Age. Put him back and he turns up in every later one, larger each time.
+
+**The hollow** (`hollow.ts`): one thing at a time. One age later it is useful, two and it is for throwing or sharing, three and it is a keepsake, or a fight with a soup. Look upstream of when you filled it and it is empty: you have not put it in yet.
+
+**Drift** (`fight.ts`): cider, lantern, bottle, weed, log, on the river of turns. Whoever lands next after one gets it. Some foes throw them in.
 
 ## Cause and effect
 
@@ -55,8 +73,12 @@ Each age has the same five places: town, hill, wood, fen, gorge. One tune, "Litt
 | Reed | Tam's heron (letter) | herons in every age |
 | Bell | Ibb's song (letter) | children skip to it; the third ending |
 | Mill | Juno's lamps (letter) | lights in Mill, Quiet and the damworks |
+| Bell | Tibb's cat (letter) | the same torn ear on every cat in Osselby, for ever |
+| Mill | Kit learns to read (letter) | a school; a diary in chalk in Quiet |
+| Reed | a small golden pike put back | an inn sign, a society, and Old Gold |
+| Reed | Mara's cord (letter) | cords at Reedfoot, and along the harbour wall |
 
-Each letter delivered takes 7% off the last battle.
+Each letter delivered takes 6% off the last battle, up to 45%. So does lighting the lighthouse.
 
 There is a bank, too: put 100 pence in the almoner's bucket and collect 800 at home.
 
@@ -64,7 +86,7 @@ There is a bank, too: put 100 pence in the almoner's bucket and collect 800 at h
 
 **Turns.** Everybody has a time until they act: 1000 / speed after an ordinary act, less or more for quick or slow ones. A push adds to it (bosses take 55%). A foe that winds something up loses it if it is pushed by 34 or more in all.
 
-**Damage** depends on power or wit, weapon and guard. Weak spots do 1.45 and push by 14, firm ones 0.55. A clean press does 1.25, a good guard 0.62. The number shown when aiming is before that and a spread of 5% each way.
+**Damage** depends on power or wit, weapon and guard. Weak spots do 1.45 and push by 14, firm ones 0.55. A clean press does 1.25, a good guard 0.62. A press right on the moment is Perfect: 1.35, and 0.5. The number shown when aiming is before that and a spread of 5% each way.
 
 **Joint acts.** One for each pair, when the next on the river after you is a friend, plus *The Whole River* once a battle.
 

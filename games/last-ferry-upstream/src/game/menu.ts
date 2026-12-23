@@ -89,11 +89,11 @@ export class Menu implements Scene {
   }
   /** Causes down the side, ages across, and the line that joins them. */
   private wake(p: Pen, y0: number, h: number) {
-    const W = p.W, f = this.st.f, ds = DEEDS.filter((d) => f[d.id]); const ages: EraId[] = f.seaseen ? [...ERAS, 'sea'] : ERAS, cw = (W - 34) / ages.length; ages.forEach((e, i) => p.text(ERA_NAME[e], 18 + i * cw, y0 + 15, { size: 10, bold: true, col: GOLD })); p.box(14, y0 + 20, W - 28, 1, '#c9b27a', 0.6);
+    const W = p.W, f = this.st.f, rh = f.seaseen ? 52 : 42, ds = DEEDS.filter((d) => f[d.id]); const ages: EraId[] = f.seaseen ? [...ERAS, 'sea'] : ERAS, cw = (W - 34) / ages.length; ages.forEach((e, i) => p.text(ERA_NAME[e], 18 + i * cw, y0 + 15, { size: 10, bold: true, col: GOLD })); p.box(14, y0 + 20, W - 28, 1, '#c9b27a', 0.6);
     if (!ds.length) { p.text('Nothing changed yet. Give it time.', 20, y0 + 40, { size: 11, col: DIM }); return; }
-    const rows = Math.max(1, Math.floor((h - 26) / 42));
+    const rows = Math.max(1, Math.floor((h - 26) / rh));
     ds.slice(this.scroll, this.scroll + rows).forEach((d, r) => {
-      const y = y0 + 26 + r * 42, col = (e: string) => (ages as string[]).indexOf(e), i0 = col(d.era), last = Math.max(i0, ...d.eff.map((e) => col(e.era))); const g = p.g; g.strokeStyle = '#4fa8b8'; g.lineWidth = 2; g.beginPath(); for (let x = 18 + i0 * cw; x < 18 + (last + 1) * cw - 16; x += 4) g.lineTo(x, y + 2 + Math.sin(x * 0.12 - p.t * 3) * 1.4); g.stroke();
+      const y = y0 + 26 + r * rh, col = (e: string) => (ages as string[]).indexOf(e), i0 = col(d.era), last = Math.max(i0, ...d.eff.map((e) => col(e.era))); const g = p.g; g.strokeStyle = '#4fa8b8'; g.lineWidth = 2; g.beginPath(); for (let x = 18 + i0 * cw; x < 18 + (last + 1) * cw - 16; x += 4) g.lineTo(x, y + 2 + Math.sin(x * 0.12 - p.t * 3) * 1.4); g.stroke();
       p.para(d.id === 'tree' ? `You planted ${TREES[String(f.tree)]!.name.toLowerCase()}.` : d.line, 18 + i0 * cw, y + 13, cw - 8, { size: 8.5, col: TEAL }, 1.15);
       const seen = new Set([d.era]); for (const e of d.eff) { if (seen.has(e.era) || col(e.era) < 0) continue; seen.add(e.era); p.para(effText(d, e, f), 18 + col(e.era) * cw, y + 13, cw - 8, { size: 8.5 }, 1.15); }
     });

@@ -5,7 +5,7 @@ const mem = new Map(); A.setStore({ getItem: (k) => mem.get(k) ?? null, setItem:
 export { mem, makeCanvas, save };
 export const flush = () => new Promise((r) => setImmediate(r));
 export class Play {
-  constructor(w = 1440, h = 810) { this.app = new A.App(makeCanvas(w, h)); this.app.resize(w, h); this.game = new A.Game(this.app); this.picks = {}; this.log = []; this.fights = []; this.frames = 0; this.said = []; this.lastTalk = null; this.watch = null; }
+  constructor(w = 1440, h = 810) { this.app = new A.App(makeCanvas(w, h)); this.app.resize(w, h); this.game = new A.Game(this.app); this.picks = {}; this.log = []; this.fights = []; this.frames = 0; this.said = []; this.lastTalk = null; this.watch = null; this.catches = []; }
   get g() { return this.game.field; } get f() { return this.g.st.f; } get top() { return this.app.top; }
   async tick(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (this.watch) await this.watch(); this.app.update(dt); this.frames++; if (this.g?.err) throw new Error('story: ' + this.g.err); await flush(); } }
   press(k) { this.app.inp.hit.add(k); }
@@ -20,6 +20,8 @@ export class Play {
       else if (k === 'Battle') { if (!s.auto) { s.auto = true; this.fights.push({ group: s.cfg.group, lv: s.st.lv, n: 0, lost: 0, at: this.g.p.id }); } const F = this.fights.at(-1); if (s.mode !== 'none' && s.who?.hero && !s.asking) { s.choice = A.autoPlay(s.f, s.who, s.st.items); F.n++; } if (s.asking) { F.lost++; if (F.lost > 6) throw new Error('cannot win ' + F.group); s.asking(0); } if (s.ring && s.ring.at - this.app.t < 0.05 && !s.ring.done && (this.clean ?? 0.6) > Math.random()) s.press?.(); this.press('ok'); this.app.inp.held.add('fast'); F.left = s.f.units.filter((u) => !u.side).map((u) => Math.round(u.hp / u.s.hp * 100)); }
       else if (k === 'Wake' || k === 'Reel') { if (this.onScene) await this.onScene(k, s); this.press('ok'); }
       else if (k === 'Shop') this.press('back');
+      else if (k === 'Pick') { const n = s.rows.findIndex((r) => r.id === this.leaving); s.list.i = Math.max(0, n); if (n < 0) this.press('back'); else this.press('ok'); }
+      else if (k === 'Fishing') { const c = s.c, I = this.app.inp; if (s.after > 0) { if (c.phase === 'caught' && !s.told) { s.told = true; this.catches.push(c.fish.id); } this.press('ok'); } else if (!s.told && (this.casts ?? 0) <= 0) s.done = null; else { I.held.delete('ok'); if (c.phase === 'sink') { if (s.t > 0.5 && Math.abs(c.deep - (this.depth ?? 0.5)) < 0.12) { this.press('ok'); this.casts--; } } else if (c.phase === 'bite') this.press('ok'); else if (c.phase === 'play' && !c.run && c.pull < 0.75) I.held.add('ok'); } }
       else if (k === 'River') { if (this.dest) { const want = this.dest; s.i = s.list.indexOf(want); if (s.i < 0) throw new Error('no such stop ' + want + ' in ' + s.list); this.dest = null; } if (!s.todo.length) this.press('ok'); }
       else if (k === 'Field') { if (!s.busy && !s.leaving && !s.path.length && this.app.dark === 0) { if (++quiet > 6) { this.app.inp.held.clear(); return; } } else quiet = 0; }
       else if (k === 'Title') return;

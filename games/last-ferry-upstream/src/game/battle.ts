@@ -65,7 +65,7 @@ export class Battle implements Scene {
   private view(): [number, number, number] { const z = this.zoom, W = this.a.W, H = this.a.H, x = Math.max(0, Math.min(W * z - W, this.fx * z - W / 2)), y = Math.max(0, Math.min(H * z - H, this.fy * z - H / 2)); return [z, -x, -y]; }
 
   async run(): Promise<string> {
-    const { a } = this; this.zoom = 1.16; this.fx = this.toX = a.W * 0.7; this.fy = this.toY = a.H * 0.5; this.lean(1); a.snd.music(this.cfg.music ?? (GROUPS[this.cfg.group]!.some((k) => FOES[k]!.boss) ? 'boss' : /^(quiet|sea|weir)/.test(this.cfg.theme) ? 'battle2' : 'battle'));
+    const { a } = this; this.zoom = 1.16; this.fx = this.toX = a.W * 0.7; this.fy = this.toY = a.H * 0.5; this.lean(1); a.snd.music(this.tune);
     for (;;) {
       for (const b of this.bodies) void this.move(b, b.hx, b.hy, 0.5);
       await a.wait(0.65); const big = this.f.live(1).find((u) => u.def!.boss); if (big && !this.title) { this.title = { n: big.name, s: big.def!.note ?? '', t: 0 }; this.lean(1.12, a.W * 0.72, a.H * 0.45); a.snd.play('boom'); a.shake = 3; const t0 = a.t; await a.until(() => a.t - t0 > 2.3 || (a.t - t0 > 0.4 && (a.inp.hit.has('ok') || a.inp.tap))); this.title.t = 99; this.lean(1); await a.wait(0.2); }
@@ -76,10 +76,11 @@ export class Battle implements Scene {
       this.root = new List([{ label: 'Try that again' }, { label: 'Try again, with gentler foes' }, { label: 'Go back to the last save' }]); this.mode = 'root'; this.who = null; this.hint = 'The river closes over you. It opens again.';
       let p: number | null = null; this.asking = (n) => { p = n; }; await a.until(() => p !== null); this.asking = null; this.mode = 'none'; this.hint = '';
       if (p === 2) { this.result = 'load'; break; }
-      await a.fade(1, 0.3); healAll(this.st); this.setup(p === 1 ? 0 : this.st.diff); this.bits = []; this.nums = []; a.snd.music(this.cfg.music ?? 'boss'); void a.fade(0, 0.3);
+      await a.fade(1, 0.3); healAll(this.st); this.setup(p === 1 ? 0 : this.st.diff); this.bits = []; this.nums = []; a.snd.music(this.tune); void a.fade(0, 0.3);
     }
     return this.result;
   }
+  private get tune() { return this.cfg.music ?? (GROUPS[this.cfg.group]!.some((k) => FOES[k]!.boss) ? 'boss' : /^(quiet|sea|weir)/.test(this.cfg.theme) ? 'battle2' : 'battle'); }
   private asking: ((n: number) => void) | null = null;
   /** Carry the bruises out, less a quarter: people get their breath back. */
   private keep(won = 0) { for (const u of this.f.units) if (u.hero) { const h = this.st.heroes[u.hero]; h.hp = Math.min(u.s.hp, Math.max(1, Math.round(u.hp + u.s.hp * 0.25 * won))); h.br = Math.min(u.s.br, Math.round(u.br + u.s.br * 0.3 * won)); } }
@@ -261,7 +262,7 @@ export class Battle implements Scene {
     if (k.tap && k.over(this.a.W - 44, 30, 40, 16)) { k.tap = false; this.auto = !this.auto; if (this.auto && this.mode !== 'none' && this.who?.hero && !this.asking) this.choice = autoPlay(this.f, this.who, this.st.items); }
   }
   private async won() {
-    const { a, st } = this; for (const b of this.bodies) if (!b.u.side && b.u.hp > 0) b.pose = 'win'; this.keep(1); for (const u of this.f.units) if (u.def) st.book.seen[u.def.look] = (st.book.seen[u.def.look] ?? 0) + 1; st.wins++;
+    const { a, st } = this; for (const b of this.bodies) if (!b.u.side && b.u.hp > 0) b.pose = 'win'; this.keep(1); for (const u of this.f.units) { const k = Object.keys(FOES).find((q) => FOES[q]!.name === u.def?.name); if (k) st.book.seen[k] = (st.book.seen[k] ?? 0) + 1; } st.wins++;
     const foes = this.f.units.filter((u) => u.side), xp = foes.reduce((s, u) => s + u.def!.xp, 0), coin = foes.reduce((s, u) => s + u.def!.coin, 0), out: string[] = [];
     a.snd.music('won'); if (!xp && !coin) { await a.wait(0.8); return; }
     out.push(`${xp} experience`, `${coin} pence`); st.coins += coin; const got: Record<string, number> = {}; for (const u of foes) if (u.def!.drop && Math.random() < u.def!.drop[1]) got[u.def!.drop[0]] = (got[u.def!.drop[0]] ?? 0) + 1;
@@ -338,7 +339,7 @@ export class Battle implements Scene {
     if (this.bannerT > 0) { const w = p.width(this.banner, 12, true) + 26; p.panel((W - w) / 2, 34, w, 20, { a: Math.min(1, this.bannerT * 3) * 0.95 }); p.text(this.banner, W / 2, 48, { size: 12, bold: true, align: 'center', a: Math.min(1, this.bannerT * 3) }); }
     // things pinned to the scene lean in with it
     const [z, vx, vy] = this.view(); p.g.save(); p.g.transform(z, 0, 0, z, vx, vy);
-    for (const b of this.bodies) if (b.u.side && b.fade > 0.9 && b.u.hp > 0) { const w = b.u.def!.boss ? 90 : 34; p.bar(b.x - w / 2, b.y + 5, w, 3, b.show / b.u.s.hp, '#e8604a'); }
+    for (const b of this.bodies) if (b.u.side && b.fade > 0.9 && b.u.hp > 0 && !(this.title && this.title.t < 2.5)) { const w = b.u.def!.boss ? 90 : 34; p.bar(b.x - w / 2, b.y + 5, w, 3, b.show / b.u.s.hp, '#e8604a'); }
     if (this.ring) { const k = Math.max(0, (this.ring.at - this.a.t) / this.ring.len), g = p.g, c = this.ring.guard ? '#ff8a70' : '#7fe0d0'; g.lineWidth = 1.6; g.strokeStyle = '#ffffff'; g.beginPath(); g.arc(this.ring.x, this.ring.y, 13, 0, 7); g.stroke(); if (!this.ring.done) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); g.arc(this.ring.x, this.ring.y, 13 + k * 38, 0, 7); g.stroke(); } }
     for (const n of this.nums) if (n.t >= 0) { const k = n.t / 0.95, y = n.y - Math.sin(Math.min(1, k * 2.4) * 1.57) * 14; p.text(n.s, n.x, y, { size: (n.big ? 16 : /^\d/.test(n.s) ? 13 : 9) * (1 + 0.55 * Math.max(0, 1 - n.t * 8)), bold: true, col: n.col, align: 'center', a: k > 0.7 ? (1 - k) / 0.3 : 1 }); }
     p.g.restore();

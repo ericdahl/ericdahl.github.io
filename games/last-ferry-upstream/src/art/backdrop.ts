@@ -21,7 +21,7 @@ const SKY: Record<string, Look> = {
   dam: { sky: ['#1e2236', '#343c58', '#4c5878'], far: '#46506e', mid: '#56607e', near: '#2c3248', ground: 'brick', g2: 'grate' },
   factory: { sky: ['#241a24', '#43302f', '#6a4438'], far: '#54403e', mid: '#644a44', near: '#33262c', ground: 'plank', g2: 'brick' },
 };
-const SETS: Record<string, string> = { crypt: 'bell', belfry: 'bell', barrow: 'reed', dam: 'quiet', factory: 'mill', light: 'weir', weir: 'weir' };
+const SETS: Record<string, string> = { crypt: 'bell', belfry: 'bell', barrow: 'reed', dam: 'quiet', factory: 'mill', light: 'light', weir: 'weir' };
 
 /** w by h, with the ground starting at `hz`. `what` is a place kind (wood, fen) or an indoor set. */
 export function backdrop(theme: string, what: string, w: number, h: number, hz: number, seed = 1): HTMLCanvasElement {
@@ -43,7 +43,7 @@ export function backdrop(theme: string, what: string, w: number, h: number, hz: 
     const k = theme === 'sea' ? 'tower' : theme === 'reed' ? 'menhir' : theme === 'bell' ? 'abbey' : 'mill', hx = w * 0.56;
     g.globalAlpha = 0.92;
     if (k === 'menhir') for (let i = 0; i < 7; i++) { const q = prop('menhir', { v: i % 4 }, 'reed').c; g.drawImage(q, hx - 60 + i * 20, hz - 52 - Math.sin(i / 6 * 3.14) * 6, q.width * 0.8, q.height * 0.8); }
-    else { const q = prop(k, theme.startsWith('quiet') ? { ruin: 1, ivy: theme === 'quiet2' ? 1 : undefined } : { lit: 1 }, theme).c; g.imageSmoothingEnabled = false; g.drawImage(q, hx - q.width * 0.3, hz - q.height * 0.6 + 4, q.width * 0.6, q.height * 0.6); }
+    else { const q = prop(k, theme.startsWith('quiet') ? { ruin: 1, ivy: theme === 'quiet2' ? 1 : undefined } : { lit: 1 }, theme).c; const z = k === 'tower' ? 0.42 : 0.6; g.imageSmoothingEnabled = false; g.drawImage(q, hx - q.width * z / 2, hz - q.height * z + 4, q.width * z, q.height * z); }
     g.globalAlpha = 1;
   }
   // near things along the horizon
@@ -60,7 +60,7 @@ export function backdrop(theme: string, what: string, w: number, h: number, hz: 
     b.put(x, y, r[Math.max(0, Math.min(5, Math.floor(l * 6 + bayer(x, y) * 0.8)))]!);
   }
   g.imageSmoothingEnabled = false;
-  if (!indoor) for (let i = 0; i < 26; i++) { const x = (hash(i, 3, seed) * 1.1 - 0.05) * w, set = kinds[what] ?? kinds.wood!, q = prop(set[Math.floor(hash(i, 5, seed) * set.length)]!, { v: i % 4 }, what === 'weir' ? 'weir' : theme.startsWith('quiet') ? theme : theme.replace('2', '')); g.globalAlpha = 1; g.drawImage(q.c, x - q.ox, hz + 1 + (i % 3) * 2 - q.oy); }
+  if (!indoor) for (let i = 0; i < 26; i++) { const x = (hash(i, 3, seed) * 1.1 - 0.05) * w, set = kinds[theme === 'sea' && what === 'town' ? 'strand' : what] ?? kinds.wood!, q = prop(set[Math.floor(hash(i, 5, seed) * set.length)]!, { v: i % 4 }, what === 'weir' ? 'weir' : theme.startsWith('quiet') ? theme : theme.replace('2', '')); g.globalAlpha = 1; g.drawImage(q.c, x - q.ox, hz + 1 + (i % 3) * 2 - q.oy); }
   g.drawImage(b.canvas(), 0, hz - 26 + (indoor ? 0 : 14));
   return c;
 }
