@@ -17,7 +17,7 @@ export class River implements Scene {
     this.list = stops(st); this.i = Math.max(0, this.list.indexOf(from)); this.x = this.i; this.todo = this.list.slice(); this.crew = st.party.map((id) => person({ ...CAST[id], tool: id === 'teal' ? 'pole' : 'none' }, 0).canvas()); a.snd.music('river');
   }
   update(dt: number) {
-    const k = this.a.inp; if (this.todo.length) { const s = this.todo.shift()!; this.pics.set(s, s === 'head' ? snapshot(['weir:steps', 19, 18], this.st.f, 132, 84) : snapshot([`${s}:town`, 24, 16], this.st.f, 132, 84)); }
+    const k = this.a.inp; if (this.todo.length) { const s = this.todo.shift()!; this.pics.set(s, s === 'head' ? snapshot(['weir:steps', 19, 18], this.st.f, 264, 168) : snapshot([`${s}:town`, 25, 16], this.st.f, 264, 168)); }
     const n = this.list.length, go = (d: number) => { const j = Math.max(0, Math.min(n - 1, this.i + d)); if (j !== this.i) { this.i = j; this.a.snd.play('move'); } };
     if (k.hit.has('left') || k.hit.has('up')) go(-1); if (k.hit.has('right') || k.hit.has('down')) go(1);
     this.x += (this.i - this.x) * Math.min(1, dt * 5); this.col += dt;
@@ -31,15 +31,15 @@ export class River implements Scene {
     for (let i = 0; i < 90; i++) { const x = (noise(i, 1) * 1600 - this.x * 40) % (W + 10), y = noise(i, 2) * H * 0.42; g.fillStyle = `rgba(230,240,255,${0.3 + 0.6 * Math.abs(Math.sin(t * 0.7 + i))})`; g.fillRect((x + W + 10) % (W + 10), y, i % 9 === 0 ? 2 : 1, 1); }
     const hz = H * 0.42; g.fillStyle = '#122444'; for (let x = 0; x < W; x++) { const h = noise((x + this.x * 90) / 46, 4) * 26 + 4; g.fillRect(x, hz - h, 1, h); }
     for (let y = Math.floor(hz); y < H; y += 2) { const k = (y - hz) / (H - hz); for (let i = 0; i < 5; i++) { const w = 10 + k * 60 * noise(y, i, 2), x = ((noise(y, i) * 1400 + t * (8 + k * 50) - this.x * (60 + k * 260)) % (W + 80) + W + 80) % (W + 80) - 40; g.fillStyle = `rgba(150,220,235,${0.05 + 0.14 * noise(y / 7, i + t * 0.3)})`; g.fillRect(x, y, w, 1); } }
-    // the ages, moored along the bank
-    this.list.forEach((s, i) => { const x = Math.round(W / 2 + (i - this.x) * 150 - 66), on = i === this.i, y = 58 - (on ? 6 : 0), c = this.pics.get(s); if (x > W || x < -140) return; g.fillStyle = '#081019'; g.fillRect(x - 3, y - 3, 138, 90); g.fillStyle = on ? '#f2c66a' : '#6d7a80'; g.fillRect(x - 2, y - 2, 136, 88); g.globalAlpha = on ? 1 : 0.6; if (c) g.drawImage(c, x, y); g.globalAlpha = 1; if (on) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.12 + Math.sin(t * 2) * 0.04; g.fillStyle = '#ffdf9a'; g.fillRect(x, y + 90, 132, 40); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
     const bx = Math.round(W / 2), by = Math.round(H * 0.79 + Math.sin(t * 1.4) * 1.5); this.crew.forEach((c, i) => g.drawImage(c, bx - 20 + (i === 0 ? 24 : (i - 1) * 12 - 8), by - 43 + (i === 0 ? -1 : 1))); g.drawImage(this.boat.c, bx - this.boat.ox, by - this.boat.oy);
     g.fillStyle = 'rgba(200,240,245,0.35)'; for (let i = 0; i < 7; i++) g.fillRect(bx - 36 - i * 9 - ((t * 20) % 9), by - 1 + (i % 3) * 2, 6, 1);
   }
   ui(p: Pen) {
     const s = this.list[this.i]!, name = s === 'head' ? 'The Headwater' : ERA_NAME[s], when = s === 'head' ? 'as far upstream as there is' : `${PLACE_NAMES.town![s]}, ${ERA_WHEN[s]}`;
+    const g = p.g, W = p.W; g.imageSmoothingEnabled = false; // the ages, moored along the bank
+    this.list.forEach((q, i) => { const x = Math.round(W / 2 + (i - this.x) * 150 - 66), on = i === this.i, y = 58 - (on ? 6 : 0), c = this.pics.get(q); if (x > W || x < -140) return; g.fillStyle = '#081019'; g.fillRect(x - 3, y - 3, 138, 90); g.fillStyle = on ? '#f2c66a' : '#6d7a80'; g.fillRect(x - 2, y - 2, 136, 88); g.fillStyle = '#0c1330'; g.fillRect(x, y, 132, 84); g.globalAlpha = on ? 1 : 0.55; if (c) g.drawImage(c, x, y, 132, 84); g.globalAlpha = 1; });
     p.text(name, p.W / 2, 26, { size: 16, bold: true, align: 'center', col: GOLD }); p.text(when, p.W / 2, 41, { size: 10, align: 'center', col: INK });
-    if (this.i > 0) p.text('◀ upstream', 12, 104, { size: 10, col: TEAL }); if (this.i < this.list.length - 1) p.text('downstream ▶', p.W - 12, 104, { size: 10, align: 'right', col: TEAL });
+    if (this.i > 0) p.text('◀ upstream', 12, 162, { size: 10, col: TEAL }); if (this.i < this.list.length - 1) p.text('downstream ▶', p.W - 12, 162, { size: 10, align: 'right', col: TEAL });
     p.panel(p.W / 2 - 104, p.H - 28, 100, 20, { a: 0.85 }); p.text('Stay here', p.W / 2 - 54, p.H - 14.5, { size: 10, align: 'center', col: DIM }); p.panel(p.W / 2 + 4, p.H - 28, 100, 20, { a: 0.95, col: '#2c5a5c' }); p.text('Row there', p.W / 2 + 54, p.H - 14.5, { size: 10, align: 'center', col: GOLD });
   }
 }

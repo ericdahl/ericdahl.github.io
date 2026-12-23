@@ -183,14 +183,16 @@ export class Field implements Scene {
   private reach() { const id = this.aimAt!; this.aimAt = null; if (id.startsWith('npc:')) { const n = this.npc(id.slice(4)); if (n) this.face(this.me, n.x, n.y); } else { const q = this.p.spots.find((s) => s.id === id); if (q) this.face(this.me, (q.x + q.w / 2) * T, (q.y + q.h / 2) * T + 4); } this.use(id); }
 
   actors(): Actor[] {
-    const out: Actor[] = [], add = (b: Body) => { if (b.alpha <= 0 || !b.who) return; const s = walkSpr(b.who, b.dir, b.walking ? Math.floor(b.step) % 4 : 0, b.still || this.grey > 0.5 && b !== this.me && !this.crew.includes(b)); out.push({ x: b.x, y: b.y, img: s.c, ox: s.ox, oy: s.oy, lift: b.lift, alpha: b.alpha < 1 ? b.alpha : undefined }); };
+    const out: Actor[] = [], add = (b: Body) => { if (b.alpha <= 0 || !b.who) return; const s = walkSpr(b.who, b.dir, b.walking ? Math.floor(b.step) % 4 : 0, b.still || this.grey > 0.5 && b !== this.me && b.id !== 'marl' && !this.crew.includes(b)); out.push({ x: b.x, y: b.y, img: s.c, ox: s.ox, oy: s.oy, lift: b.lift, alpha: b.alpha < 1 ? b.alpha : undefined }); };
     for (let i = this.crew.length - 1; i >= 0; i--) add(this.crew[i]!); this.npcs.forEach(add); add(this.me);
     for (const b of this.foes) { const s = foeSpr(b.foe!.look, b.dir === 2), hop = b.foe!.boss ? Math.sin(this.a.t * 2) * 1 : Math.abs(Math.sin(b.step)) * 2.4; out.push({ x: b.x, y: b.y, img: s.c, ox: s.ox, oy: s.oy, lift: hop, shadow: s.c.width * 0.3 }); }
     return out;
   }
   draw(g: CanvasRenderingContext2D, W: number, H: number) {
     this.view.draw(g, this.cam.x, this.cam.y, W, H, this.a.t, this.actors());
-    if (this.grey > 0) { g.globalCompositeOperation = 'saturation'; g.globalAlpha = this.grey; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = this.grey * 0.25; g.fillStyle = '#9fb4d8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    if (this.grey > 0) { g.globalCompositeOperation = 'saturation'; g.globalAlpha = this.grey; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = this.grey * 0.25; g.fillStyle = '#9fb4d8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+      // whoever is on the water keeps their colours
+      for (const b of [...this.npcs.filter((n) => n.id === 'marl' && !n.still), this.me].sort((p, q) => p.y - q.y)) { const s = walkSpr(b.who!, b.dir, b.walking ? Math.floor(b.step) % 4 : 0); g.drawImage(s.c, Math.round(b.x - s.ox - Math.round(this.cam.x)), Math.round(b.y - s.oy - Math.round(this.cam.y))); } }
     if (this.wash > 0) { g.globalAlpha = Math.min(1, this.wash); g.fillStyle = this.washCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   }
   ui(p: Pen) {

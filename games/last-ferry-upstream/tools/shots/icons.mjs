@@ -1,0 +1,2 @@
+import { createCanvas, loadImage } from '@napi-rs/canvas'; import { writeFileSync, readFileSync } from 'node:fs';
+const p = new URL('../../public/', import.meta.url), svg = readFileSync(new URL('icon.svg', p), 'utf8').replace('<svg ', '<svg width="512" height="512" '), im = await loadImage(Buffer.from(svg)); for (const s of [180, 512]) { const c = createCanvas(s, s), g = c.getContext('2d'); g.fillStyle = '#12304a'; g.fillRect(0, 0, s, s); g.drawImage(im, 0, 0, s, s); writeFileSync(new URL(`icon-${s}.png`, p), c.toBuffer('image/png')); }

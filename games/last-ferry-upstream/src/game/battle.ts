@@ -24,7 +24,7 @@ function beast(look: string, dim?: string) { const k = `m${look}${dim ?? ''}`; l
 
 export interface BattleIn { theme: string; back: string; group: string; music?: string; noFlee?: boolean; lesson?: boolean; cut?: number; helpers?: string[] }
 export class Battle implements Scene {
-  f!: Fight; bodies: Body[] = []; bits: Bit[] = []; nums: Num[] = []; bg: HTMLCanvasElement; hz = 112; result = ''; private t = 0;
+  f!: Fight; bodies: Body[] = []; bits: Bit[] = []; nums: Num[] = []; bg: HTMLCanvasElement; hz = 96; result = ''; private t = 0;
   private mode: 'none' | 'root' | 'skill' | 'item' | 'target' = 'none'; private root!: List; private sub!: List; private ids: string[] = []; private act: Act | null = null; private pair?: Unit; private item = ''; private pick = 0; private choice: { act?: Act; item?: string; tg?: Unit; pair?: Unit; flee?: boolean } | null = null;
   private who: Unit | null = null; private banner = ''; private bannerT = 0; private lineT = ''; private lineAt = 0; private ring: { x: number; y: number; at: number; len: number; done: boolean; guard: boolean } | null = null; private pos = new Map<string, number>(); private spoils: string[] | null = null; private wash = 0; private washCol = '#fff'; auto = false; private hint = '';
   constructor(private a: App, private st: State, private cfg: BattleIn) { this.bg = backdrop(cfg.theme, cfg.back, a.W, a.H, this.hz, cfg.group.length); this.setup(st.diff); }
@@ -34,9 +34,9 @@ export class Battle implements Scene {
     const W = this.a.W, H = this.a.H, foes = this.f.units.filter((u) => u.side), big = foes.some((u) => u.def?.boss);
     this.bodies = this.f.units.map((u) => {
       const i = u.side ? foes.indexOf(u) : s.party.indexOf(u.hero!), n = u.side ? foes.length : s.party.length;
-      const y0 = this.hz + 34, span = Math.min(92, H - y0 - 74);
-      const y = u.side ? (big ? y0 + 42 : y0 + 6 + (n > 1 ? i / (n - 1) : 0.5) * span) : y0 + 8 + (n > 1 ? i / (n - 1) : 0.5) * span;
-      const x = u.side ? (big ? W * 0.73 : W * 0.72 + (i % 2 ? 46 : -10) - (n === 1 ? 10 : 0)) : W * 0.27 - (i % 2 ? 34 : 0) + 8 - i * 6;
+      const y0 = this.hz + 34, low = H - 88;
+      const y = u.side ? (big ? H - 82 : y0 + 4 + (n > 1 ? i / (n - 1) : 0.5) * (H - 90 - y0)) : y0 + (n > 1 ? i / (n - 1) : 0.5) * (low - y0);
+      const x = u.side ? (big ? W * 0.73 : W * 0.72 + (i % 2 ? 58 : -18) - (n === 1 ? 10 : 0)) : W * 0.3 - (i % 2 ? 46 : 0) - i * 10;
       return { u, x: u.side ? x + W * 0.5 : x - W * 0.4, y, hx: x, hy: y, pose: 'idle', flash: 0, col: '#fff', fade: 1, lift: 0, shiver: 0, show: u.hp };
     });
     this.pos.clear(); this.result = ''; this.spoils = null;

@@ -90,6 +90,7 @@ function town(e: EraId, f: Flags): Place {
     if (f.dam) p.prop('barge', 37, 29, {});
     if (!f.dam) p.npc('marl-still', 'marl', 31, 19, 2, { still: true, hidden: !f.still }).npc('marl', 'marl', 31, 19, 1, { hidden: !(f.go1 && !f.still) });
     else p.npc('marl', 'marl', 29, 20, 0);
+    if (f.end === 'sing') p.npc('esk-home', 'esk', 31, 20, 2).prop('reedboat', 33.8, 24, {});
     if (f.heron) p.prop('heron', 30.4, 25, {}).prop('nest', 27.5, 14, {});
     if (f.book) p.npc('skip1', 'child', 17, 21, 2, { name: 'Skipping child' }).npc('skip2', 'child', 19, 21, 1, { name: 'Skipping child' });
     p.npc('kit', 'kit', 20, 19, 0, { wander: true }).npc('pym', 'pym', 21, 11, 0).npc('clerk', 'clerk', 10, 12, 0).npc('hand1', 'hand', 15, 18, 2, {}).npc('handw1', 'handw', 16, 18, 1).npc('juno', 'juno', 26, 23, 0);
@@ -512,7 +513,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
     const p = cave('weir:last', 'reed', 28, 26, 'rock', 'The Day Before', '#ffd798', 'reed'); p.indoor = false;
     p.raiseBlob(13.5, 13, 11, 9, 0).blob(13.5, 13, 11, 9, grass).line([[13, 26], [13, 18]], 4, dirt); p.raise(11, 21, 5, 5, 0).rect(11, 21, 5, 5, dirt);
     p.exit(11, 25, 5, 1, 'weir:hour', 9, 5, 0); p.blob(13.5, 8, 6, 2.4, water).rect(12, 9, 3, 2, plank);
-    if (!f.won) p.foe('esk', 'weirkeeper', 'weirkeeper', 13, 12, true);
+    if (!f.won) p.foe('esk', 'weirkeeper', 'weirkeeper', 13, 12, true); else p.spot('again', 12, 10, 3, 1);
     p.scatter([['reeds'], ['fern']], 20, 3, 4, 21, 18, [grass], 1.2); p.music = 'reed'; p.back = 'weir'; return p;
   },
 };

@@ -3,7 +3,7 @@ import type { App } from './app';
 import { Field } from './field';
 import { Menu } from './menu';
 import { loadPrefs, newState, load, type State } from './state';
-import { STORY, goal, letters, opening } from './story';
+import { STORY, goal, letters, opening, resume } from './story';
 import { Title } from './title';
 
 export class Game {
@@ -16,7 +16,7 @@ export class Game {
     g.onMenu = () => { a.snd.play('turn'); const m = new Menu(a, s, goal(s), letters(s)); a.push(m); void a.until(() => m.closed).then(async () => { a.pop(m); if (m.quit) { await a.fade(1, 0.4); over = true; } }); };
     g.onLose = () => { again = load('auto'); over = true; };
     g.load(s.place, s.x, s.y, s.dir); g.card = 0; a.set(g);
-    if (fresh) { g.busy++; await opening(g); g.busy--; } else { await a.fade(0, 0.5); }
+    if (fresh) { g.busy++; await opening(g); g.busy--; } else { await a.fade(0, 0.5); g.run(() => resume(g)); }
     await a.until(() => over); this.field = null; if (again) return this.play(again, false);
   }
 }

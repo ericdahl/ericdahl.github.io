@@ -24,7 +24,7 @@ export class Wake implements Scene {
   update(dt: number) {
     const k = this.a.inp;
     // paint one place a frame, so that nothing stalls
-    if (this.todo.length) { const e = this.todo.shift()!; this.panels.push({ e, a: snapshot(e.at, this.was, this.pw, this.ph), b: snapshot(e.at, this.now, this.pw, this.ph), k: 0 }); return; }
+    if (this.todo.length) { const e = this.todo.shift()!; this.panels.push({ e, a: snapshot(e.at, this.was, this.pw * 2, this.ph * 2), b: snapshot(e.at, this.now, this.pw * 2, this.ph * 2), k: 0 }); return; }
     if (!this.ready) { this.ready = true; this.a.snd.play('wake'); }
     this.t += dt * (k.held.has('fast') ? 3 : 1);
     this.panels.forEach((p, i) => { const s = 0.9 + i * 1.25; if (p.k === 0 && this.t > s) this.a.snd.play('ripple', 1 - i * 0.12); p.k = Math.max(0, Math.min(1, (this.t - s) / 1.1)); });
@@ -35,18 +35,18 @@ export class Wake implements Scene {
   draw(g: CanvasRenderingContext2D, W: number, H: number) {
     const f = g.createLinearGradient(0, 0, W, 0); f.addColorStop(0, '#0f2a3a'); f.addColorStop(1, '#1f5a6c'); g.fillStyle = f; g.fillRect(0, 0, W, H);
     for (let y = 0; y < H; y += 3) { const s = 1 + noise(y / 30, 2) * 2; g.fillStyle = `rgba(160,230,235,${0.05 + noise(y / 9, 5) * 0.1})`; for (let i = 0; i < 4; i++) { const x = ((noise(y, i) * 900 + this.t * 60 * s) % (W + 120)) - 60; g.fillRect(x, y, 26 + noise(y, i, 3) * 50, 1); } }
-    this.panels.forEach((p, i) => {
-      const [x, y] = this.at(i), n = this.panels.length; void n; g.fillStyle = '#081019'; g.fillRect(x - 3, y - 3, this.pw + 6, this.ph + 6); g.fillStyle = '#c9b27a'; g.fillRect(x - 2, y - 2, this.pw + 4, this.ph + 4);
-      g.drawImage(p.a, x, y);
-      if (p.k > 0) { // the change comes through as a wave from the left
-        const front = p.k * (this.pw + 40); for (let c = 0; c < this.pw; c += 2) { if (c > front) break; const d = front - c, w = d < 40 ? Math.sin(d * 0.35) * (1 - d / 40) * 7 : 0; g.drawImage(p.b, c, 0, 2, this.ph, x + c, y + w * 0.4, 2, this.ph); if (d < 26) { g.fillStyle = `rgba(200,250,250,${0.5 * (1 - d / 26)})`; g.fillRect(x + c, y, 2, this.ph); } }
-        g.fillStyle = '#c9b27a'; g.fillRect(x - 2, y - 2, this.pw + 4, 2); g.fillRect(x - 2, y + this.ph, this.pw + 4, 2); g.fillStyle = '#081019'; g.fillRect(x - 3, y - 6, this.pw + 6, 3); g.fillRect(x - 3, y + this.ph + 2, this.pw + 6, 3);
-      }
-    });
   }
   private at(i: number): [number, number] { const n = this.panels.length + this.todo.length, w = n * this.pw + (n - 1) * 8; return [Math.round((this.a.W - w) / 2 + i * (this.pw + 8)), 66]; }
   ui(p: Pen) {
     p.text(this.d.line, p.W / 2, 28, { size: 13, bold: true, align: 'center', col: GOLD }); p.text('and downstream of that…', p.W / 2, 43, { size: 10, align: 'center', col: DIM });
+    const g = p.g; g.imageSmoothingEnabled = false;
+    this.panels.forEach((q, i) => { // the pictures are drawn at half size, so that a good deal of the place fits in
+      const [x, y] = this.at(i), w = this.pw, h = this.ph; g.fillStyle = '#081019'; g.fillRect(x - 3, y - 3, w + 6, h + 6); g.fillStyle = '#c9b27a'; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.drawImage(q.a, x, y, w, h);
+      if (q.k <= 0) return; if (q.k >= 1) { g.drawImage(q.b, x, y, w, h); return; }
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const front = q.k * (w + 40); // the change comes through as a wave from the left
+      for (let c = 0; c < w && c < front; c += 2) { const d = front - c, o = d < 40 ? Math.sin(d * 0.35) * (1 - d / 40) * 4 : 0; g.drawImage(q.b, c * 2, 0, 4, h * 2, x + c, y + o, 2, h); if (d < 26) { g.fillStyle = `rgba(200,250,250,${0.5 * (1 - d / 26)})`; g.fillRect(x + c, y, 2, h); } }
+      g.restore();
+    });
     this.panels.forEach((q, i) => { const [x, y] = this.at(i); p.text(ERA_NAME[q.e.era], x + this.pw / 2, y - 8, { size: 9, align: 'center', col: '#d6e2d8' }); if (q.k > 0.4) p.wrap(effText(this.d, q.e, this.now), this.pw - 4, 10).forEach((l, j) => p.text(l, x + this.pw / 2, y + this.ph + 18 + j * 12.5, { size: 10, align: 'center', a: Math.min(1, (q.k - 0.4) * 2) })); });
     if (this.t > 0.9 + this.panels.length * 1.25 + 0.4) p.text('▼', p.W / 2, p.H - 10 + Math.sin(p.t * 6), { size: 9, align: 'center', col: TEAL });
   }

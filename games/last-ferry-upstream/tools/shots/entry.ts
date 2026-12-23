@@ -8,4 +8,6 @@ export * from '../../src/game/story';
 export * from '../../src/game/fight';
 export * from '../../src/game/rules';
 export * from '../../src/game/deeds';
+
+export { Wake } from '../../src/game/wake';
 export { TUNES, parse } from '../../src/audio/tunes';
