@@ -135,12 +135,14 @@ export class Field {
     const sx = inp.dx, sy = inp.dy, l = hypot(sx, sy); let mx = (sx * 0.5 + sy) , my = (-sx * 0.5 + sy);
     { const q = hypot(mx, my); if (l > 0.05) { mx = mx / q * min(1, l); my = my / q * min(1, l); } else mx = my = 0; }
     if (inp.tap && !inp.touch) this.poke(inp.tap);
-    if (this.goal && !l) { const dx = this.goal[0] - h.x, dy = this.goal[1] - h.y, d = hypot(dx, dy); if (d < 0.12 || (this.goal[2] -= dt) < 0) this.goal = null; else { mx = dx / d; my = dy / d; } } else if (l) this.goal = null;
+    if (this.goal && !l) { const dx = this.goal[0] - h.x, dy = this.goal[1] - h.y, d = hypot(dx, dy); const G2 = this.goal, who = G2[3]; if (who && !who.gone && h.ground && this.near() === who) { this.goal = null; this.use(who); return; } if (d < 0.12 || (G2[2] -= dt) < 0) this.goal = null; else { mx = dx / d; my = dy / d; } } else if (l) this.goal = null; const x0 = h.x, y0 = h.y;
     const slip = isLiquid(this.mat(h.x, h.y)); void slip;
     if (h.swing > 0) { h.swing -= dt; if (h.ground) mx = my = 0; }
     const moving = hypot(mx, my) > 0.05, v = WALK; if (moving) h.ang = atan2(my, mx);
     const tx = mx * v, ty = my * v, k = h.ground ? 1 : min(1, dt * 11); h.vx += (tx - h.vx) * k; h.vy += (ty - h.vy) * k;
     const nx = h.x + h.vx * dt, ny = h.y + h.vy * dt; if (!this.blocked(nx, h.y, h.z, !h.ground)) h.x = nx; else if (!h.vy && !this.blocked(h.x, h.y + 0.05, h.z)) { /* slide past corners */ } if (!this.blocked(h.x, ny, h.z, !h.ground)) h.y = ny;
+    // Walking to a click: hop when something is in the way, and give up if hopping does not help.
+    if (this.goal && h.ground) { if (hypot(h.x - x0, h.y - y0) < v * dt * 0.4) { h.stuck = (h.stuck ?? 0) + dt; if (h.stuck > 0.1) { h.stuck = 0; h.tries = (h.tries ?? 0) + 1; if (h.tries > 3) { this.goal = null; h.tries = 0; } else { h.want = 0.12; h.high = true; } } } else { h.stuck = 0; if (hypot(h.x - x0, h.y - y0) > v * dt * 0.9 && (h.easy = (h.easy ?? 0) + dt) > 0.4) h.tries = h.easy = 0; } }
     this.on = null; const f = this.floor(h.x, h.y, h.z, 0.16), on = this.on;
     if (h.ground) {
       if (f < h.z - 0.32) { h.ground = false; h.vz = 0; h.late = 0.09; } else { h.z = f > h.z ? min(f, h.z + dt * 7) : f; this.stand = on; if (!on && !isLiquid(this.mat(h.x, h.y)) && f > VOID && tile(this.plan, h.x + 0.3, h.y) >= f - 0.1 && tile(this.plan, h.x - 0.3, h.y) >= f - 0.1 && tile(this.plan, h.x, h.y + 0.3) >= f - 0.1 && tile(this.plan, h.x, h.y - 0.3) >= f - 0.1) h.safe = [h.x, h.y, f]; }
@@ -148,9 +150,9 @@ export class Field {
     if (h.late > 0) h.late -= dt; if (inp.hit.b) h.want = 0.12; else if (h.want > 0) h.want -= dt;
     if (h.want > 0 && (h.ground || h.late > 0) && h.swing <= 0) { h.vz = JUMP; h.ground = false; h.want = h.late = 0; this.stand = null; g.audio.sfx('jump'); }
     if (!h.ground) {
-      if (h.vz > 3 && !inp.down.b && !this.auto) h.vz -= dt * 22; h.vz -= G * dt; const z = h.z + h.vz * dt;
+      if (h.vz > 3 && !inp.down.b && !h.high) h.vz -= dt * 22; h.vz -= G * dt; const z = h.z + h.vz * dt;
       if (h.vz <= 0 && f > VOID && z <= f) {
-        h.z = f; if (on?.t === 'jelly') { h.vz = on.power ?? 12.4; on.squash = 0.5; g.audio.sfx('boing'); } else { h.ground = true; h.vz = 0; this.stand = on; if (h.z < 90) { g.audio.sfx('land'); this.puff(h.x, h.y, h.z, 3); } if (!on && isLiquid(this.mat(h.x, h.y)) && abs(f - tile(this.plan, h.x, h.y)) < 0.05) this.dunk(); }
+        h.z = f; if (on?.t === 'jelly') { h.vz = on.power ?? 12.4; on.squash = 0.5; g.audio.sfx('boing'); } else { h.ground = true; h.high = false; h.vz = 0; this.stand = on; if (h.z < 90) { g.audio.sfx('land'); this.puff(h.x, h.y, h.z, 3); } if (!on && isLiquid(this.mat(h.x, h.y)) && abs(f - tile(this.plan, h.x, h.y)) < 0.05) this.dunk(); }
       } else h.z = z;
       if (h.z < -7) this.dunk(true);
     } else if (!this.stand && isLiquid(this.mat(h.x, h.y)) && h.z <= tile(this.plan, h.x, h.y) + 0.02) this.dunk();
@@ -209,7 +211,7 @@ export class Field {
   poke([X, Y]) {
     const p = this.pic, h = this.hero, v = this.view; if (!v) return; const u = (X - v.ox) / (HW * 2), w = (Y - v.oy + h.z * p.zs) / HW, x = (u * 2 + w) / 2, y = (w - u * 2) / 2;
     let best = null, bd = 0.9; for (const s of this.things) { if (s.gone || !['npc', 'box', 'chair', 'sign', 'look', 'tab'].includes(s.t)) continue; const a = v.at(s.x, s.y, s.z + 0.5), d = hypot(a[0] - X, a[1] - Y) / 26; if (d < bd) { bd = d; best = s; } }
-    if (best && best === this.near()) { this.use(best); return; } this.goal = best ? [best.x, best.y, 3] : [x, y, 3];
+    if (best && best === this.near()) { this.use(best); return; } h.tries = h.stuck = 0; this.goal = best ? [best.x, best.y, 6, best] : [x, y, 6];
   }
 
   // ---------------------------------------------------------------- followers and the eye
