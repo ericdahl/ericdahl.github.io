@@ -1,0 +1,7 @@
+// How often a sensible player wins each battle: node odds.mjs [diff] [runs]
+import { load } from './env.mjs';
+const R = await load('src/game/fight.ts'), r = await load('src/game/rules.ts');
+const diff = +(process.argv[2] ?? 1), N = +(process.argv[3] ?? 60);
+const gear = (t) => (id) => ({ id, hp: 9999, br: 9999, worn: { tool: `${id}-t${t}`, coat: `coat${t}` } });
+const L = [['first', 1, 0, 1], ['rats', 2, 0, 2], ['crows', 2, 0, 2], ['leeches', 3, 1, 2], ['imps', 3, 1, 2], ['rats2', 4, 1, 2], ['novices', 4, 1, 2], ['ringer', 5, 1, 2], ['boars', 6, 1, 3], ['wisps', 6, 1, 3], ['skippers', 6, 2, 3], ['ticks2', 7, 2, 3], ['ninth', 8, 2, 3], ['stillfolk', 9, 2, 4], ['ashmoths', 9, 2, 4], ['paper', 9, 2, 4], ['clockticks', 10, 2, 4], ['nobody', 11, 2, 4], ['eels', 11, 3, 4], ['crabs2', 12, 3, 4], ['spiders', 12, 3, 4], ['engine', 13, 3, 4], ['stillhounds', 14, 3, 4], ['echoes', 14, 3, 4], ['echoes2', 15, 3, 4], ['weirkeeper', 16, 3, 4], ['flood', 16, 4, 4]];
+for (const [g, lv, t, n] of L) { let w = 0, turns = 0, left = 0; for (let i = 0; i < N; i++) { const p = ['teal', 'hild', 'oru', 'ambrose'].slice(0, n).map(gear(t)); const s = R.simulate(p, r.GROUPS[g], lv, diff, i * 77 + 3, { bread: 4, pie: lv > 5 ? 3 : 0, salts: lv > 5 ? 2 : 0 }); if (s.f.over === 'won') { w++; left += s.f.units.filter((u) => !u.side).reduce((a, u) => a + u.hp / u.s.hp, 0) / n; } turns += s.n; } console.log(g.padEnd(12), `lv${lv} x${n}`, `win ${Math.round(w / N * 100)}%`.padEnd(9), `turns ${(turns / N).toFixed(0)}`.padEnd(9), `hp left ${Math.round(left / Math.max(1, w) * 100)}%`); }

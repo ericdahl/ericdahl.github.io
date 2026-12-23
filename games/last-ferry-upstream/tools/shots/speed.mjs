@@ -1,0 +1,3 @@
+import { Play } from './driver.mjs'; import { readFileSync } from 'node:fs';
+const st = (n) => JSON.parse(readFileSync(new URL(`out/r0/save-${n}.json`, import.meta.url), 'utf8'));
+for (const [s, id] of [['reunion', 'mill:town'], ['reunion', 'bell:wood'], ['quiet', 'quiet:town'], ['barrow', 'reed:gorge']]) { const P = new Play(1440, 810); await P.resume(st(s)); let t = performance.now(); P.g.load(id, 23, 18, 0); const l = performance.now() - t; t = performance.now(); for (let i = 0; i < 120; i++) { P.app.update(1 / 60); P.app.draw(); if (i % 30 === 0) P.app.sg.getImageData(0, 0, 1, 1); } P.app.sg.getImageData(0, 0, 1, 1); console.log(id, `load ${l.toFixed(0)}ms`, `frame ${((performance.now() - t) / 120).toFixed(1)}ms`); }

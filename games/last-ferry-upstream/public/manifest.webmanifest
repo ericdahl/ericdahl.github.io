@@ -1,0 +1,1 @@
+{ "name": "Last Ferry Upstream", "short_name": "Last Ferry", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0a0814", "theme_color": "#0f2334", "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
