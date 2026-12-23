@@ -44,6 +44,7 @@ FROM=ninth node walk.mjs   # the same, from a kept state
 node bout.mjs hour:flood   # odds of winning a battle, from a kept state
 node edges.mjs             # quitting mid-scene, losing, loading, choosing again
 node boot.mjs              # the page's own start-up, with pretend keys, mouse, touch and sound card
+node turn.mjs              # turning the phone or resizing on the title, in the opening and in a fight
 node maps.mjs quiet:town dam=1,lamps=1    # a picture of any place, in any state
 ```
 
