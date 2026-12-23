@@ -16,7 +16,7 @@ export class Controls {
   mouseBtn(b: number, on: boolean): void { if (b === 0) { if (on) this.hit.add('act'); this.mouse.left = on; } if (b === 2) this.mouse.right = on; }
   mouseLook(dx: number, dy: number): void { this.look.x += dx * 0.0032 * this.sens; this.look.y += dy * 0.0026 * this.sens * (this.invert ? -1 : 1); }
   fingerDown(id: number, x: number, y: number, w: number): void {
-    this.touch = true; const b = this.buttons.find((q) => Math.hypot(q.x - x, q.y - y) < q.r * 1.18); if (b) { this.hit.add(b.act); this.fingers.set(id, { id, kind: 'btn', x0: x, y0: y, x, y, act: b.act }); return; }
+    this.touch = true; const b = this.buttons.find((q) => Math.hypot(q.x - x, q.y - y) < Math.max(26, q.r * 1.18)); if (b) { this.hit.add(b.act); this.fingers.set(id, { id, kind: 'btn', x0: x, y0: y, x, y, act: b.act }); return; }
     const stick = x < w * 0.44 && ![...this.fingers.values()].some((f) => f.kind === 'stick'); this.fingers.set(id, { id, kind: stick ? 'stick' : 'look', x0: x, y0: y, x, y });
   }
   fingerMove(id: number, x: number, y: number): void { const f = this.fingers.get(id); if (!f) return; if (f.kind === 'look') { const o = [...this.fingers.values()].filter((q) => q.kind === 'look'); if (o.length > 1) { const p = o.find((q) => q !== f)!; this.look.zoom += (Math.hypot(f.x - p.x, f.y - p.y) - Math.hypot(x - p.x, y - p.y)) * 0.02; } else { this.look.x += (x - f.x) * 0.0062 * this.sens; this.look.y += (y - f.y) * 0.005 * this.sens * (this.invert ? -1 : 1); } } f.x = x; f.y = y; if (f.kind === 'stick') { const d = Math.hypot(x - f.x0, y - f.y0); if (d > 62) { f.x0 += ((x - f.x0) / d) * (d - 62); f.y0 += ((y - f.y0) / d) * (d - 62); } } }

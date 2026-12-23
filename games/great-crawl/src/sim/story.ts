@@ -1,39 +1,43 @@
 import type { Game } from './game';
 
-export type Who = 'moss' | 'flop' | 'six' | 'squeak' | 'alex' | 'gus' | 'snake';
-export const NAMES: Record<Who, string> = { moss: 'Moss', flop: 'Flop', six: 'Quartermaster Six', squeak: 'Commodore Squeak', alex: 'Alex', gus: 'Gus', snake: 'The draft snake' };
-export interface Step { text: string; at?: string | ((g: Game) => { x: number; y: number; z: number } | null); count?: (g: Game) => [number, number][]; done?: (g: Game) => boolean; grow: number }
+export type Who = 'moss' | 'flop' | 'six' | 'squeak' | 'alex' | 'gus' | 'snake' | 'dust';
+export const NAMES: Record<Who, string> = { moss: 'Moss', flop: 'Flop', six: 'Quartermaster Six', squeak: 'Commodore Squeak', alex: 'Alex', gus: 'Gus', snake: 'The draft snake', dust: 'Grandfather Dust' };
+export interface Step { text: string; at?: string | ((g: Game) => { x: number; y: number; z: number } | null); count?: (g: Game) => [number, number][]; done?: (g: Game) => boolean; grow: number; tip?: string }
 
 const has = (g: Game, id: string) => g.s.tools.includes(id as never);
 const piece = (g: Game, id: string) => g.s.built.some((p) => p.id === id);
 const nest = (g: Game) => g.nestAt();
 
 export const STEPS: Step[] = [
-  { text: 'Crawl over and say hello to the turtle', at: 'moss', grow: 10 },
-  { text: 'Gather sticks and buttons', count: (g) => [[g.s.inv.stick, 2], [g.s.inv.button, 1]], done: (g) => has(g, 'rattle') || (g.s.inv.stick >= 2 && g.s.inv.button >= 1), grow: 10 },
-  { text: 'Open your bag and make a rattle', done: (g) => has(g, 'rattle'), grow: 15 },
-  { text: 'Bonk two dust bunnies', count: (g) => [[g.s.n, 2]], done: (g) => g.s.n >= 2, at: (g) => g.nearFoe(), grow: 20 },
-  { text: 'Build a nap nest somewhere you like', count: (g) => [[g.s.inv.fluff, 4], [g.s.inv.block, 2]], done: (g) => piece(g, 'nest'), grow: 25 },
-  { text: 'Build block steps in front of the drawers', at: 'shelf', count: (g) => [[g.s.inv.block, 3]], done: (g) => piece(g, 'steps') || g.p.y > 4.5, grow: 15 },
-  { text: 'Climb the drawers to the first star point', at: 'star1', grow: 50 },
-  { text: 'Get over the sleeping draft snake (block steps will do it)', at: 'snake', done: (g) => g.p.z > 112.5 && g.p.y < 3, grow: 25 },
-  { text: 'Something is rumbling. Get up on the green book!', at: 'hallbook', grow: 25 },
-  { text: 'Cross the hall to the Rug Lands', at: () => ({ x: 60, y: 0, z: 156 }), done: (g) => g.room.id === 'living', grow: 15 },
-  { text: 'Someone is shouting under the sofa', at: 'flop', grow: 40 },
-  { text: "Tug the star point off Marble's collar. Hold still when she stirs", at: 'marble', grow: 60 },
-  { text: 'Find the ants in the kitchen', at: 'six', grow: 20 },
-  { text: 'Climb the tablecloth and shove the Great Cookie off the table', at: (g) => (g.p.y > 15 ? g.h.spots.cookie : g.h.spots.table), grow: 50 },
-  { text: 'See the Quartermaster about that star point', at: 'six', grow: 60 },
-  { text: 'Make a flinger', count: (g) => [[g.s.inv.stick, 3], [g.s.inv.strand, 4], [g.s.inv.button, 2]], done: (g) => has(g, 'flinger'), grow: 20 },
-  { text: 'Climb the towel into the Great Flood and find the Commodore', at: 'squeak', grow: 20 },
-  { text: 'Sail to the sponge, climb the soap, and pop the bubble with your flinger', at: (g) => (g.p.y > 7 ? g.h.spots.bubble : g.p.z > 90 ? g.duck : g.h.spots.soap), grow: 60 },
-  { text: 'Hold up the star at the wall of lint', at: 'lint', grow: 30 },
-  { text: 'Trick Gus into the sock piles, then hop on and press his button', at: (g) => g.gus, grow: 90 },
-  { text: 'Pick up the last star point', at: (g) => g.star5, grow: 60 },
-  { text: 'Build the Night Star stand inside your fort', at: nest, count: (g) => [[g.s.inv.block, 6], [g.s.inv.button, 3], [g.s.inv.spark, 2]], done: (g) => piece(g, 'stand'), grow: 40 },
-  { text: 'Make the fort strong. When you are ready, light the star', at: (g) => g.standAt(), grow: 20 },
+  { text: 'Crawl over and say hello to the turtle', at: 'moss', grow: 10, tip: 'Over here, by the rug! Follow the light.' },
+  { text: 'Gather sticks and buttons', count: (g) => [[g.s.inv.stick, 2], [g.s.inv.button, 1]], done: (g) => has(g, 'rattle') || (g.s.inv.stick >= 2 && g.s.inv.button >= 1), grow: 10, tip: 'Sticks and buttons lie about on the floor. Crawl over them to pick them up.' },
+  { text: 'Open your bag and make a rattle', done: (g) => has(g, 'rattle'), grow: 15, tip: 'Open your bag. The rattle is waiting to be put together.' },
+  { text: 'Bonk two dust bunnies', count: (g) => [[g.s.n, 2]], done: (g) => g.s.n >= 2, at: (g) => g.nearFoe(), grow: 20, tip: 'Get close, turn to face a bunny, and bonk. Three good ones will do it.' },
+  { text: 'Build a nap nest somewhere you like', count: (g) => [[g.s.inv.fluff, 4], [g.s.inv.block, 2]], done: (g) => piece(g, 'nest'), grow: 25, tip: 'Fluff comes from clumps and bunnies. Bonk a stack of blocks for blocks.' },
+  { text: 'Build block steps in front of the drawers', at: 'shelf', count: (g) => [[g.s.inv.block, 3]], done: (g) => piece(g, 'steps') || g.p.y > 4.5, grow: 15, tip: 'The steps go in front of the bottom drawer. The low end faces you.' },
+  { text: 'Climb the drawers to the first star point', at: 'star1', grow: 50, tip: 'Hop from drawer to drawer, left and right. Hold hop to jump further.' },
+  { text: 'Get over the sleeping draft snake (block steps will do it)', at: 'snake', done: (g) => g.p.z > 112.5 && g.p.y < 3, grow: 25, tip: 'Three blocks make steps. Put them up against the snake and climb over.' },
+  { text: 'Something is rumbling. Get up on the green book!', at: 'hallbook', grow: 25, tip: 'Up! On a book, a shoe, anything! He only gets what is on the floor.' },
+  { text: 'Cross the hall to the Rug Lands', at: () => ({ x: 60, y: 0, z: 156 }), done: (g) => g.room.id === 'living', grow: 15, tip: 'The Rug Lands are through the wide doorway, across the hall.' },
+  { text: 'Someone is shouting under the sofa', at: 'flop', grow: 40, tip: 'Bonk the bunnies under the sofa first. Then have a word.' },
+  { text: "Tug the star point off Marble's collar. Hold still when she stirs", at: 'marble', grow: 60, tip: 'Tug while she sleeps. When her ear flicks, let go at once.' },
+  { text: 'Find the ants in the kitchen', at: 'six', grow: 20, tip: 'The kitchen is through the arch, past the plant.' },
+  { text: 'Climb the tablecloth and shove the Great Cookie off the table', at: (g) => (g.p.y > 15 ? g.h.spots.cookie : g.h.spots.table), grow: 50, tip: 'The red cloth at the end of the table is knitted. Climb, then push.' },
+  { text: 'See the Quartermaster about that star point', at: 'six', grow: 60, tip: 'The Quartermaster is by the wall, near the ants.' },
+  { text: 'Make a flinger', count: (g) => [[g.s.inv.stick, 3], [g.s.inv.strand, 4], [g.s.inv.button, 2]], done: (g) => has(g, 'flinger'), grow: 20, tip: 'Short of strands? Snips cut the tall tufts on any rug.' },
+  { text: 'Climb the towel into the Great Flood and find the Commodore', at: 'squeak', grow: 20, tip: 'The rolled towel lies across the bathroom door. You can climb towels.' },
+  { text: 'Sail to the sponge, climb the soap, and pop the bubble with your flinger', at: (g) => (g.p.y > 7 ? g.h.spots.bubble : g.p.z > 90 ? g.duck : g.h.spots.soap), grow: 60, tip: 'Hold hop on the sponge to bounce up to the soap. Then towel, stool, cups, rim.' },
+  { text: 'Hold up the star at the wall of lint', at: 'lint', grow: 30, tip: 'The lint is at the far end of the hall. Hold up the star.' },
+  { text: 'Trick Gus into the sock piles, then hop on and press his button', at: (g) => g.gus, grow: 90, tip: 'Stand with a sock pile between you and Gus, and let him come.' },
+  { text: 'Pick up the last star point', at: (g) => g.star5, grow: 60, tip: 'It fell somewhere in the laundry. Look for the light.' },
+  { text: 'Build the Night Star stand inside your fort', at: nest, count: (g) => [[g.s.inv.block, 6], [g.s.inv.button, 3], [g.s.inv.spark, 2]], done: (g) => piece(g, 'stand'), grow: 40, tip: 'Six blocks, three buttons, two sparks. Ants sell sparks. Fizzles drop them.' },
+  { text: 'Make the fort strong. When you are ready, light the star', at: (g) => g.standAt(), grow: 20, tip: 'Lamps slow the dust, walls stop it, poppers pop it. Then light the star.' },
   { text: 'Keep the dust off the star until it is full', at: (g) => g.standAt(), grow: 200 },
-  { text: 'The house is yours. Find the odd socks, finish the baby book, ride Gus', grow: 0 },
+  { text: 'The house is yours. When you fancy another adventure, see Moss', at: (g) => g.friend('moss'), grow: 20 },
+  { text: 'Six lost notes blew up somewhere high. Find them', count: (g) => [[g.s.notes.length, 6]], done: (g) => g.s.notes.length >= 6, grow: 80, tip: 'High places have a way up: a scarf, a towel, a cloth. Gus gets you there fast.' },
+  { text: 'Take the notes to Grandfather Dust in the laundry', at: (g) => g.friend('dust'), grow: 30 },
+  { text: 'Play back the lullaby', grow: 150 },
+  { text: 'The house is yours. Find the odd socks, race Gus, play with Flop', grow: 0 },
 ];
 
 type Line = string | [Who, string];
@@ -65,7 +69,17 @@ export const TALK: Record<string, Line[]> = {
   old: [['moss', 'The old one. GRANDFATHER DUST. He has been under the big wardrobe since before I was knitted.'], ['moss', 'Bonk him when he is out of breath, and giggle, giggle for all you are worth!']],
   cavalry: [['gus', 'DID SOMEBODY SAY. DUST.']],
   dawn: [['moss', 'It is full. Look at it, small one. It is FULL.'], ['flop', 'The bunnies are going white. They were only grey because nobody ever turned a light on for them!'], ['moss', 'Every bit of dust in the house, and all it wanted was a night-light.'], ['moss', 'I think you are waking up. You have been a very great crawler. But I have a feeling about today.'], ['moss', 'Go on. Up you get.']],
-  back: [['moss', 'Back again? It must be nap time. The house is all yours now.'], ['moss', 'There are socks to find, and Gus keeps asking after you.']],
+  back: [['moss', 'Back again? It must be nap time. The house is all yours now.'], ['moss', 'There are socks to find, and Gus keeps asking after you. And when you have a minute, come and see me. It is about a tune.']],
+  lull: ['There you are. Sit down. You are already sitting. Good.', 'Do you remember the mobile over your crib? It used to play. Six notes, round and round, and out went the light.', 'When the star fell, the notes blew away. Up, mostly. Notes do that. One for every room of the house.', 'I hum it as best I can, but I am wool all the way through. Find them for me?'],
+  notes: [['alex', 'La!'], ['moss', 'That is all six! But I cannot for the life of me remember which goes after which.'], ['moss', 'There is one person old enough. He is in the laundry. He has gone very soft lately.']],
+  dusthello: ['Ohhh. It is the small one. Mind the static.', 'I was under that wardrobe for a very long time. Do you know what I could hear from there? Every night? A little tune.', 'Then one night it stopped, and I got rather lost in the dark. That is all it was. I am sorry about your fort.', 'Put the notes down here. I will hum a bit, and you play it back. Slowly. I am mostly fluff.'],
+  lullend: [['dust', 'That is it. That is the whole of it. Hmmmm hm hm hmmm.'], ['moss', 'I can hear it from the nursery! Oh, small one. I have waited so many naps for that.'], ['gus', 'BZZT. I AM. NOT. CRYING. IT IS. DUST.'], ['dust', 'Come and see me whenever you like. I am told I am very good to bounce on.']],
+  dustchat: ['Hmmm. Hop up, if you like. It tickles.', 'Hold on to your hop, and I will throw you nearly to the ceiling.'],
+  seek1: ['Hide and seek! Yes! You count. Can you count? Just cover your eyes for a bit.', 'I shall shout you a clue. Warm means warm. No peeking!'],
+  seek2: ['Again? I have been practising being a cushion. Eyes shut!'],
+  found1: ['Oh, BOTHER. Was it the ears? It is always the ears.', 'Here. Finders get presents. That is the law.'],
+  found2: ['How! I was being so quiet! I was hardly even breathing!', 'Fair is fair. This is for you.'],
+  found3: ['You looked straight at me, did you not? I felt it in my whiskers.', 'A present for the finest seeker in the house.'],
   pet: [['alex', 'Bun!']],
 };
 export const CHAT: Record<string, string[]> = {

@@ -39,10 +39,14 @@ The Night Star, Alex's night-light, has been knocked off its shelf and broken in
 6. *The long night:* set the star up in your fort and hold until morning. Then Alex wakes, stands, and takes a step.
 
 ## On the side
-24 odd socks (they unlock outfits and hats), a baby book of 24 *firsts*, a dust bunny you can tame, riding Gus, photo mode, a December tree.
+24 odd socks (they unlock outfits and hats), a baby book of *firsts*, a dust bunny you can tame, riding Gus, photo mode, a December tree.
+- **Moss's wishes:** three small ones a day once there is a nest. Every sixth is a sticker, all three in a day is a present.
+- **Hide and seek:** ask Flop, once he lives in the fort. He shouts a clue; the card says warm or cold.
+- **Gus's grand tour:** ten lights once round the house, against the clock. Gold under 36 seconds.
+- **The lost lullaby** (after the ending): see Moss. Six notes in high places, one a room, then play the tune back to Grandfather Dust, who is soft and bouncy now.
 
 ## Look and sound
-Everything is made in code: no model, picture or sound files. Soft toy shapes, warm window light with dust in it, a rug that parts as you crawl, macro-lens blur on High. Music is a small music box that changes with the room and the hour.
+Everything is made in code: no model, picture or sound files. Soft toy shapes, warm window light with dust in it, a rug that parts as you crawl, macro-lens blur on High. Daylight comes in at the windows, lies on the floor in panes and moves with the hour; polished floors shine, and Marble, the bunnies and Alex's sleepsuit have real fur on High. Music is a small music box that changes with the room and the hour, over each room's own quiet noises.
 
 ## Privacy
 Alex is a first name and an invented character. Hair, skin and outfit are picked in the game and stay in the player's browser. Do not add real family details.

@@ -5,7 +5,7 @@ import { solid } from './world';
 
 export interface Foe extends Body {
   n: number; k: 'bunny' | 'lop' | 'fizz' | 'dust'; yaw: number; vx: number; vz: number; hp: number; st: 'idle' | 'chase' | 'wind' | 'leap' | 'rest' | 'stun' | 'dizzy' | 'raid' | 'nibble' | 'flee' | 'puffed' | 'gone'; t: number;
-  hx: number; hz: number; squash: number; loot: number; size: number; pet?: boolean; raid?: boolean; guard?: number; white: boolean; cross?: boolean; stuck?: number; stuckOn?: number; side?: number;
+  hx: number; hz: number; squash: number; loot: number; size: number; pet?: boolean; calm?: boolean; raid?: boolean; guard?: number; white: boolean; cross?: boolean; stuck?: number; stuckOn?: number; side?: number;
 }
 const G = 26;
 
@@ -16,7 +16,7 @@ export function stepFoes(g: Game, dt: number): void {
     g.raidT -= dt; if (g.raidT <= 0 && g.foes.filter((f) => f.raid).length < Math.min(6, 1 + Math.floor(g.s.day / 2))) { g.raidT = 14; const n = Math.min(3, 1 + Math.floor(g.s.day / 3)); for (let i = 0; i < n; i++) g.spawnRound(nest, g.s.day > 4 && g.rnd() < 0.2 ? 'lop' : 'bunny'); g.emit('raid', nest.x, 1, nest.z); }
   }
   for (const f of g.foes) {
-    f.squash = Math.max(0, f.squash - dt * 4);
+    f.squash = Math.max(0, f.squash - dt * 4); if (f.calm) { f.yaw = turn(f.yaw, dist(f.x, f.z, p.x, p.z) < 26 ? Math.atan2(p.x - f.x, p.z - f.z) : Math.PI, dt); f.vx = f.vz = f.vy = 0; f.y = 0; continue; }
     const d = dist(f.x, f.z, p.x, p.z);
     if (d > 80 && !f.raid && !f.pet) continue;
     f.t -= dt;
@@ -165,10 +165,10 @@ export function stepGus(g: Game, dt: number, inp: Input): void {
     const w = ROUND[u.i], q = dist(w[0], w[1], u.x, u.z); if (u.i === 0 && u.scripted) { shift(g, u, 270, 130); u.i = 2; return; }
     u.yaw = turn(u.yaw, Math.atan2(w[0] - u.x, w[1] - u.z), dt * 2.4); const face = Math.cos(Math.atan2(w[0] - u.x, w[1] - u.z) - u.yaw); u.v = damp(u.v, face > 0.9 ? 12 : 1, 3, dt);
     const ox = u.x, oz = u.z; shift(g, u, u.x + Math.sin(u.yaw) * u.v * dt, u.z + Math.cos(u.yaw) * u.v * dt); if (on) { p.x += u.x - ox; p.z += u.z - oz; }
-    suck(); for (const l of g.loose) if (l.k !== 'sock' && l.k !== 'star' && l.k !== 'bundle' && l.y < 1 && dist(l.x, l.z, u.x, u.z) < GUS_R + 1) { l.amount = 0; u.ate++; }
+    suck(); for (const l of g.loose) if (l.k !== 'sock' && l.k !== 'star' && l.k !== 'bundle' && l.k !== 'note' && l.y < 1 && dist(l.x, l.z, u.x, u.z) < GUS_R + 1) { l.amount = 0; u.ate++; }
     g.loose = g.loose.filter((l) => l.amount > 0); for (const n of g.nodes) if (!n.gone && dist(n.x, n.z, u.x, u.z) < GUS_R + (n.solid ? 3 : 1)) { n.gone = true; if (n.solid) g.w.remove(n.solid); g.emit('puff', n.x, 1, n.z); } // he tidies
     if (u.scripted && s.step === 8 && u.x < Math.min(100, p.x - 22)) g.advance();
-    if (q < 3) { u.i++; if (u.scripted && u.i === 3) u.i = 11; if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
+    if (q < 3) { u.i++; if (u.scripted && u.i === 3) u.i = 11; if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { if (u.scripted && s.step === 8) g.advance(); u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
     return;
   }
   if (u.st === 'parked') {
@@ -177,6 +177,7 @@ export function stepGus(g: Game, dt: number, inp: Input): void {
     const want = Math.min(1, Math.hypot(inp.x, inp.z)); if (want > 0.1) u.yaw = turn(u.yaw, Math.atan2(inp.x, inp.z), dt * 3.4); u.v = damp(u.v, want * (inp.scoot ? 30 : 20), 2, dt);
     const b: Body = { x: u.x, y: 0, z: u.z, r: GUS_R - 0.4, h: 2.4, vy: 0, grounded: true, on: null }; g.w.remove(u.body); const h = g.w.slide(b, Math.sin(u.yaw) * u.v * dt, Math.cos(u.yaw) * u.v * dt, 0.5); if (h) { if (u.v > 12) g.emit('thud', u.x, 1, u.z); u.v *= 0.6; } if (g.w.waterAt(b.x, b.z)) { b.x = u.x; b.z = u.z; }
     shift(g, u, b.x, b.z); p.x = u.x; p.z = u.z; p.y = GUS_H; p.vx = p.vz = p.vy = 0; p.yaw = u.yaw; s.flags.gx = u.x; s.flags.gz = u.z;
+    if (u.v > 6) for (const n of g.nodes) if (n.solid && !n.gone && dist(n.x, n.z, u.x + Math.sin(u.yaw) * 2, u.z + Math.cos(u.yaw) * 2) < GUS_R + 3) { n.gone = true; g.w.remove(n.solid); g.emit('puff', n.x, 1, n.z); }
     for (const f of g.foes) if (!f.pet && f.st !== 'dizzy' && u.v > 8 && dist(f.x, f.z, u.x, u.z) < GUS_R + f.r) g.hurtFoe(f, 3, u.x, u.z, 14);
     return;
   }
