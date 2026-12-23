@@ -5,7 +5,7 @@ import { Battle } from '../src/game/battle.js';
 import { Menu, Shop, Levels, Settings } from '../src/game/menu.js';
 import { Shelving } from '../src/game/shelving.js';
 const dir = process.argv[2] ?? '/tmp/look', saves = process.argv[3] ?? '/tmp/loS', only = process.argv[4]; fs.mkdirSync(dir, { recursive: true });
-const SIZES = { wide: [480, 270], long: [507, 234], tall: [293, 633] }, late = fs.readFileSync(`${saves}/after.json`, 'utf8');
+const SIZES = { wide: [480, 270], long: [507, 234], tall: [293, 633], small: [270, 405], low: [400, 222] }, late = fs.readFileSync(`${saves}/after.json`, 'utf8');
 for (const [name, [w, h]] of Object.entries(SIZES)) {
   if (only && only !== name) continue; const touch = name !== 'wide', g = game(w, h, { 'long-overdue:0': late, 'long-overdue:1': late }), snap = n => { shot(g, `${dir}/${name}-${n}.png`, 1); }, keys = (...k) => k.forEach(q => { tap(g, q); step(g, 6); });
   g.input.touch = touch; step(g, 90); snap('00-title'); g.load(0); step(g, 90); snap('01-field');

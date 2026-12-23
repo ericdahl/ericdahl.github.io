@@ -37,7 +37,7 @@ export const ROOMS = {
       { t: 'foe', group: ['mite'], at: [15, 6], when: f => f.start }, { t: 'foe', group: ['mite', 'jacket'], at: [7, 6], when: f => f.start }, { t: 'box', at: [18, 2.5], give: 'ribbon' }, { t: 'loose', at: [2.5, 1.8], when: f => f.start }, { t: 'penny', at: [3, 9.5] }, { t: 'penny', at: [16, 9.5] }, { t: 'penny', at: [12, 8.5] },
       { t: 'look', at: [1.4, 3.5], say: S.termsDoor, when: f => f.b4 },
     ],
-    exits: [{ at: 'E', to: 'hall', mark: 'A', face: Math.PI / 2 }],
+    exits: [{ at: 'E', to: 'hall', mark: 'A', face: Math.PI / 2 }], enter: S.stacksEnter,
   },
   margin: {
     name: 'Margin', tune: 'village', sky: SKY.day, sink: [150, 190, 190], arena: 'road', key: { ...G, C: [-0.3, 'water'] }, marks: { H: ':', X: ':', I: ':', S: ':', O: ':', M: '.', V: ':', W: '.' },
