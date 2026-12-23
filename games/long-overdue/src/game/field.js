@@ -262,7 +262,7 @@ export class Field {
     if (!this.scene && !this.talk) { const n = this.near(); if (n && h.ground && h.swing <= 0) { const [X, Y] = scr.at(n.x, n.y, n.z + (n.t === 'npc' ? 1.75 : n.t === 'box' || n.t === 'tab' ? 1.15 : 1.3)), b = sin(this.t * 5) * 1.5; const w = { npc: 'Talk', box: 'Open', tab: 'Pull', chair: 'Read', sign: 'Look', look: 'Look' }[n.t]; const q = w.length * 5 + 10; scr.card(X - q / 2, Y - 14 + b, q, 14); scr.mid(w, X, Y - 11 + b, 0x2a2438); } }
     if (this.name > 0 && !this.talk && def.name) { const k = min(1, (3.2 - this.name) * 4, this.name * 3), w = def.name.length * 7 + 30, dy = scr.w < 380 ? 36 : 0; scr.card(scr.w / 2 - w / 2, -26 + k * (36 + dy), w, 20, { top: def.ink ?? 0xc8443a }); scr.mid(def.name, scr.w / 2, -26 + k * (36 + dy) + 7, 0x2a2438); }
     if (!this.scene && !this.talk) this.hud(scr);
-    if (this.talk) this.talk.draw(scr); if (this.black > 0) scr.dim(min(1, this.black));
+    if (this.black > 0) scr.dim(min(1, this.black)); if (this.talk) this.talk.draw(scr);
   }
   hud(scr) {
     const s = this.g.s, inp = this.g.input; scr.card(6, 6, 74, 17); scr.text('Wren', 11, 11, 0x2a2438); scr.bar(37, 11, 38, 7, s.hp.wren / this.g.hpMax('wren'), 0x5aa860);

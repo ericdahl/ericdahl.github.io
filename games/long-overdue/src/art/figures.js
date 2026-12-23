@@ -37,7 +37,7 @@ const HEADS = { crumb: [0, 0.8, 0.52], nibs: [0, 1.13, 0.5], tilda: [0, 0.98, 0.
 export function portrait(who, mood = 'ok', talk = 0, size = 44) {
   return keep(`h${who}|${mood}|${talk}|${size}`, () => {
     const g = new Rig(), a = Math.PI / 4 - 0.32, p = pose(talk ? 'talk' : 'idle', talk ? 0.3 : 0.1); p.fly = 0.1; if (talk) p.nod = 0.03; let h = HEADS[who];
-    const foe = FOES[who]; if (foe) h = { kraken: [0.2, 0.95, 0.85], souffle: [0, 1.0, 1.0], dragon: [0.8, 1.5, 0.6], volume: [0, 1.4, 1.15], redpen: [0, 1.25, 0.6], terms: [0, 1.95, 0.85] }[who] ?? [0, 0.5, 0.6];
+    const foe = CAST.includes(who) ? null : FOES[who]; if (foe) h = { kraken: [0.2, 0.95, 0.85], souffle: [0, 1.0, 1.0], dragon: [0.8, 1.5, 0.6], volume: [0, 1.4, 1.15], redpen: [0, 1.25, 0.6], terms: [0, 1.95, 0.85] }[who] ?? [0, 0.5, 0.6];
     g.at(0, 0, 0, 0, 0, a, () => foe ? foe(g, { t: 0.1, act: talk ? 0.5 : 0, sad: mood === 'sad' ? 1 : 0, read: mood === 'happy' ? 1 : 0, bold: mood === 'angry' ? 1 : 0, meek: mood === 'ok' ? 1 : 0 }) : cast(g, who, p, mood)); h ??= [0, 1.17 * (/oriel|finch|potboy|page/.test(who) ? 0.8 : 1), 0.5];
     const hw = size / 2 / h[2] / Math.SQRT2, u = Math.cos(a) * h[0] * Math.SQRT1_2 - Math.sin(a) * h[0] * Math.SQRT1_2, v = (Math.cos(a) + Math.sin(a)) * h[0] * U[0] + h[1] * U[2], r = h[2];
     return sprite(g.p, hw, { ss: 3, clip: [u - r, u + r, v - r, v + r] });

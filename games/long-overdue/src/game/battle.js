@@ -238,7 +238,7 @@ export class Battle {
 
   // ---------------------------------------------------------------- the picture
   draw(scr) {
-    this.scr = scr; const a = this.a, g = this.g, s = g.s, r = a.pic, sh = s.opts.shake ? this.shake * 7 : 0, tall = scr.h > scr.w * 1.1; const cy = r.oy + 11.6 * HW / 2 + (tall ? 40 : 4);
+    this.scr = scr; const a = this.a, g = this.g, s = g.s, r = a.pic, sh = s.opts.shake ? this.shake * 7 : 0, tall = scr.h > scr.w * 1.1; const cy = r.oy + 11.6 * HW / 2 + (tall ? 40 : this.boss ? 18 : 4);
     const sky = a.def.sky, S = k => col(mix(sky[0], sky[1], floor(k * 30) / 30)); scr.room(r, r.ox + (random() - 0.5) * sh, cy + (random() - 0.5) * sh, this.t, S); if (this.dimmed) scr.dim(this.dimmed, 0x2a1030); if (this.boss?.under) this.boss.under(this, scr);
     const lit = (x, y) => a.def.amb || a.def.lamps ? lightAt(a.def, x, y, 0.7, [0, 0, 0]) : null;
     if (this.lamp) this.beam(scr);
@@ -254,7 +254,7 @@ export class Battle {
     if (this.train) for (const c of this.train) { const d = c.t - this.clock, X = scr.w / 2 + d * 90, Y = scr.h * 0.36 + 34; if (d > -0.3 && d < 2.2) { scr.disc(X, Y, 6, c.q === undefined ? 0xc8443a : c.q ? 0xffe060 : 0x5a5068); scr.disc(X, Y, 3, 0xfff6e4); } } if (this.train) { scr.hoop(scr.w / 2, scr.h * 0.36 + 34, 9, 9, 0xffffff, 1, 2); }
     if (this.bar) { const h = this.bar, [X, Y] = this.spotOf(h.c)(), x = X - 34, y = Y - 44; scr.card(x - 3, y - 3, 74, 14); scr.rect(x, y, 68, 8, 0x3a3048); scr.rect(x, y, min(68, 68 * h.f), 8, h.f > 0.7 && h.f < 0.86 ? 0xffe060 : 0xc8443a); scr.rect(x + 68 * h.mark - 4, y - 2, 8, 12, 0xffffff, 0.35); scr.rect(x + 68 * h.mark - 1, y - 4, 2, 16, 0xffffff); if (!h.on) scr.mid('Hold', X, y - 14, 0xffffff, { edge: 0x241a30, wave: this.t }); }
     if (this.masher) { const m = this.masher, X = scr.w / 2, y = scr.h * 0.3; scr.mid('Press! Press! Press!', X, y - 16, 0xffe060, { edge: 0x241a30, wave: this.t * 2 }); scr.bar(X - 60, y, 120, 10, m.n / m.need, 0xffb040); scr.bar(X - 60, y + 11, 120, 4, 1 - m.t / m.s, 0x9ab8ff); }
-    this.panel(scr); if (this.menu) this.menu.draw(scr); if (this.result) this.spoils(scr); this.boss?.over?.(this, scr); if (this.talk) this.talk.draw(scr); if (this.extra) this.extra(scr); if (this.black > 0) scr.dim(min(1, this.black));
+    this.panel(scr); if (this.menu) this.menu.draw(scr); if (this.result) this.spoils(scr); this.boss?.over?.(this, scr); if (this.black > 0) scr.dim(min(1, this.black)); if (this.talk) this.talk.draw(scr); if (this.extra) this.extra(scr);
   }
   beam(scr) { const l = this.lamp, now = this.clock; let i = 0; while (i < l.T.length && l.T[i].t < now) i++; const a = i ? l.at[i - 1] : { x: l.from.x - 2, y: l.from.y - 3 }, b = l.at[i] ?? { x: a.x + 2, y: a.y }, t0 = i ? l.T[i - 1].t : l.t0, t1 = l.T[i]?.t ?? t0 + 0.4, k = min(1, (now - t0) / (t1 - t0)), x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k; if (l.fx === 'butter') { scr.figure(mover('slab', 0, { w: 0.25, d: 0.25, kind: 'butter', c: 0xffe27a }, 0, HW, 1), x, y, 0.2); return; } const [X, Y] = scr.at(l.from.x, l.from.y, 1.6), [P, Q] = scr.at(x, y, 0.3); for (let j = -7; j <= 7; j++) scr.line(X, Y, P + j * 3, Q + abs(j) * 0.5, 0xfff0a0, 0.1, 2); scr.ring(x, y, 0, 0.7, 0xfff0a0, 0.9, 3); }
   show(scr) {
@@ -262,7 +262,7 @@ export class Battle {
       if (p.kind === 'beam') { const [X, Y] = scr.at(p.a.x, p.a.y, 1.6), [P, Q] = scr.at(p.b.x, p.b.y, 0.8); for (let j = -8; j <= 8; j++) scr.line(X, Y + j * 0.5, P, Q + j * 1.6, j % 3 ? 0xfff0a0 : 0xffffff, 0.35 * (1 - p.t / p.life), 2); continue; } if (p.kind === 'wave') { const k = p.t / p.life; for (let j = 0; j < 9; j++) scr.ring(2.5 + j * 0.9, 8 - k * 7, 0, 0.7 + p.k * 0.2, 0x9ad8f0, 0.8 * (1 - k), 3 + p.k * 2); continue; }
       const [X, Y] = scr.at(p.x, p.y, p.z);
       if (p.kind === 'rings') { for (let i = 0; i < 4; i++) { const r = (p.t * 90 - i * 12); if (r > 0) scr.hoop(X, Y, r, r * 0.6, 0xd0e8ff, 1 - p.t / p.life, 2); } }
-      if (p.kind === 'dot') scr.rect(X - 1, Y - 1, p.r, p.r, p.c, min(1, (p.life - p.t) * 5)); if (p.kind === 'num') scr.mid(p.text, X, Y, p.c, { k: p.k, edge: 0x241a30, a: min(1, (p.life - p.t) * 5) }); if (p.kind === 'word') { const u = min(1, p.t * 9), k = p.k, half = p.text.length * 3 * k + 4; scr.mid(p.text, max(half, min(scr.w - half, X)), max(52, Y - 10 - u * 8), p.c, { k, edge: 0x241a30, a: min(1, (p.life - p.t) * 6) }); }
+      if (p.kind === 'dot') scr.rect(X - 1, Y - 1, p.r, p.r, p.c, min(1, (p.life - p.t) * 5)); if (p.kind === 'num') scr.mid(p.text, X, max(72, Y), p.c, { k: p.k, edge: 0x241a30, a: min(1, (p.life - p.t) * 5) }); if (p.kind === 'word') { const u = min(1, p.t * 9), k = p.k, half = p.text.length * 3 * k + 4; scr.mid(p.text, max(half, min(scr.w - half, X)), max(52, Y - 10 - u * 8), p.c, { k, edge: 0x241a30, a: min(1, (p.life - p.t) * 6) }); }
       if (p.kind === 'mark') { const w = p.text.length * 6 + 8, u = max(0, 1 - p.t * 10) * 10; scr.hoop(X, Y, w / 2 + 6 + u, 10 + u, 0xc8443a, min(1, (p.life - p.t) * 5), 2); scr.mid(p.text, X, Y - 3, 0xc8443a, { edge: 0xfff6e4, a: min(1, (p.life - p.t) * 5) }); }
       if (p.kind === 'shot') this.missile(scr, p);
     }
