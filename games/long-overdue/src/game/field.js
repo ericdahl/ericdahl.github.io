@@ -227,7 +227,7 @@ export class Field {
   float(text, x, y, z, c) { this.parts.push({ x, y, z, vx: 0, vy: 0, vz: 0.9, g: 0, t: 0, life: 0.9, c, text }); }
 
   draw(scr) {
-    const g = this.g, def = this.def, sh = this.shake && g.s.opts.shake ? this.shake * 4 : 0, lift = this.talk && scr.h > scr.w ? 40 : this.talk ? 26 : 0; this.lift = (this.lift ?? 0) + (lift - (this.lift ?? 0)) * 0.12;
+    if (!this.cam) this.look(0); const g = this.g, def = this.def, sh = this.shake && g.s.opts.shake ? this.shake * 4 : 0, lift = this.talk && scr.h > scr.w ? 40 : this.talk ? 26 : 0; this.lift = (this.lift ?? 0) + (lift - (this.lift ?? 0)) * 0.12;
     const cx = this.cam[0] + (Math.random() - 0.5) * sh, cy = this.cam[1] + (Math.random() - 0.5) * sh + this.lift, main = this.alt ? this.pic2 : this.pic;
     const sky = def.sky ?? [0x1c1830, 0x120e1e], S = k => col(mix(sky[0], sky[1], Math.floor(k * 30) / 30));
     if (this.fade > 0 && this.pic2) { const o = this.alt ? this.pic : this.pic2; scr.room(o, cx, cy, this.t, S); const a = scr.px.slice(); scr.room(main, cx, cy, this.t, S); const line = scr.h * (1 - this.fade); for (let y = floor(line); y < scr.h; y++) scr.px.set(a.subarray(y * scr.w, (y + 1) * scr.w), y * scr.w); if (line < scr.h) scr.rect(0, line, scr.w, 2, 0xffffff, 0.6); }
@@ -260,14 +260,14 @@ export class Field {
     for (const p of this.parts) { const [X, Y] = scr.at(p.x, p.y, p.z); if (p.text) scr.mid(p.text, X, Y - 8, p.c, { edge: 0x241a30, a: min(1, (p.life - p.t) * 4) }); else scr.rect(X - p.r / 2, Y - p.r / 2, p.r, p.r, p.c, min(1, (p.life - p.t) * 5)); }
     for (const s of [...this.things, ...men]) if (s.emote && !s.gone) { const [X, Y] = scr.at(s.x, s.y, s.z + (s.tall ?? 1.75)); const w = s.emote.length > 1 ? 18 : 12; scr.card(X - w / 2, Y - 16, w, 14); scr.mid(s.emote, X, Y - 13, s.emote === '!' ? 0xc8443a : 0x2a2438); }
     if (!this.scene && !this.talk) { const n = this.near(); if (n && h.ground && h.swing <= 0) { const [X, Y] = scr.at(n.x, n.y, n.z + (n.t === 'npc' ? 1.75 : n.t === 'box' || n.t === 'tab' ? 1.15 : 1.3)), b = sin(this.t * 5) * 1.5; const w = { npc: 'Talk', box: 'Open', tab: 'Pull', chair: 'Read', sign: 'Look', look: 'Look' }[n.t]; const q = w.length * 5 + 10; scr.card(X - q / 2, Y - 14 + b, q, 14); scr.mid(w, X, Y - 11 + b, 0x2a2438); } }
-    if (this.name > 0 && !this.talk && def.name) { const k = min(1, (3.2 - this.name) * 4, this.name * 3), w = def.name.length * 7 + 30; scr.card(scr.w / 2 - w / 2, -26 + k * 36, w, 20, { top: def.ink ?? 0xc8443a }); scr.mid(def.name, scr.w / 2, -26 + k * 36 + 7, 0x2a2438); }
+    if (this.name > 0 && !this.talk && def.name) { const k = min(1, (3.2 - this.name) * 4, this.name * 3), w = def.name.length * 7 + 30, dy = scr.w < 380 ? 36 : 0; scr.card(scr.w / 2 - w / 2, -26 + k * (36 + dy), w, 20, { top: def.ink ?? 0xc8443a }); scr.mid(def.name, scr.w / 2, -26 + k * (36 + dy) + 7, 0x2a2438); }
     if (!this.scene && !this.talk) this.hud(scr);
     if (this.talk) this.talk.draw(scr); if (this.black > 0) scr.dim(min(1, this.black));
   }
   hud(scr) {
     const s = this.g.s, inp = this.g.input; scr.card(6, 6, 74, 17); scr.text('Wren', 11, 11, 0x2a2438); scr.bar(37, 11, 38, 7, s.hp.wren / this.g.hpMax('wren'), 0x5aa860);
     scr.card(6, 25, 50, 15); scr.text(s.pennies + 'p', 12, 29, 0xa8702a); if (this.pals.length || s.lv > 1) { scr.card(58, 25, 40, 15); scr.text('Lv ' + s.lv, 63, 29, 0x2f6f78); }
-    if (inp.touch) { const B = inp.buttons(), b = (k, t, c) => { const [x, y, r] = B[k], on = inp.down[k]; scr.disc(x, y, r, 0x241a30, 0.35); scr.disc(x, y, r - 2, c, on ? 0.85 : 0.5); scr.mid(t, x, y - 4, 0xffffff, { edge: 0x241a30 }); }; b('a', this.near() ? 'Do' : 'Stamp', 0xc8443a); b('b', 'Hop', 0x2f8f86); b('menu', '=', 0x6a5a7a); const q = inp.stick; if (q) { scr.hoop(q.x, q.y, 26, 26, 0xffffff, 0.35, 2); scr.disc(q.x + q.dx * 18, q.y + q.dy * 18, 9, 0xffffff, 0.4); } }
+    if (inp.touch && !this.g.over) { const B = inp.buttons(), b = (k, t, c) => { const [x, y, r] = B[k], on = inp.down[k]; scr.disc(x, y, r, 0x241a30, 0.35); scr.disc(x, y, r - 2, c, on ? 0.85 : 0.5); scr.mid(t, x, y - 4, 0xffffff, { edge: 0x241a30 }); }; b('a', this.near() ? 'Do' : 'Stamp', 0xc8443a); b('b', 'Hop', 0x2f8f86); b('menu', '=', 0x6a5a7a); const q = inp.stick; if (q) { scr.hoop(q.x, q.y, 26, 26, 0xffffff, 0.35, 2); scr.disc(q.x + q.dx * 18, q.y + q.dy * 18, 9, 0xffffff, 0.4); } }
     else { scr.right('Menu: M', scr.w - 8, 9, 0xffffff, { edge: 0x241a30, a: 0.8 }); }
   }
   rain(scr) { const t = this.t; for (let i = 0; i < 70; i++) { const x = (i * 97 + t * -60 + i * i * 13) % (scr.w + 40), y = (i * 53 + t * 420 + i * 31) % (scr.h + 30); const X = ((x % (scr.w + 40)) + scr.w + 40) % (scr.w + 40) - 20; scr.line(X, y - 9, X - 2, y, 0xb8c8e8, 0.4); } }

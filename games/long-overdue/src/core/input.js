@@ -21,7 +21,7 @@ export class Input {
       this.taps.push([x, y]); this.down.tap = 1; this.btn[e.pointerId] = 'tap';
     });
     el.addEventListener('pointermove', e => { this.at = at(e); const s = this.stick; if (s && s.id === e.pointerId) { const [x, y] = at(e); let dx = (x - s.x) / 24, dy = (y - s.y) / 24; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; s.x = x - dx * 24; s.y = y - dy * 24; } s.dx = dx; s.dy = dy; } });
-    const up = e => { if (this.stick?.id === e.pointerId) this.stick = null; const k = this.btn[e.pointerId]; if (k) { this.lift(k); delete this.btn[e.pointerId]; } };
+    const up = e => { if (this.stick?.id === e.pointerId) this.stick = null; const k = this.btn[e.pointerId]; wake(); if (k) { this.lift(k); delete this.btn[e.pointerId]; } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault());
   }
   /** Once a frame, before anything reads it. */

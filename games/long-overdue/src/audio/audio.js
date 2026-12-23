@@ -3,7 +3,7 @@ import { bar, barTime, length, RATE, SFX, JINGLE, tick, blip } from './synth.js'
 export class Audio {
   constructor(opts) { this.opts = opts; this.cx = null; this.tune = null; this.kept = new Map(); this.bars = new Map(); this.last = {}; }
   wake() {
-    if (this.cx) { if (this.cx.state === 'suspended' && !this.away) this.cx.resume(); return; } const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!C) return;
+    if (this.cx) { if (this.cx.state !== 'running' && !this.away) this.cx.resume(); return; } const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!C) return;
     try { const cx = this.cx = new C(), lim = cx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 5; lim.connect(cx.destination); this.mus = cx.createGain(); this.fx = cx.createGain(); this.mus.connect(lim); this.fx.connect(lim); this.level(); this.from(this.tune); } catch { this.cx = null; }
   }
   level() { if (!this.cx) return; const o = this.opts(); this.mus.gain.value = o.music * 0.62; this.fx.gain.value = o.sound * 0.7; }

@@ -45,7 +45,7 @@ export function bar(name, i, round = 0) {
 const buf = s => new Float32Array(floor(s * RATE)), run = (o, fn) => { for (let i = 0; i < o.length; i++) o[i] += fn(i / RATE, i); return o; };
 const slide = (len, f0, f1, wave, vol, d = 8) => { const o = buf(len); let p = 0; return run(o, t => { p += (f0 + (f1 - f0) * t / len) / RATE; return wave(p) * vol * exp(-t * d) * min(1, t * 200) * min(1, (len - t) * 60); }); };
 const hiss = (len, vol, d, k0, k1 = k0) => { let lp = 0; const o = buf(len); return run(o, t => { lp += (rnd() - lp) * (k0 + (k1 - k0) * t / len); return lp * vol * exp(-t * d) * min(1, t * 150) * min(1, (len - t) * 60); }); };
-const plus = (...l) => { const o = buf(max(...l.map(q => (q[1] ?? 0) + q[0].length / RATE))); for (const [q, at = 0] of l) { const n = floor(at * RATE); for (let i = 0; i < q.length; i++) o[i + n] += q[i]; } return o; };
+const plus = (...l) => { const o = buf(max(...l.map(q => (q[1] ?? 0) + q[0].length / RATE))); for (const [q, at = 0] of l) { const n = floor(at * RATE); for (let i = 0; i < q.length; i++) o[i + n] += q[i]; } for (let i = 0; i < o.length; i++) { const v = Math.abs(o[i]); if (v > 0.6) o[i] = Math.sign(o[i]) * (0.6 + 0.35 * Math.tanh((v - 0.6) / 0.35)); } return o; };
 const seq = (who, st, vol, notes, len = 0.2) => { const o = buf(st * notes.length + len + 0.6); notes.forEach((m, i) => { for (const q of [m].flat()) if (q) note(o, who, q, i * st, len, vol); }); return o; };
 const thud = (f = 90, v = 0.8, d = 16) => run(buf(0.3), t => sin(TAU * (f * t + 3 * (1 - exp(-t * 40)))) * exp(-t * d) * v);
 export const SFX = {
