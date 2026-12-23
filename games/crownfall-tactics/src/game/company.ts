@@ -5,11 +5,12 @@ import { buildMap, mapSpec } from '../data/maps';
 import { makeFoe, recruitChar, type FoeSpec } from '../data/people';
 import { STORY, type Encounter, type Guest } from '../data/story';
 import { companion } from '../data/story/cast';
+import { holds, type Deed } from '../data/story/script';
 import { HUNTS, OPENS, SITES, type Hunt } from '../data/world';
 import { clauseMet, createBattle } from '../sim/battle';
 import { hash, int, next, pick } from '../sim/rng';
 import type { Battle, Char, Item, Slot, Unit } from '../sim/types';
-import { canEquip, statsOf, tidyGear, toUnit, twoHanded } from '../sim/units';
+import { canEquip, learned, statsOf, tidyGear, toUnit, twoHanded } from '../sim/units';
 
 export type Diff = 'story' | 'captain' | 'warlord';
 export const DIFFS: Record<Diff, { name: string; desc: string; lv: number; hp: number; pw: number; pay: number }> = {
@@ -36,6 +37,10 @@ export interface Save {
   battles: number;
   nextId: number;
   ended?: number;
+  /** A story battle whose closing scene has not been seen yet. */
+  owed?: string;
+  /** Talks by the fire that have been had. */
+  talks?: string[];
   mid?: Mid;
 }
 export const MAX_COMPANY = 16;
@@ -88,8 +93,11 @@ export function learn(c: Char, jobId: string, id: string): boolean {
 }
 export function setJob(s: Save, c: Char, j: string): void {
   if (c.job === j || !unlocked(c, j)) return;
+  const was = c.job;
   c.job = j;
   if (c.second === j) c.second = undefined;
+  // What they knew comes with them, unless they have already chosen something else
+  if (!c.second && learned(c, was).length) c.second = was;
   if (c.jp[j] === undefined) c.jp[j] = 0;
   for (const i of tidyGear(c)) put(s, i);
 }
@@ -126,6 +134,42 @@ export function dress(s: Save, c: Char): number {
     if (worth(c, best) > old + 0.01) { equip(s, c, slot, best.id); n++; }
   }
   return n;
+}
+
+/** Do what a scene says was done. Returns a line to show, if there is one. */
+export function deed(s: Save, d: Deed): string | undefined {
+  const who = (id: string) => s.chars.find((c) => c.id === id);
+  const first = (c: Char) => c.name.split(' ')[0];
+  switch (d.t) {
+    case 'marks': s.marks = Math.max(0, s.marks + d.n); return `${d.n > 0 ? '+' : ''}${d.n.toLocaleString('en-US')} marks`;
+    case 'item': put(s, d.id, d.n); return `${item(d.id).name}${d.n > 1 ? ` ×${d.n}` : ''}`;
+    case 'join': {
+      if (who(d.id) || s.chars.length >= MAX_COMPANY) return undefined;
+      const c = companion(d.id, Math.max(1, topLevel(s)));
+      s.chars.push(c);
+      return `${c.name} joins the company`;
+    }
+    case 'bond': {
+      const a = who(d.a), b = who(d.b);
+      if (!a || !b || a.bonds?.includes(b.id)) return undefined;
+      a.bonds = [...(a.bonds ?? []), b.id]; b.bonds = [...(b.bonds ?? []), a.id];
+      return `${first(a)} and ${first(b)}: +10% side by side`;
+    }
+    case 'nerve': case 'kindle': {
+      const c = who(d.who);
+      if (!c) return undefined;
+      c[d.t] = Math.max(5, Math.min(90, c[d.t] + d.n));
+      return `${first(c)}: ${d.t === 'nerve' ? 'Nerve' : 'Kindle'} ${d.n > 0 ? '+' : ''}${d.n}`;
+    }
+    case 'learn': {
+      const c = who(d.who);
+      if (!c || c.known.includes(d.id)) return undefined;
+      c.known.push(d.id);
+      const p = PASSIVES[d.id];
+      if (p && !c[p.kind]) c[p.kind] = d.id;
+      return `${first(c)} learns ${ABILITIES[d.id]?.name ?? p.name}`;
+    }
+  }
 }
 
 // ---- shops
@@ -185,12 +229,15 @@ export function guestChar(g: Guest, level: number): Char {
 }
 export const usable = (s: Save) => Object.fromEntries(Object.entries(s.stash).filter(([i]) => ITEMS[i]?.slot === 'use'));
 
+export const altOf = (s: Save, e: Encounter) => e.alt?.find((a) => holds(s.flags, a.if));
 export function storyBattle(s: Save, e: Encounter): Battle {
   const seed = hash(`${e.id}:${s.rng}:${s.battles}`);
-  const units = [...e.foes.map((f) => foeUnit(s, f, e.level, e.tier, hash(`${e.id}:${f.id}`))), ...(e.guests ?? []).map((g) => guestUnit(s, g, e.level))];
+  const alt = altOf(s, e);
+  const units = [...e.foes.filter((f) => holds(s.flags, f.if)).map((f) => foeUnit(s, f, e.level, e.tier, hash(`${e.id}:${f.id}`))), ...(e.guests ?? []).map((g) => guestUnit(s, g, e.level))];
   return createBattle({
-    map: buildMap(mapSpec(e.map)), units, goal: e.goal, clause: e.clause, protect: ['wren', ...(e.protect ?? [])], seed, bag: usable(s), marks: 0, easy: s.diff === 'story',
+    map: buildMap(mapSpec(e.map)), units, goal: structuredClone(alt?.goal ?? e.goal), clause: e.clause, protect: ['wren', ...(e.protect ?? [])], seed, bag: usable(s), marks: 0, easy: s.diff === 'story',
     drops: (e.chests ?? []).map((c) => ({ x: c.x, y: c.y, kind: 'chest' as const, item: c.item, marks: c.marks })),
+    hazards: e.hazards?.map((h) => ({ ...h, i: 0 })),
   });
 }
 export function huntBattle(s: Save, h: Hunt): Battle {

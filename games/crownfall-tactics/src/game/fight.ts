@@ -4,7 +4,7 @@ import { JOBS } from '../data/jobs';
 import { CAST } from '../data/story/cast';
 import { bestFacing, think } from '../sim/ai';
 import {
-  advance, alive, areaTiles, assess, at, blockedBy, canUndo, chargeOf, endTurn, hostile, moveTiles, moveUnit, mpCost, pathTo, reaches, round, skillSets, status, targetsAt, timeline, undoMove, unit, unitAt, useAbility, validAim, moveOf, sight, clauseMet,
+  advance, alive, areaTiles, assess, at, blockedBy, canParley, canUndo, chargeOf, endTurn, hazardTiles, hostile, moveTiles, moveUnit, mpCost, pathTo, reaches, round, skillSets, status, targetsAt, timeline, undoMove, unit, unitAt, useAbility, validAim, moveOf, sight, clauseMet,
   type Outcome, type Reach,
 } from '../sim/battle';
 import { DX, DY, type Ability, type Battle, type Clause, type Dir, type Ev, type Goal, type Unit } from '../sim/types';
@@ -43,6 +43,8 @@ export const goalText = (g: Goal, b: Battle): string => {
     case 'slay': return `Defeat ${nm(g.id).replace(/^The /, "the ")}`;
     case 'hold': return `Hold out for ${g.rounds} rounds`;
     case 'reach': return `Get ${nm(g.id)} to the marked ground`;
+    case 'touch': return `${g.what}${g.left.length < g.n ? ` (${g.left.length} left)` : ''}`;
+    case 'parley': return canParley(b) ? `End ${nm(g.by).split(' ')[0]}’s turn beside ${nm(g.id)}` : `Wear ${nm(g.id)} down, then talk to him`;
   }
 };
 export const clauseText = (c: Clause, b?: Battle): string => {
@@ -58,9 +60,12 @@ export const clauseText = (c: Clause, b?: Battle): string => {
 const HINTS: { id: string; when: (f: Fight) => boolean; text: string }[] = [
   { id: 'move', when: (f) => f.mode === 'menu' && !f.actor?.moved, text: 'Blue ground is where this soldier can walk. Pick a tile to go there. Undo is free until you act.' },
   { id: 'attack', when: (f) => f.mode === 'menu' && !!f.actor?.moved && !f.actor.acted, text: 'Now act. Attack reaches the next tile; skills are listed under their own names. The card shows exactly what will happen before you commit.' },
+  { id: 'shove', when: (f) => f.mode === 'aim' && f.edge, text: 'That shove would send them off the ground they stand on. Deep water hurts and slows. A long drop is the end of most people.' },
   { id: 'back', when: (f) => f.mode === 'aim', text: 'Backs and sides cannot dodge well: +30% from behind, +10% from the side. Height helps too, 5% a step.' },
   { id: 'face', when: (f) => f.mode === 'face', text: 'Choose which way to face when done. Keep your back away from trouble.' },
   { id: 'order', when: (f) => f.mode === 'menu' && f.turns >= 3, text: 'The strip at the top is who acts next. Waiting instead of acting brings your next turn sooner.' },
+  { id: 'hazard', when: (f) => f.mode === 'menu' && !!f.b.hazards?.some((h) => h.warned), text: 'The red ground is about to be a bad place to stand. It lands at the start of the next round, on them as well as you.' },
+  { id: 'touch', when: (f) => f.mode === 'menu' && f.b.goal.t === 'touch', text: 'The pale gold tiles are the job here. End anyone’s turn on one to see to it. You need not beat everybody.' },
   { id: 'fallen', when: (f) => f.mode === 'menu' && f.b.units.some((u) => u.team === 0 && u.down !== undefined && !u.gone), text: 'Someone is down. The number is how many turns they have left. Smelling salts, Relight or a captain’s order will raise them.' },
   { id: 'charge', when: (f) => f.mode === 'skills' && !!f.peek?.charge, text: 'Some skills take time. The order strip shows where the spell will land, so aim at someone who will not have moved.' },
 ];
@@ -109,12 +114,15 @@ export class Fight implements Screen {
   }
   leave(): void { this.done = true; this.app.board.overlay.clear(); }
   private get board() { return this.app.board; }
+  /** Is a shove being aimed that would send somebody over an edge? */
+  get edge(): boolean { return !!this.main?.notes.some((n) => /^(Into the|Over the)/.test(n)); }
 
   // ---------------------------------------------------------------- the flow
 
   private async run(): Promise<void> {
     const { b, board } = this;
     board.setBattle(b);
+    this.marks();
     this.app.sound.music(this.s.music ?? 'battle');
     if (!this.s.resumed) {
       this.intro = 2.6;
@@ -141,8 +149,38 @@ export class Fight implements Screen {
     this.s.onEnd(b.over === 'won', b);
   }
   async show(evs: Ev[]): Promise<void> {
-    if (evs.length) await this.board.play(evs);
+    // Tides and slides are told as they come, one at a time
+    for (let from = 0; from < evs.length;) {
+      let k = evs.findIndex((e, i) => i >= from && (e.t === 'hazard' || e.t === 'goal'));
+      if (k < 0) k = evs.length;
+      if (k > from) await this.board.play(evs.slice(from, k));
+      const e = evs[k];
+      if (e) await this.news(e);
+      from = k + 1;
+    }
     if (this.s.watch && !this.done) { await this.s.watch(this, evs); this.talk.skipping = false; }
+  }
+  private async news(e: Ev): Promise<void> {
+    if (e.t === 'goal') { this.marks(); if (e.left) this.board.toast(`${e.left} left`); this.app.sound.play('win_small'); return; }
+    if (e.t !== 'hazard') return;
+    const st = this.board.stage, n = e.tiles.length || 1;
+    st.look(e.tiles.reduce((s, t) => s + t[0], 0) / n, e.tiles.reduce((s, t) => s + t[1], 0) / n);
+    this.board.toast(e.text);
+    this.marks();
+    if (e.phase === 'warn') { this.app.sound.play('charge'); await this.app.wait(0.9); return; }
+    st.shake = Math.max(st.shake, 1.1);
+    const kind = this.b.hazards?.find((h) => h.id === e.id)?.kind;
+    this.app.sound.play(kind === 'tide' ? 'fx_wave' : 'slam');
+    const fx = { slide: 'frost1', tide: 'wave', pour: 'fire1', beam: 'light' }[kind ?? 'tide'];
+    const pick = e.tiles.filter((_, i) => i % Math.max(1, Math.ceil(n / 6)) === 0);
+    for (const [x, y] of pick) this.board.fx.play(fx, this.board.at(x, y), this.board.at(x, y), []);
+    await this.app.wait(0.45);
+  }
+  /** Ground that matters: where to go, and where not to be. */
+  private marks(): void {
+    const { b, board } = this, g = b.goal, xy = (q: [number, number][]) => q.map(([x, y]) => ({ x, y }));
+    board.overlay.set('goal', g.t === 'reach' ? xy(g.tiles) : g.t === 'touch' ? xy(g.left) : null);
+    if (!this.threat) { const soon = (b.hazards ?? []).filter((h) => h.warned).flatMap(hazardTiles); board.overlay.set('danger', soon.length ? xy(soon) : null); }
   }
   private async theirTurn(u: Unit): Promise<void> {
     const { b, board } = this;
@@ -490,7 +528,7 @@ export class Fight implements Screen {
   private toggleThreat(): void {
     this.threat = !this.threat;
     const { b } = this;
-    if (!this.threat) { this.board.overlay.set('danger', null); return; }
+    if (!this.threat) { this.marks(); return; }
     const on = new Set<number>();
     const atk = ability('attack');
     for (const f of b.units) {

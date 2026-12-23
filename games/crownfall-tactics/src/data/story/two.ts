@@ -11,6 +11,16 @@ export const CH2: Encounter[] = [
       { id: 'm1', job: 'vanguard', x: 3, y: 5, f: 'morcant', lv: -1 }, { id: 'm2', job: 'lancer', x: 8, y: 4, f: 'morcant', lv: -1 }, { id: 'm3', job: 'ranger', x: 6, y: 5, f: 'morcant', lv: -1 },
       { id: 'm5', job: 'kindler', x: 7, y: 3, f: 'morcant', lv: -1 }, { id: 'm6', job: 'recruit', x: 9, y: 8, f: 'morcant', lv: -1 },
     ],
+    hazards: [{ id: 'slide', kind: 'slide', next: 4, every: 3, pct: 16, dir: 0, push: 2, name: 'The snow comes down', warn: 'The snow is shifting above the path', sets: [
+      [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [2, 6], [3, 6], [4, 6], [2, 7], [3, 7], [4, 7]],
+      [[8, 4], [9, 4], [10, 4], [8, 5], [9, 5], [10, 5], [8, 6], [9, 6], [10, 6], [8, 7], [9, 7], [10, 7]],
+      [[4, 4], [5, 4], [6, 4], [7, 4], [4, 5], [5, 5], [6, 5], [7, 5], [5, 7], [6, 7], [7, 7]],
+    ] }],
+    cues: [{ id: 'shout', when: { round: 3 }, script: `
+@look 6,4
+lucan: I should mention the snow! It comes down if people shout!
+bastian/angry: THEN WHY ARE YOU SHOUTING?
+lucan/shock: ...Ah.` }],
     music: 'battle',
     before: `
 @map pass snow
@@ -251,7 +261,9 @@ wren: Then they knew. All right. I'll go for the top, and nobody stops to be bra
 wick: Mister Marrick says somebody always stops to be brave.`,
     opening: `
 wren: If I get to the far end, we're all out. I'll need the road clear and I'll need it soon.
-lucan: May I say how refreshing it is to be on the side that explains things?`,
+lucan: May I say how refreshing it is to be on the side that explains things?
+bastian/grim: There's no wall on this. There's no wall on EITHER side of this.
+ilse/smile: No. Not for them, either.`,
     after: `
 @map aqueduct dusk
 @music calm
@@ -278,10 +290,10 @@ wren: Good. I've got something to show him.`,
   {
     id: 'corrin', n: 10, chapter: 2, title: 'Corrin Field', node: 'corrin', map: 'corrin', level: 10, tier: 2, pay: 1600, day: 105,
     blurb: 'Three armies on one field. Get to Duke Harrod and make him look at a coin.',
-    goal: { t: 'slay', id: 'harrod' }, clause: { t: 'nofall' }, max: 6, dir: 1,
+    goal: { t: 'parley', id: 'harrod', by: 'wren', pct: 65 }, alt: [{ if: { aldous: 1 }, goal: { t: 'parley', id: 'harrod', by: 'wren', pct: 40 } }], clause: { t: 'nofall' }, must: ['wren'], max: 6, dir: 1,
     tiles: [[15, 8], [15, 7], [15, 9], [14, 8], [16, 8], [16, 7], [14, 7], [14, 9], [16, 9]],
     foes: [
-      { id: 'harrod', name: 'Duke Harrod', job: 'vanguard', x: 4, y: 8, f: 'thornwald', lv: 3, boss: true, named: true, hp: 1.9, tier: 3, look: { hair: '#d8d2c4', style: 'short', beard: 'full', skin: '#e8b890', age: 'old', scale: 1.15, cape: '#2c4d2a', fem: false }, eq: { weapon: 'great3', head: 'helm3', body: 'mail3' }, skills: ['rush', 'sunplate', 'cow', 'challenge'], dir: 3, loot: 'great3' },
+      { id: 'harrod', name: 'Duke Harrod', job: 'vanguard', x: 4, y: 8, f: 'thornwald', lv: 3, boss: true, named: true, hp: 2.4, tier: 3, look: { hair: '#d8d2c4', style: 'short', beard: 'full', skin: '#e8b890', age: 'old', scale: 1.15, cape: '#2c4d2a', fem: false }, eq: { weapon: 'great3', head: 'helm3', body: 'mail3' }, skills: ['rush', 'sunplate', 'cow', 'challenge'], dir: 3, loot: 'great3' },
       { id: 't1', job: 'vanguard', x: 6, y: 7, f: 'thornwald', dir: 3 }, { id: 't2', job: 'recruit', x: 7, y: 9, f: 'thornwald', dir: 3 }, { id: 't3', job: 'ranger', x: 3, y: 6, f: 'thornwald', dir: 3 }, { id: 't4', job: 'lampwright', x: 3, y: 10, f: 'thornwald', dir: 3 }, { id: 't5', job: 'pugilist', x: 5, y: 10, f: 'thornwald', dir: 3 },
       { id: 'c1', team: 3, job: 'vanguard', x: 8, y: 2, f: 'morcant' }, { id: 'c2', team: 3, job: 'lancer', x: 10, y: 3, f: 'morcant' }, { id: 'c3', team: 3, job: 'kindler', x: 9, y: 1, f: 'morcant' }, { id: 'c4', team: 3, job: 'ranger', x: 7, y: 1, f: 'morcant' },
     ],
@@ -294,10 +306,16 @@ wren: Good. I've got something to show him.`,
 > Every lamp on the field lit itself.
 wick/shock: They've run out of room. Some of them are getting up.
 osric/shock: That's... I buried men on this field in December. I said the words over them!` },
-      { id: 'har', when: { hp: ['harrod', 45] }, script: `
+      { id: 'har', when: { hp: ['harrod', 65] }, if: { aldous: 0 }, script: `
 @look 5,8
-harrod/angry: My own dead, girl! That was Willem Ash! I gave that man his spurs!
-wren: Then LOOK at it!` },
+harrod/angry: You're the one who sent my nephew home with a coin! He's talked of nothing else for two months!
+wren: Did you look at it?
+harrod: I threw it in the moat!
+wren: I've brought another! Stand STILL!` },
+      { id: 'har2', when: { hp: ['harrod', 40] }, if: { aldous: 1 }, script: `
+@look 5,8
+harrod/angry: You sold my nephew like a pig! Two thousand marks!
+wren: Six hundred! And I'm sorry! And would you please LOOK at this!` },
     ],
     reward: ['sword3'], music: 'boss',
     before: `
@@ -317,14 +335,16 @@ lucan: That's Harrod's banner, on the west rise. He leads from the front. It's c
 bastian: So, across a battlefield, through his guard, up to a man who's killed more people than the weather. And show him a coin.
 wren: One coin. It's very small.
 bastian: And if he won't look?
-wren/grim: Then I'll sit on him until he does.`,
+wren/grim: Then you're to hit him until he sits down, and I'll sit next to him.`,
     opening: `
 @look 4,8
 harrod/angry: More of them! Vessaly's hired knives, is it? Come on, then! I've had no breakfast!
 @look 14,8
 wren: Your Grace! I need a word!
 @look 4,8
-harrod: Have two!`,
+harrod: Have two!
+@look 14,8
+wren: Nobody kills him. Knock the wind out of him, and get me close enough to hold it under his nose.`,
     after: `
 @map corrin ember
 @music sad
@@ -337,6 +357,10 @@ harrod: Have two!`,
 @put ilse 7,10 n
 @look 7,8 7.5
 @hold harrod kneel
+> She held it out. He was still holding the sword. For a moment it could have gone either way.
+@if aldous=0
+harrod: Aldous said there was a lamp. I told him he'd had a knock on the head.
+@end
 harrod: Forty years I've carried a purse of that. Never looked at a coin in my life. I looked at the men.
 > He turns it to the light. It's very small. It takes him a while to find it.
 harrod/sad: That's a lamp.

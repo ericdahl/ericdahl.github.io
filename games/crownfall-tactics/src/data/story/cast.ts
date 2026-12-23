@@ -19,6 +19,7 @@ export const CAST: Readonly<Record<string, Person>> = Object.fromEntries([
   P('lucan', 'Lucan Morcant', 'morcant', 'blackblade', { hair: '#1d1820', style: 'short', skin: '#f0c6a0', eyes: '#7a2f3e', cape: '#2a2230' }),
   P('sable', 'Sable', 'vigil', 'nightwarden', { fem: true, hair: '#1d1820', style: 'short', skin: '#8c5636', c1: '#2b2a38', c2: '#e6dfcf', eyes: '#c0a040' }),
   P('marrick', 'Captain Marrick', 'penny', 'duelist', { hair: '#8a8a8c', style: 'long', beard: 'moustache', skin: '#e8b890', age: 'old', eyes: '#4a6b8a' }, 'Marrick'),
+  P('hob', 'Hob Tanner', 'brigand', 'recruit', { hair: '#4a2f1f', style: 'spiky', beard: 'full', skin: '#d69c70', scar: true }),
   // Rivals and lords
   P('jory', 'Jory Kessel', 'ledger', 'envoy', { hair: '#7a2f1e', style: 'spiky', beard: 'stubble', skin: '#f3cfae', eyes: '#4d6b46', cape: '#7a2e2a' }),
   P('ysolde', 'Duchess Ysolde Vessaly', 'vessaly', 'invoker', { fem: true, hair: '#c99a4a', style: 'long', skin: '#e8b890', eyes: '#4a6b8a' }, 'Ysolde'),
@@ -60,6 +61,8 @@ export function companion(id: string, level: number): Char {
     wick: { known: ['wisp', 'borrow', 'hushnow'], nerve: 58, kindle: 84, seed: [-6, 10, -0.4, 1], eq: { weapon: 'rod1', head: 'hood2', body: 'robe2' } },
     lucan: { known: ['ember', 'courtesy', 'due'], nerve: 66, kindle: 58, seed: [6, 4, 0.7, 0.4], eq: { weapon: 'sword2', off: 'shield2', head: 'helm2', body: 'mail2' } },
     sable: { known: ['shadow', 'venom', 'remember', 'smoke'], nerve: 68, kindle: 50, seed: [4, 4, 0.8, 0.4], eq: { weapon: 'knife3', off: 'knife3', head: 'cap3', body: 'jack3' } },
+    hob: { named: false, known: ['barge', 'stone', 'breath'], nerve: 66, kindle: 40, seed: [8, -2, 0.5, -0.4], eq: { weapon: 'axe1', head: 'cap1', body: 'jack1' }, base: undefined, jp: { recruit: 80 }, jpTotal: { recruit: 120 } },
+    jory: { known: ['rouse', 'unnerve', 'insult', 'word', 'pick', 'cheap', 'soothe'], reaction: 'soothe', second: 'cutpurse', nerve: 72, kindle: 46, seed: [6, 2, 0.6, 0.2], eq: { weapon: 'xbow3', head: 'cap3', body: 'jack3', acc: 'cloak2' }, base: undefined, jp: { envoy: 200 }, jpTotal: { recruit: 460, apothecary: 120, envoy: 460, vanguard: 120, ranger: 260, cutpurse: 260 } },
   };
   const k = kit[id] ?? {};
   return { id, name: p.name, named: true, look: p.look, job: p.job, base: p.job === 'apothecary' ? undefined : p.job, level, xp: 0, seed: [0, 0, 0, 0], nerve: 55, kindle: 55, jp: { [p.job]: 80 }, jpTotal: { [p.job]: 80 }, known: [], eq: {}, ...structuredClone(k) };

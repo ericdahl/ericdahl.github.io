@@ -170,6 +170,8 @@ export interface Char {
   /** Battles left to sit out. */
   hurt?: number;
   kills?: number;
+  /** People this one fights better beside. */
+  bonds?: string[];
   /** The job that takes the place of Recruit. */
   base?: string;
 }
@@ -225,6 +227,7 @@ export interface Unit {
   kills: number;
   loot?: string;
   marks: number;
+  bonds?: string[];
 }
 
 export type AiKind = 'player' | 'charge' | 'steady' | 'support' | 'hold' | 'flee' | 'idle';
@@ -265,7 +268,37 @@ export type Goal =
   | { t: 'rout' }
   | { t: 'slay'; id: string }
   | { t: 'hold'; rounds: number }
-  | { t: 'reach'; id: string; tiles: [number, number][] };
+  | { t: 'reach'; id: string; tiles: [number, number][] }
+  /** End a turn on each of these. `left` is what is still to do. */
+  | { t: 'touch'; left: [number, number][]; n: number; what: string; done: string }
+  /** Wear someone down to `pct` of their health, then end `by`'s turn beside them. */
+  | { t: 'parley'; id: string; by: string; pct: number };
+
+/** Trouble that comes round on its own: a tide, a slide, a furnace. It is shown a round ahead. */
+export interface Hazard {
+  id: string;
+  kind: 'slide' | 'tide' | 'pour' | 'beam';
+  /** Ground it takes, one set each time, in order, and round again unless `once`. */
+  sets: [number, number][][];
+  /** Which set is next, and the round it lands. */
+  i: number;
+  next: number;
+  every: number;
+  once?: boolean;
+  warned?: boolean;
+  /** Percent of full health. Leaders take half. */
+  pct: number;
+  st?: StatusId;
+  /** Shoves whoever it catches this way. */
+  dir?: Dir;
+  push?: number;
+  /** What the ground turns into. */
+  terr?: Terrain;
+  /** A side it does not touch. */
+  spare?: Team;
+  name: string;
+  warn: string;
+}
 
 export type Clause =
   | { t: 'nofall' }
@@ -296,6 +329,7 @@ export interface Battle {
   lost: string[]; // charIds gone for good or carried off
   over?: 'won' | 'lost';
   easy?: boolean;
+  hazards?: Hazard[];
 }
 
 export type Ev =
@@ -318,6 +352,8 @@ export type Ev =
   | { t: 'take'; u: string; kind: string; label: string }
   | { t: 'land'; u: string; x: number; y: number }
   | { t: 'terrain'; x: number; y: number }
+  | { t: 'hazard'; id: string; phase: 'warn' | 'hit'; text: string; tiles: [number, number][] }
+  | { t: 'goal'; left: number }
   | { t: 'gain'; u: string; xp: number; jp: number; level?: number; jobLevel?: number }
   | { t: 'join'; u: string; team: Team }
   | { t: 'add'; u: string }

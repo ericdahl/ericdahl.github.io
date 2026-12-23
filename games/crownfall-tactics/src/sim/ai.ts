@@ -1,7 +1,7 @@
 import { ability } from '../data/abilities';
 import { STATUS } from '../data/statuses';
 import {
-  alive, assess, at, blockedBy, canStand, chargeOf, dirTo, dist, flank, heightAt, hostile, moveTiles, mpCost, offWeapon, reach, reaches, rangeOf, skillSets, speedOf, status, targetsAt, terrAt, validAim, weaponOf, weaponPower,
+  alive, assess, at, blockedBy, canParley, canStand, chargeOf, dirTo, dist, flank, heightAt, hazardTiles, hostile, moveTiles, mpCost, offWeapon, pushHarm, reach, reaches, rangeOf, skillSets, speedOf, status, targetsAt, terrAt, validAim, weaponOf, weaponPower,
 } from './battle';
 import { next } from './rng';
 import { DX, DY, type Ability, type Battle, type Dir, type StatusId, type Unit } from './types';
@@ -59,7 +59,7 @@ function value(b: Battle, u: Unit, a: Ability, t: Unit, x: number, y: number, si
   for (const e of a.eff) {
     if (e.t === 'stat') { const k = { pa: 5, ma: 5, sp: 13, nerve: 0.35, kindle: 0.12 }[e.s]; const room = e.s === 'nerve' ? (e.amt > 0 ? t.nerve < 85 : t.nerve > 25) : e.s === 'kindle' ? (t.kindle < 80) : Math.abs(t.mod[e.s]) < (e.s === 'sp' ? 2 : 4); if (room) v += (foe ? -1 : 1) * e.amt * k * p; }
     if (e.t === 'ct') v += (foe ? -1 : 1) * e.amt * 0.24 * p * (t === u ? 0.3 : 1);
-    if (e.t === 'push' && foe && o.dmg) v += pushWorth(b, u, t, x, y, e.n) * p;
+    if (e.t === 'push' && foe && o.dmg) v += pushWorth(b, t, x, y, e.n) * p;
     if (e.t === 'cure') v += t.st.filter((s) => e.ids.includes(s.id)).reduce((q, s) => q + (WORTH[s.id] ?? 8) * 0.8, 0) * (foe ? -1 : 1);
     if (e.t === 'dispel') v += t.st.filter((s) => STATUS[s.id].good && s.left < 90).length * 12 * (foe ? 1 : -1);
     if (e.t === 'steal' && foe) v += e.what === 'weapon' ? (t.eq.weapon ? 22 * p : 0) : e.what === 'item' ? 8 * p : 3 * p;
@@ -71,19 +71,9 @@ function value(b: Battle, u: Unit, a: Ability, t: Unit, x: number, y: number, si
   return v;
 }
 
-function pushWorth(b: Battle, u: Unit, t: Unit, x: number, y: number, n: number): number {
-  void u;
-  const d = dirTo(x, y, t.x, t.y);
-  let cx = t.x, cy = t.y, fall = 0;
-  for (let i = 0; i < n; i++) {
-    const nx = cx + DX[d], ny = cy + DY[d];
-    if (!canStand(b, nx, ny, t)) break;
-    const dh = heightAt(b.map, cx, cy) - heightAt(b.map, nx, ny);
-    if (dh < -1) break;
-    fall += Math.max(0, dh - 3);
-    cx = nx; cy = ny;
-  }
-  return fall * 6;
+function pushWorth(b: Battle, t: Unit, x: number, y: number, n: number): number {
+  const harm = pushHarm(b, t, n, dirTo(x, y, t.x, t.y));
+  return harm ? 34 * Math.min(1, harm / Math.max(1, t.hp)) + (harm >= t.hp ? 26 : 0) : 0;
 }
 const nearFoe = (b: Battle, u: Unit, r: number) => b.units.some((t) => alive(t) && hostile(u, t) && dist(u.x, u.y, t.x, t.y) <= r);
 
@@ -177,6 +167,9 @@ export function think(b: Battle, u: Unit): Plan {
       const cx = tgt?.x ?? p.x, cy = tgt?.y ?? p.y;
       if (pa.area?.shape === 'diamond' && dist(cx, cy, x, y) <= pa.area.r) v -= 16;
     }
+    for (const h of b.hazards ?? []) if (h.warned && h.spare !== u.team && hazardTiles(h).some(([hx, hy]) => hx === x && hy === y)) v -= 15;
+    if (b.goal.t === 'touch' && u.team === 0 && b.goal.left.length) { const d = Math.min(...b.goal.left.map(([gx, gy]) => dist(gx, gy, x, y))); v += d === 0 ? 16 : -d * 1.4; }
+    if (b.goal.t === 'parley' && b.goal.by === u.id && canParley(b)) { const g = b.goal, t2 = b.units.find((q) => q.id === g.id)!; const d = dist(x, y, t2.x, t2.y); v += d === 1 ? 60 : -d * 3; }
     if (b.goal.t === 'reach' && b.goal.id === u.id) { const g = b.goal.tiles; v -= Math.min(...g.map(([gx, gy]) => dist(gx, gy, x, y))) * 3; }
     place.set(i, v);
     return v;

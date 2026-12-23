@@ -87,6 +87,7 @@ export function toUnit(c: Char, team: Team, x: number, y: number, dir: Dir, ai: 
     second: c.second && c.second !== c.job && learned(c, c.second).length ? c.second : undefined,
     passives: [...(j.innate ?? []), c.reaction, c.support, c.move].filter((p): p is string => !!p),
     x, y, dir, ct: 0, st, ai, jpGain: 0, xpGain: 0, kills: 0, marks: 0,
+    ...(c.bonds?.length ? { bonds: [...c.bonds] } : {}),
     ...(c.second && c.second !== c.job ? { secondSkills: learned(c, c.second) } : {}),
   } as Unit;
 }

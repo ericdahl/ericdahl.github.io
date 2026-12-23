@@ -6,17 +6,20 @@ import {
   at, canStand, dirTo, dist, flank, heightAt, hostile, inside, jumpOf, moveTiles, passive, pathTo, sideOf, sight, status, terrAt, unitAt, walkable, type Side,
 } from './map';
 import { chance, next, pick } from './rng';
-import { DX, DY, type Ability, type Battle, type BattleMap, type Clause, type Dir, type Eff, type Element, type Ev, type Goal, type Item, type Pending, type StatusId, type Terrain, type Unit } from './types';
+import { DX, DY, type Ability, type Battle, type BattleMap, type Clause, type Dir, type Eff, type Element, type Ev, type Goal, type Hazard, type Item, type Pending, type StatusId, type Terrain, type Unit } from './types';
 
 export * from './map';
 
-export interface Setup { map: BattleMap; units: Unit[]; goal: Goal; clause?: Clause; protect: string[]; seed: number; bag: Record<string, number>; marks: number; easy?: boolean; drops?: Battle['drops'] }
+export interface Setup { map: BattleMap; units: Unit[]; goal: Goal; clause?: Clause; protect: string[]; seed: number; bag: Record<string, number>; marks: number; easy?: boolean; drops?: Battle['drops']; hazards?: Hazard[] }
 
 export function createBattle(s: Setup): Battle {
   const b: Battle = {
     rng: s.seed, map: structuredClone(s.map), units: s.units, tick: 0, pending: [], nextId: 1, goal: s.goal, protect: s.protect, clause: s.clause,
     drops: s.drops ?? [], traps: [], bag: { ...s.bag }, marks: s.marks, found: [], chests: 0, fell: [], lost: [], easy: s.easy,
+    ...(s.hazards?.length ? { hazards: structuredClone(s.hazards) } : {}),
   };
+  // Nobody can be talked to once they are felled
+  if (s.goal.t === 'parley') { const g = s.goal, u = b.units.find((q) => q.id === g.id); if (u) u.floor = Math.max(1, Math.round((u.base.hp * g.pct) / 200)); }
   // A little stagger, so the first round is not everyone at once.
   for (const u of b.units) u.ct = Math.min(95, 20 + next(b) * 40 + (u.team === 0 ? 14 : 0));
   return b;
@@ -287,12 +290,15 @@ export function assess(b: Battle, u: Unit, a: Ability, t: Unit, o: AssessOpts = 
     if (status(u, 'fury')) f *= 1.25;
     if (usesWeapon && passive(u, 'grip') && w && !u.eq.off && ['sword', 'axe', 'spear'].includes(w.kind as string)) f *= 1.4;
     if (b.units.some((n) => n !== u && alive(n) && !hostile(n, u) && passive(n, 'drill') && dist(n.x, n.y, x, y) === 1)) f *= 1.1;
+    const pal = friendBy(b, u, x, y);
+    if (pal) { f *= 1.1; notes.push(`With ${pal.name.split(' ')[0]} +10%`); }
     if (status(t, 'guard')) { f *= 0.67; notes.push('Guard'); }
     if (passive(t, 'thickhide')) f *= 0.83;
     if (b.pending.some((p) => p.unit === t.id && !ability(p.ability).song)) { f *= 1.25; notes.push('Casting +25%'); }
     return (physF = f);
   };
   let rawLeft = t.hp;
+  const magical = () => { const pal = friendBy(b, u, x, y); if (!pal) return 1; notes.push(`With ${pal.name.split(' ')[0]} +10%`); return 1.1; };
   for (const e of a.eff) {
     if (e.t === 'dmg') {
       let n = 0;
@@ -304,7 +310,7 @@ export function assess(b: Battle, u: Unit, a: Ability, t: Unit, o: AssessOpts = 
         if (a.special === 'ground') el = groundKind(terrAt(b.map, x, y)).el;
         n = paOf(u) * e.pow * trained(u) * physical();
       } else if (e.k === 'magic') {
-        n = maOf(u) * e.pow * kindleF(u, t) * (passive(u, 'stoke') ? 1.2 : 1) * (status(t, 'ward') ? 0.67 : 1) * (passive(t, 'habit') ? 0.8 : 1);
+        n = maOf(u) * e.pow * kindleF(u, t) * (passive(u, 'stoke') ? 1.2 : 1) * (status(t, 'ward') ? 0.67 : 1) * (passive(t, 'habit') ? 0.8 : 1) * magical();
         if (status(t, 'ward')) notes.push('Ward');
       } else if (e.k === 'pct') n = (t.hp * e.pow * (t.boss ? 0.35 : 1)) / 100;
       else if (e.k === 'missing') n = (u.base.hp - u.hp) * e.pow;
@@ -333,6 +339,10 @@ export function assess(b: Battle, u: Unit, a: Ability, t: Unit, o: AssessOpts = 
       if (a.hit === 'magic') c = Math.min(100, c * Math.sqrt(kindleF(u, t)));
       if (t.boss && ['stop', 'sleep', 'charm', 'doom', 'daze', 'taunt'].includes(e.id)) c *= 0.4;
       out.st.push({ id: e.id, chance: Math.round(c) });
+    } else if (e.t === 'push') {
+      if (o.quick || !hostile(u, t) || !shoveable(t)) continue;
+      const p = pushPath(b, t, e.n, dirTo(x, y, t.x, t.y));
+      if (p.into) notes.push(`${PLUNGE[p.into].say}${falls(t, p.into) ? ', for good' : `, ${plungeDamage(t, p.into)}`}`); else if (p.fall) notes.push(`Falls, ${p.fall}`);
     } else if (e.t === 'steal') { out.special = out.hit; } else if (e.t === 'kill') { if (!t.boss && !t.named) out.st.push({ id: 'doom', chance: 0 }), (out.special = e.chance); else notes.push('Too tough to fell outright'); } else if (e.t === 'hire') {
       const can = human(t) && !t.boss && !t.named && !t.undead && t.team !== 0;
       out.hit = can ? Math.max(5, Math.min(90, Math.round(18 + 70 * (1 - t.hp / t.base.hp) + (u.level - t.level) * 3 - (t.nerve - 50) * 0.4))) : 0;
@@ -381,6 +391,12 @@ export function immune(t: Unit, id: StatusId): boolean {
   return t.look.body === 'saint' && ['stop', 'sleep', 'charm', 'root'].includes(id);
 }
 
+/** Someone this one is close to, standing at their shoulder. */
+function friendBy(b: Battle, u: Unit, x: number, y: number): Unit | undefined {
+  if (!u.bonds?.length) return undefined;
+  return b.units.find((n) => n !== u && u.bonds!.includes(n.id) && alive(n) && !n.aloft && !hostile(n, u) && dist(n.x, n.y, x, y) === 1);
+}
+
 /** Allies who would join in on Follow My Lead. */
 function helpers(b: Battle, u: Unit, t: Unit): Unit[] {
   const atk = ability('attack');
@@ -423,6 +439,7 @@ function hurt(b: Battle, t: Unit, n: number, ev: Ev[], by?: Unit, extra: Partial
   if (!ko) return;
   interrupt(b, t, ev);
   const rise = status(t, 'rise');
+  if (t.boss && t.loot && t.team !== 0 && !rise) { b.found.push(t.loot); ev.push({ t: 'take', u: t.id, kind: 'item', label: item(t.loot).name }); t.loot = undefined; }
   t.st = rise ? [{ id: 'rise', left: 99 }] : [];
   t.down = 3;
   t.ct = 0;
@@ -449,24 +466,114 @@ function remove(b: Battle, t: Unit, ev: Ev[]): void {
 
 const fallDamage = (t: Unit, drop: number) => (drop > 3 && !passive(t, 'jump4') && t.look.body !== 'harpy' && t.look.body !== 'wisp' ? Math.round((t.base.hp * 8 * (drop - 3)) / 100) : 0);
 
-function shove(b: Battle, by: Unit, t: Unit, n: number, dir: Dir, ev: Ev[]): void {
-  if (passive(t, 'surefoot') || t.look.body === 'saint' || t.look.body === 'ismene' || !alive(t)) return;
+export type Plunge = 'deep' | 'lava' | 'void';
+const PLUNGE: Record<Plunge, { pct: number; say: string; shout: string; st?: StatusId }> = {
+  deep: { pct: 30, say: 'Into the water', shout: 'Splash', st: 'slow' },
+  lava: { pct: 45, say: 'Into the metal', shout: 'Into the metal', st: 'burn' },
+  void: { pct: 35, say: 'Over the edge', shout: 'Over the edge' },
+};
+const shoveable = (t: Unit) => alive(t) && !t.aloft && !passive(t, 'surefoot') && t.look.body !== 'saint' && t.look.body !== 'ismene';
+/** Common foes do not climb back up a cliff. Everybody else catches hold of something. */
+const falls = (t: Unit, k: Plunge) => k === 'void' && t.team !== 0 && t.team !== 2 && !t.boss && !t.named;
+const plungeDamage = (t: Unit, k: Plunge) => Math.max(1, Math.round((t.base.hp * PLUNGE[k].pct * (t.boss ? 0.5 : 1)) / 100));
+
+/** Where a shove would leave someone, and what it would send them into. */
+/** How bad a shove would be, in health, for whoever is choosing where to shove. */
+export function pushHarm(b: Battle, t: Unit, n: number, dir: Dir): number {
+  if (!shoveable(t)) return 0;
+  const p = pushPath(b, t, n, dir);
+  return p.into ? (falls(t, p.into) ? t.hp : plungeDamage(t, p.into)) : p.fall;
+}
+
+export function pushPath(b: Battle, t: Unit, n: number, dir: Dir): { x: number; y: number; fall: number; into?: Plunge } {
   let fall = 0;
   let { x, y } = t;
+  const fly = t.look.body === 'harpy' || t.look.body === 'wisp';
   for (let i = 0; i < n; i++) {
     const nx = x + DX[dir], ny = y + DY[dir];
-    if (!canStand(b, nx, ny, t)) break;
+    if (!inside(b.map, nx, ny)) break;
     const dh = heightAt(b.map, x, y) - heightAt(b.map, nx, ny);
+    if (!canStand(b, nx, ny, t)) {
+      const k = terrAt(b.map, nx, ny);
+      if (!fly && (k === 'deep' || k === 'lava' || k === 'void') && !b.map.block[at(b.map, nx, ny)] && !unitAt(b, nx, ny) && dh >= -1) return { x: nx, y: ny, fall, into: k };
+      break;
+    }
     if (dh < -1) break;
     fall += fallDamage(t, dh);
     x = nx; y = ny;
     if (dh > 3) break;
   }
-  if (x === t.x && y === t.y) return;
-  t.x = x; t.y = y;
-  ev.push({ t: 'push', u: t.id, x, y, fall });
-  if (fall) hurt(b, t, fall, ev, by);
+  return { x, y, fall };
+}
+
+function shove(b: Battle, by: Unit | undefined, t: Unit, n: number, dir: Dir, ev: Ev[]): void {
+  if (!shoveable(t)) return;
+  const p = pushPath(b, t, n, dir);
+  if (p.into) { plunge(b, by, t, p.into, p.x, p.y, ev); return; }
+  if (p.x === t.x && p.y === t.y) return;
+  t.x = p.x; t.y = p.y;
+  ev.push({ t: 'push', u: t.id, x: p.x, y: p.y, fall: p.fall });
+  if (p.fall) hurt(b, t, p.fall, ev, by);
   spring(b, t, ev);
+}
+
+/** Into the river, the metal, or thin air. */
+function plunge(b: Battle, by: Unit | undefined, t: Unit, k: Plunge, x: number, y: number, ev: Ev[]): void {
+  const q = PLUNGE[k];
+  ev.push({ t: 'push', u: t.id, x, y, fall: plungeDamage(t, k) }, { t: 'text', u: t.id, s: q.shout });
+  interrupt(b, t, ev);
+  if (falls(t, k)) {
+    ev.push({ t: 'dmg', u: t.id, by: by?.id, n: t.hp, ko: true });
+    t.hp = 0; t.down = 0; t.gone = true; t.st = [];
+    if (by && by !== t) { by.kills++; by.jpGain += 8; }
+    ev.push({ t: 'gone', u: t.id, kind: 'none' });
+    return;
+  }
+  const out = nearestFree(b, { x, y });
+  t.x = out.x; t.y = out.y;
+  ev.push({ t: 'push', u: t.id, x: out.x, y: out.y, fall: 0 });
+  hurt(b, t, plungeDamage(t, k), ev, by);
+  if (q.st && alive(t)) setStatus(b, t, q.st, ev, 2, by?.id);
+}
+
+// ---------------------------------------------------------------- tides, slides and furnaces
+
+export const hazardTiles = (h: Hazard): [number, number][] => h.sets[h.i % h.sets.length] ?? [];
+
+/** Warn a round ahead, then land. */
+function weather(b: Battle, ev: Ev[]): void {
+  if (!b.hazards) return;
+  const r = round(b);
+  for (const h of [...b.hazards]) {
+    if (!h.warned && r >= h.next - 1) { h.warned = true; ev.push({ t: 'hazard', id: h.id, phase: 'warn', text: h.warn, tiles: hazardTiles(h) }); }
+    if (r < h.next) continue;
+    const tiles = hazardTiles(h);
+    ev.push({ t: 'hazard', id: h.id, phase: 'hit', text: h.name, tiles });
+    const caught = b.units.filter((t) => !t.gone && !t.aloft && t.team !== h.spare && tiles.some(([x, y]) => x === t.x && y === t.y));
+    const low = h.terr === 'deep' ? Math.max(0, Math.min(...tiles.map(([x, y]) => b.map.height[at(b.map, x, y)])) - 2) : 0;
+    if (h.terr) for (const [x, y] of tiles) {
+      const i = at(b.map, x, y);
+      b.map.terr[i] = h.terr;
+      if (h.terr === 'deep') b.map.height[i] = low;
+    }
+    if (h.terr) {
+      // One event redraws the board
+      ev.push({ t: 'terrain', x: tiles[0][0], y: tiles[0][1] });
+      for (const d of [...b.drops]) if (!walkable(b.map, d.x, d.y)) { const f = nearestFree(b, d); d.x = f.x; d.y = f.y; }
+    }
+    for (const t of caught) {
+      const flies = t.look.body === 'harpy' || t.look.body === 'wisp';
+      if (h.kind !== 'beam' && flies) continue;
+      if (!walkable(b.map, t.x, t.y, t)) { const f = nearestFree(b, t); t.x = f.x; t.y = f.y; ev.push({ t: 'push', u: t.id, x: f.x, y: f.y, fall: 0 }); }
+      if (!alive(t)) continue;
+      hurt(b, t, Math.max(1, Math.round((t.base.hp * h.pct * (t.boss ? 0.5 : 1)) / 100)), ev);
+      if (h.st && alive(t)) setStatus(b, t, h.st, ev);
+      if (h.push && h.dir !== undefined) shove(b, undefined, t, h.push, h.dir, ev);
+    }
+    h.i++; h.warned = false; h.next = r + h.every;
+    if (h.once && h.i >= h.sets.length) b.hazards = b.hazards.filter((q) => q !== h);
+  }
+  checkOver(b, ev);
 }
 
 /** Traps go off. */
@@ -816,6 +923,7 @@ export function endTurn(b: Battle, u: Unit, dir: Dir): Ev[] {
     if (passive(u, 'gather') && u.mp < u.base.mp) { const n = Math.min(u.base.mp - u.mp, Math.max(2, Math.round(u.base.mp * 0.08))); u.mp += n; ev.push({ t: 'heal', u: u.id, n, mp: true }); }
     if (status(u, 'bleed')) hurt(b, u, Math.max(1, Math.round(u.base.hp * 0.06)), ev, undefined, { dot: 'bleed' });
   }
+  progress(b, u, ev);
   if (alive(u)) {
     u.ct = Math.max(0, u.ct - (u.moved && u.acted ? 100 : u.moved || u.acted ? 80 : 60));
     tickStatus(b, u, ev);
@@ -825,6 +933,28 @@ export function endTurn(b: Battle, u: Unit, dir: Dir): Ev[] {
   b.active = undefined;
   checkOver(b, ev);
   return ev;
+}
+
+/** Ending a turn somewhere that counts. */
+function progress(b: Battle, u: Unit, ev: Ev[]): void {
+  const g = b.goal;
+  if (!alive(u) || u.team !== 0 || b.over) return;
+  if (g.t === 'touch') {
+    const k = g.left.findIndex(([x, y]) => x === u.x && y === u.y);
+    if (k < 0) return;
+    g.left.splice(k, 1);
+    ev.push({ t: 'text', u: u.id, s: g.done }, { t: 'goal', left: g.left.length });
+  } else if (g.t === 'parley' && u.id === g.by && canParley(b)) {
+    const t = b.units.find((q) => q.id === g.id)!;
+    if (dist(u.x, u.y, t.x, t.y) === 1) { b.over = 'won'; ev.push({ t: 'over', result: 'won' }); }
+  }
+}
+/** Have they been hit hard enough to listen? */
+export function canParley(b: Battle): boolean {
+  const g = b.goal;
+  if (g.t !== 'parley') return false;
+  const t = b.units.find((q) => q.id === g.id);
+  return !!t && (t.hp * 100) / t.base.hp <= g.pct + 0.5;
 }
 
 function tickStatus(b: Battle, u: Unit, ev: Ev[]): void {
@@ -849,6 +979,7 @@ export function advance(b: Battle): Ev[] {
     for (const u of b.units) if (!u.gone && !u.aloft) u.ct += u.down !== undefined ? 8 : speedOf(u);
     for (const p of due) { if (b.pending.includes(p)) land(b, p, ev); }
     if (b.goal.t === 'hold' && !b.over) checkOver(b, ev);
+    if (b.hazards && b.tick % 12 === 0 && !b.over) { const n = ev.length; weather(b, ev); if (ev.length > n) return ev; }
     if (due.length && ev.length) return ev;
   }
   return ev;
@@ -927,6 +1058,7 @@ export function checkOver(b: Battle, ev: Ev[]): void {
   if (!mine.some((u) => alive(u) || (u.down !== undefined && !u.gone && status(u, 'rise')))) return set('lost');
   const foes = b.units.filter((u) => (u.team === 1 || u.team === 3) && (alive(u) || (!u.gone && u.down !== undefined && status(u, 'rise'))));
   const g = b.goal;
+  if (g.t === 'touch' && !g.left.length) return set('won');
   if (!foes.length) return set('won');
   if (g.t === 'slay') { const u = b.units.find((q) => q.id === g.id); if (u && !alive(u) && !status(u, 'rise')) set('won'); } else if (g.t === 'hold') { if (round(b) > g.rounds) set('won'); } else if (g.t === 'reach') {
     const u = b.units.find((q) => q.id === g.id);

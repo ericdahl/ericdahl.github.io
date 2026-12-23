@@ -1,5 +1,9 @@
-import type { Clause, Dir, Goal } from '../../sim/types';
+import type { Clause, Dir, Goal, Hazard } from '../../sim/types';
 import type { FoeSpec } from '../people';
+import type { Cond } from './script';
+
+/** Something the board does by itself. Counting starts at `next`. */
+export type HazardSpec = Omit<Hazard, 'i' | 'warned'>;
 
 /** Something that happens part way through a battle, once. */
 export interface Cue {
@@ -12,6 +16,9 @@ export interface Cue {
   /** Change a unit where it stands: a second wind for leaders. */
   change?: { id: string; heal?: number; skills?: string[]; pa?: number; ma?: number; sp?: number; hp?: number; body?: 'ismene' | 'hollow'; name?: string; free?: boolean };
   music?: string;
+  /** Starts here, its rounds counted from now. */
+  hazards?: HazardSpec[];
+  if?: Cond;
 }
 /** A companion under the player's orders who is not in the company yet. */
 export interface Guest { id: string; x: number; y: number; dir?: Dir; lv?: number; second?: string; known?: string[]; tier?: number }
@@ -35,6 +42,9 @@ export interface Encounter {
   dir: Dir;
   foes: FoeSpec[];
   guests?: Guest[];
+  hazards?: HazardSpec[];
+  /** Differences that hang on what was decided. The first that fits is used. */
+  alt?: { if: Cond; tiles?: [number, number][]; max?: number; dir?: Dir; goal?: Goal }[];
   /** Everyone who must be there. Wren always is. */
   must?: string[];
   chests?: { x: number; y: number; item?: string; marks?: number }[];
