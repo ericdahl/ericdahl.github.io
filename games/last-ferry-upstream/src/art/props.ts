@@ -107,6 +107,7 @@ function house(o: O): Sprite {
   if (o.sign) { const s = ramp(GOLD), sx = dx + 17, sy = base - dh - 5; a.rect(sx - 4, sy - 2, 12, 1, hex('#3a3040')); a.rect(sx, sy, 11, 9, s[1]!); a.rect(sx + 1, sy + 1, 9, 7, hex('#efe3c8')); glyph(a, str(o, 'sign', ''), sx + 2, sy + 2); }
   if (ruin) { // bites out of the roof and walls
     for (let q = 0; q < a.h; q++) for (let p = 0; p < a.w; p++) { const n = fbm(p / 12, q / 12, seed + 31), hgt = 1 - q / a.h; if (n + hgt * 0.42 * ruin > 0.98 - ruin * 0.17) a.d[(q * a.w + p) * 4 + 3] = 0; }
+    a.settle();
   }
   if (o.snow) for (let p = 0; p < a.w; p++) { for (let q = 1, run = 0; q < a.h; q++) { const i = (q * a.w + p) * 4; if (a.d[i + 3] && !a.d[i - a.w * 4 + 3]) run = 4 + Math.floor(noise(p / 5, q, seed) * 5); if (run > 0 && a.d[i + 3]) { const c = run > 2 ? [222, 227, 236] : [184, 192, 208]; a.d[i] = c[0]!; a.d[i + 1] = c[1]!; a.d[i + 2] = c[2]!; } run--; } }
   if (o.ivy) for (let p = 0; p < a.w; p++) for (let q = 0; q < a.h; q++) { const i = (q * a.w + p) * 4; if (a.d[i + 3] && fbm(p / 9, q / 9, seed + 8) > 0.58) { const c = ramp('#5c8f4a', 5)[Math.floor(hash(p >> 1, q >> 1, 2) * 5)]!; a.d[i] = c[0]; a.d[i + 1] = c[1]; a.d[i + 2] = c[2]; } }
@@ -236,6 +237,7 @@ const PAINT: Record<string, (o: O, theme: string) => Sprite> = {
     if (!o.nobell) { const b = ramp('#b98a3c', 6); for (let j = 0; j < 17; j++) { const q = 3 + j * 0.45 + (j > 13 ? 1.4 : 0); for (let i = -q; i <= q; i++) a.put(212 + i, 55 + j, b[Math.max(0, Math.min(5, 4 - Math.floor((i / q + 1) * 1.8)))]!); } }
     windowAt(a, 204, 92, 16, 22, !!o.lit, 'arch'); door(a, 201, 138, 22, 34, '#5a3a30', !!o.open);
     if (ruin) for (let q = 0; q < a.h; q++) for (let p = 0; p < a.w; p++) if (fbm(p / 18, q / 18, 31) + (1 - q / a.h) * 0.5 * ruin > 0.8) a.d[(q * a.w + p) * 4 + 3] = 0;
+    if (ruin) a.settle();
     a.outline(); return done(a);
   },
   mill: (o) => {
@@ -247,6 +249,7 @@ const PAINT: Record<string, (o: O, theme: string) => Sprite> = {
     wall(a, 208, 118, 72, 92, wk, 7); roof(a, 204, 104, 80, 18, ruin ? 'ash' : 'soot', 8, 6);
     const r = ramp(ruin ? '#77747f' : '#5e4838', 6); a.ox = 244; a.oy = 170; for (let i = 0; i < 12; i++) { const t = i / 12 * 6.283; a.cap(Math.cos(t) * 26, Math.sin(t) * 26, Math.cos(t) * 33, Math.sin(t) * 33, 3.4, 3.4, r); a.cap(0, 0, Math.cos(t) * 28, Math.sin(t) * 28, 1.2, 1.2, r, { line: false }); } a.ell(0, 0, 31, 31, r, { clip: (x, y) => Math.hypot(x, y) > 25 }); a.ell(0, 0, 5, 5, ramp(ruin ? '#8a8a96' : GOLD)); a.ox = 145; a.oy = 210;
     if (ruin) for (let q = 0; q < a.h; q++) for (let p = 0; p < a.w; p++) if (fbm(p / 20, q / 20, 12) + (1 - q / a.h) * 0.5 * ruin > 0.83) a.d[(q * a.w + p) * 4 + 3] = 0;
+    if (ruin) a.settle();
     if (o.ivy) for (let p = 0; p < a.w; p++) for (let q = 0; q < a.h; q++) { const i = (q * a.w + p) * 4; if (a.d[i + 3] && fbm(p / 14, q / 14, 8) > 0.55) { const c = ramp('#5c8f4a', 5)[Math.floor(hash(p >> 1, q >> 1, 2) * 5)]!; a.d[i] = c[0]; a.d[i + 1] = c[1]; a.d[i + 2] = c[2]; } }
     a.outline(); return done(a);
   },

@@ -180,6 +180,14 @@ export class Art {
     for (let i = 0; i < add.length; i += 4) { const k = add[i]!; d[k] = add[i + 1]!; d[k + 1] = add[i + 2]!; d[k + 2] = add[i + 3]!; d[k + 3] = 255; }
     return this;
   }
+  /** Drop anything that is not joined to the bottom edge: broken walls do not float. */
+  settle() {
+    const { w, h, d } = this, seen = new Uint8Array(w * h), q: number[] = [];
+    for (let y = h - 6; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i * 4 + 3]) { seen[i] = 1; q.push(i); } }
+    while (q.length) { const i = q.pop()!, x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !seen[j] && d[j * 4 + 3]) { seen[j] = 1; q.push(j); } }
+    for (let i = 0; i < w * h; i++) if (!seen[i]) d[i * 4 + 3] = 0;
+    return this;
+  }
   /** Recolour everything. */
   tint(f: (r: number, g: number, b: number, x: number, y: number) => readonly number[]) {
     const d = this.d;
