@@ -108,7 +108,7 @@ export class Scene implements Screen {
   hand: Stagehand;
   private gone = false;
   constructor(private app: App, src: string, foes: FoeSpec[], worn: (id: string) => Equipment | undefined, done: (picks: Record<string, number>) => void) {
-    this.talk.tick = () => app.sound.play('type');
+    this.talk.tick = (hz) => app.sound.play(hz ? 'voice' : 'type', 0, hz);
     this.hand = new Stagehand(app, this.talk, foes, worn);
     void this.hand.run(src, () => this.gone).then(() => { if (!this.gone) done(this.hand.picks); });
   }

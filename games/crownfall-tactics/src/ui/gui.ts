@@ -50,12 +50,28 @@ export class Gui {
     // Whatever was on top last frame under the pointer is hot now
     this.hotId = '';
     for (let i = this.last.length - 1; i >= 0; i--) if (inside(this.last[i].r, this.p.x, this.p.y)) { this.hotId = this.last[i].id; break; }
+    if (this.p.touch && !this.p.dragging && (!this.hotId || this.hotId.startsWith('#'))) this.hotId = this.near() || this.hotId;
     if (this.hotId !== this.hotWas) { if (this.hotId && !this.hotId.startsWith('#') && !this.p.touch) this.sound('hover'); this.hotWas = this.hotId; }
     if (this.p.pressed) this.pressId = this.hotId;
     if (this.p.moved || this.p.pressed) this.keyed = false;
     if (this.keys.length) this.keyed = true;
     this.tip = null;
     this.steer();
+  }
+  /** A finger is blunter than a mouse: the closest button within a fingertip of a near miss, if nothing lies over it. */
+  private near(): string {
+    const { x, y } = this.p, tip = 44 / this.s;
+    let from = -1, best = '', bd = 1e9;
+    this.last.forEach((z, i) => { if (z.id.startsWith('#') && inside(z.r, x, y)) from = i; });
+    for (let i = from + 1; i < this.last.length; i++) {
+      const { id, r } = this.last[i];
+      if (id.startsWith('#')) continue;
+      const px = Math.max(0, (tip - r.w) / 2), py = Math.max(0, (tip - r.h) / 2);
+      if (!inside({ x: r.x - px, y: r.y - py, w: r.w + px * 2, h: r.h + py * 2 }, x, y)) continue;
+      const d = Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(r.y - y, 0, y - r.y - r.h));
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
   }
   end(): void {
     const z = this.ring && this.zones.find((q) => q.id === this.ring);

@@ -13,18 +13,29 @@ export interface TitleActs { begin(d: Diff): void; load(s: Save): void }
 
 /** Sliders and switches, shared by the title page and the map. Returns true when closed. */
 export function settingsPanel(ui: Gui, app: App, extra: { label: string; act: () => void }[] = []): boolean {
-  const s = app.settings, w = 380, h = 326 + extra.length * 42, x = (ui.W - w) / 2, y = (ui.H - h) / 2;
+  const s = app.settings, w = 640, more = app.wide || app.canBuzz ? 38 : 0, h = 262 + more + (extra.length ? 42 : 0), x = (ui.W - w) / 2, y = (ui.H - h) / 2, mid = x + w / 2 + 10, half = w / 2 - 36;
   ui.g.fillStyle = 'rgba(8,8,18,0.55)'; ui.g.fillRect(0, 0, ui.W, ui.H); ui.block('set-all', { x: 0, y: 0, w: ui.W, h: ui.H });
   ui.panel('set', { x, y, w, h }, { title: 'Settings' });
-  ui.text('Music', x + 26, y + 72, { size: 16.5 }); const m = ui.slider('se-m', { x: x + 150, y: y + 60, w: 196, h: 14 }, s.music);
-  ui.text('Sounds', x + 26, y + 104, { size: 16.5 }); const f = ui.slider('se-f', { x: x + 150, y: y + 92, w: 196, h: 14 }, s.sfx);
+  ui.text('Music', x + 26, y + 74, { size: 16.5 }); const m = ui.slider('se-m', { x: x + 100, y: y + 62, w: half - 74, h: 14 }, s.music);
+  ui.text('Sounds', mid, y + 74, { size: 16.5 }); const f = ui.slider('se-f', { x: mid + 74, y: y + 62, w: half - 74, h: 14 }, s.sfx);
   if (m !== s.music || f !== s.sfx) { s.music = m; s.sfx = f; app.applySettings(); }
-  const row = (i: number, label: string, on: boolean, flip: () => void) => { ui.text(label, x + 26, y + 142 + i * 36, { size: 16.5 }); if (ui.button(`se-${i}`, { x: x + 270, y: y + 122 + i * 36, w: 78, h: 28 }, on ? 'On' : 'Off', { on, size: 15 })) { flip(); app.applySettings(); } };
+  const row = (i: number, label: string, on: boolean, flip: () => void) => {
+    const rx = i % 2 ? mid : x + 26, ry = y + 96 + Math.floor(i / 2) * 38;
+    ui.text(label, rx, ry + 20, { size: 16.5 });
+    if (ui.button(`se-${i}`, { x: rx + half - 70, y: ry, w: 70, h: 28 }, on ? 'On' : 'Off', { on, size: 15 })) { flip(); app.applySettings(); }
+  };
   row(0, 'Hints for new captains', s.hints, () => { s.hints = !s.hints; if (s.hints) app.store.del('crownfall.hints'); });
   row(1, 'Screen shake', s.shake, () => { s.shake = !s.shake; });
-  ui.text('Battle speed', x + 26, y + 214, { size: 16.5 });
-  for (const n of [1, 2, 3]) if (ui.button(`se-sp${n}`, { x: x + 214 + (n - 1) * 46, y: y + 194, w: 42, h: 28 }, `${n}×`, { on: s.speed === n, size: 15 })) { s.speed = n; app.applySettings(); }
-  extra.forEach((e, i) => { if (ui.button(`se-x${i}`, { x: x + 26, y: y + 240 + i * 42, w: w - 52, h: 34 }, e.label)) e.act(); });
+  if (app.wide) row(2, 'Full screen', app.wide.on(), () => app.wide?.flip());
+  if (app.canBuzz) row(3, 'Buzz on hits', s.buzz, () => { s.buzz = !s.buzz; });
+  const pick = (px: number, label: string, id: string, list: [string, boolean, () => void][], bw: number) => {
+    ui.text(label, px, y + 154 + more, { size: 16.5 });
+    list.forEach(([l, on, act], i) => { if (ui.button(`${id}${i}`, { x: px + half - (list.length - i) * (bw + 4) + 4, y: y + 134 + more, w: bw, h: 28 }, l, { on, size: 15 })) { act(); app.applySettings(); } });
+  };
+  pick(x + 26, 'Battle speed', 'se-sp', [1, 2, 3].map((n) => [`${n}×`, s.speed === n, () => { s.speed = n; }]), 42);
+  pick(mid, 'Picture', 'se-gfx', ([['auto', 'Auto'], ['full', 'Full'], ['light', 'Light']] as const).map(([k, l]) => [l, s.gfx === k, () => { s.gfx = k; }]), 58);
+  const ew = (w - 52 - (extra.length - 1) * 8) / Math.max(1, extra.length);
+  extra.forEach((e, i) => { if (ui.button(`se-x${i}`, { x: x + 26 + i * (ew + 8), y: y + 182 + more, w: ew, h: 34 }, e.label, { size: 15.5 })) e.act(); });
   return ui.button('se-ok', { x: x + 26, y: y + h - 58, w: w - 52, h: 36 }, 'Done', { primary: true, sound: 'back' }) || ui.key('Escape');
 }
 /** Pick a slot. */
@@ -98,7 +109,7 @@ export function helpPanel(ui: Gui): boolean {
   ui.g.fillStyle = 'rgba(8,8,18,0.55)'; ui.g.fillRect(0, 0, ui.W, ui.H); ui.block('help-all', { x: 0, y: 0, w: ui.W, h: ui.H });
   ui.panel('help', { x, y, w, h }, { title: 'How to play' });
   const L = [['Turns', 'Everyone’s clock fills with Speed. At 100 they act: one move and one action, in either order. Doing less brings the next turn sooner.'], ['Ground', 'Height adds damage and range. The side of a target is worth 10% more, its back 30%, and backs cannot dodge.'], ['Charged skills', 'Spells land a little later. The strip along the top shows exactly when.'], ['The fallen', 'You have three of their turns to raise someone. After that a hired hand is gone for good.']];
-  const R = [['Jobs', 'Acting earns job points. Spend them under The company to learn skills, and carry a second job’s skills with you.'], ['Clauses', 'Each contract has a bonus condition worth half as much pay again.'], ['Controls', 'Click or tap a tile to move, a skill and then a target to use it. Drag to look around, wheel to zoom, Q and E to turn. T shows where foes can strike. Hold F to hurry.'], ['Taking it back', 'A move can be undone freely until you act.']];
+  const R = [['Jobs', 'Acting earns job points. Spend them under The company to learn skills, and carry a second job’s skills with you.'], ['Clauses', 'Each contract has a bonus condition worth half as much pay again.'], ['Controls', 'Click or tap a tile to move, a skill and then a target to use it. Drag to look around, wheel to zoom, Q and E to turn. On a phone, pinch to zoom and twist to turn. T shows where foes can strike. Hold F to hurry.'], ['Taking it back', 'A move can be undone freely until you act.']];
   for (const [list, px] of [[L, x + 20], [R, x + 40 + c]] as const) { let yy = y + 64; for (const [t, d] of list) { ui.text(t, px, yy, { size: 16.5, weight: 800, color: INK.gold }); yy = ui.para(d, px, yy + 19, c, { size: 15 }) + 12; } }
   return ui.button('help-x', { x: x + w / 2 - 80, y: y + h - 48, w: 160, h: 34 }, 'Right', { primary: true, sound: 'back' }) || ui.key('Escape', 'Enter');
 }

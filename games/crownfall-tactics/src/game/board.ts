@@ -10,7 +10,7 @@ import { STEP, floorY } from '../render/terrain';
 import { Shape, solidMaterial } from '../render/shape';
 import { FONT, INK, type Gui } from '../ui/gui';
 import { statusChip } from '../ui/icons';
-import type { Battle, BattleMap, Dir, Drop, Equipment, Ev, Look, Team, Unit } from '../sim/types';
+import type { Battle, BattleMap, Dir, Drop, Equipment, Ev, Look, Team, Terrain, Unit } from '../sim/types';
 import { dirTo } from '../sim/map';
 
 export interface Actor {
@@ -58,7 +58,10 @@ export class Board {
     this.fx.clear();
     this.fx.glows = this.stage.glows; this.fx.bounds = { w: m.w, h: m.h }; this.fx.weather = m.rain ? 'rain' : WEATHER[sky];
     this.nums = []; this.banner = null;
+    this.place(placeSounds(m, sky));
   }
+  /** Told what a new board sounds like. */
+  place: (layers: string[]) => void = () => {};
   clear(): void {
     for (const a of this.actors.values()) { this.stage.scene.remove(a.fig.root); a.fig.dispose(); }
     this.actors.clear();
@@ -124,7 +127,14 @@ export class Board {
   at(x: number, y: number): THREE.Vector3 { return new THREE.Vector3(x, floorY(this.map, x, y), y); }
   screen(a: Actor, up = 0): { x: number; y: number } { return this.stage.project(a.x, a.h + a.fig.tall + up, a.y); }
 
+  /** Time stands still for a blink when a blow lands. */
+  private freeze = 0;
+  /** The world slows for the blow that ends a battle. */
+  slow = 0;
+  /** What the hand feels, where a phone can buzz. */
+  buzz: (ms: number) => void = () => {};
   update(dt: number): void {
+    if (this.freeze > 0) { this.freeze -= dt; dt *= 0.08; }
     for (const a of this.actors.values()) {
       a.fig.update(dt);
       this.put(a);
@@ -175,7 +185,7 @@ export class Board {
       }
       a.x = p.x; a.y = p.y; a.h = h1;
       if (up) { a.fig.play('walk'); this.fx.puff(this.at(p.x, p.y), 3); }
-      this.sfx(up ? 'land' : 'step', this.pan(a));
+      this.sfx(up ? 'land' : `step${SURFACE[this.map.terr[Math.round(p.y) * this.map.w + Math.round(p.x)]] ?? ''}`, this.pan(a));
     }
     a.fig.play('idle'); a.fig.anim = a.fig.hold;
   }
@@ -226,6 +236,8 @@ export class Board {
           if (ab.special === 'vault') break;
           this.stage.look((a.x + e.x) / 2, (a.y + e.y) / 2);
           if (e.x !== Math.round(a.x) || e.y !== Math.round(a.y)) a.fig.face(dirTo(a.x, a.y, e.x, e.y));
+          const spell = !!ab.charge || ab.anim === 'cast';
+          if (spell) this.stage.dimTo = big(ab.fx) ? 1 : 0.4;
           if (e.ability !== 'attack') { this.note(ab.name, a); await this.wait(0.34); } else await this.wait(0.12);
           a.fig.hold = a.unit ? this.holdOf(a.unit) : 'idle';
           const beast = !['human', 'hollow', 'ismene'].includes(a.fig.look.body);
@@ -244,6 +256,7 @@ export class Board {
           const d = this.fx.play(fx, from, to, area);
           this.sfx(`fx_${fx}`, this.pan({ x: e.x, y: e.y }));
           if (d) await this.wait(d);
+          if (spell && big(ab.fx)) this.stage.kick = Math.max(this.stage.kick, 0.5);
           break;
         }
         case 'land': {
@@ -265,10 +278,16 @@ export class Board {
           this.num(a, e.crit ? `${e.n}!` : String(e.n), c, e.crit ? 34 : 26);
           a.fig.flash(e.dot ? STATUS[e.dot].color : '#ffffff', e.crit ? 1 : 0.8);
           if (!a.fig.down) a.fig.play('hurt');
-          if (!e.dot) this.fx.hit(new THREE.Vector3(a.x, a.h, a.y), e.crit);
+          if (!e.dot) {
+            this.fx.hit(new THREE.Vector3(a.x, a.h, a.y), e.crit);
+            this.freeze = e.crit || e.ko ? 0.09 : 0.04;
+            if (e.crit || e.ko) this.stage.kick = Math.max(this.stage.kick, e.ko && e.crit ? 1 : 0.7);
+            if (a.team === 0 || e.crit) this.buzz(e.crit || e.ko ? 45 : 18);
+          }
           this.sfx(e.crit ? 'crit' : e.dot ? 'dot' : 'hit', this.pan(a));
           if (a.unit) { a.fig.weak = !e.ko && a.hp > 0 && a.hp < a.max * 0.25; }
-          if (e.ko) { a.fig.hold = 'idle'; a.fig.down = true; this.sfx('fall', this.pan(a)); await this.wait(0.42); } else await this.wait(next(evs, i, 'dmg') ? 0.13 : 0.26);
+          if (e.ko) { if (this.battle?.over && !evs.slice(i + 1).some((q) => q.t === 'dmg')) { this.slow = 1; this.stage.kick = 1.6; this.stage.look(a.x, a.y); }
+            a.fig.hold = 'idle'; a.fig.down = true; this.sfx('fall', this.pan(a)); await this.wait(0.42); } else await this.wait(next(evs, i, 'dmg') ? 0.13 : 0.26);
           break;
         }
         case 'heal': {
@@ -325,6 +344,7 @@ export class Board {
         case 'over': await this.wait(0.5); break;
       }
     }
+    this.stage.dimTo = 0;
     await this.wait(0.12);
     this.resync();
   }
@@ -404,6 +424,16 @@ export function bubble(ui: Gui, text: string, x: number, y: number, alpha = 1): 
   ui.text(text, x, y - 8, { size: 15, weight: 700, align: 'center', color: '#2a1d28', shadow: false });
   g.restore();
 }
+const SURFACE: Partial<Record<Terrain, string>> = { wood: '_wood', roof: '_wood', stone: '_stone', rock: '_stone', tile: '_stone', road: '_stone', water: '_wet', marsh: '_wet', deep: '_wet', snow: '_snow', ice: '_snow', ash: '_snow' };
+function placeSounds(m: BattleMap, sky: Sky): string[] {
+  const out: Record<Sky, string[]> = { day: ['breeze', 'birds'], dawn: ['breeze', 'birds'], dusk: ['breeze', 'crickets'], night: ['crickets'], fog: ['breeze', 'frogs', 'drips'], snow: ['gale'], storm: ['gale'], indoor: ['hum'], forge: ['rumble', 'fire'], crypt: ['hum', 'drips'], ember: ['fire', 'breeze'], lamp: ['hum', 'gale'] };
+  const l = [...out[sky]], has = (...t: Terrain[]) => m.terr.filter((q) => t.includes(q)).length;
+  if (m.rain) l.push('rain');
+  if (has('deep') > 14) l.push('sea'); else if (has('water', 'deep') > 3 && sky !== 'snow') l.push('river');
+  if (m.props.some((p) => p.k === 'brazier' || p.k === 'stack') && !l.includes('fire')) l.push('fire');
+  return l;
+}
+const big = (fx: string) => /3$|2$|quake|moon|beam|darkbig|wave/.test(fx);
 const next = (e: Ev[], i: number, t: Ev['t']) => e[i + 1]?.t === t;
 export function castColor(id: string): string {
   const a = ability(id);

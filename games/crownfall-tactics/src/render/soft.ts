@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Stage } from './stage';
+import { CLOUDS, MIST, VH, VW, vista } from './vista';
 
 // Draws the same scene without a graphics card, for browsers that have WebGL switched off.
 // It is a small z-buffer rasteriser. The camera is flat-on, so every value across a triangle is a straight line.
@@ -262,7 +263,9 @@ export class Soft {
     }
     for (const [from, to, step] of [[low, low2, 3], [low2, low, lw * 3]] as const) for (let i = 0; i < low.length; i++) { let v = from[i] * 0.3; for (const [d, f] of [[1, 0.22], [2, 0.13]]) v += ((from[i - d * step] ?? 0) + (from[i + d * step] ?? 0)) * f; to[i] = v; }
 
-    const top = new THREE.Color(m.top), bot = new THREE.Color(m.low), hz = m.haze ? new THREE.Color(m.haze) : null, sc = s.yaw * 0.6;
+    const top = new THREE.Color(m.top), bot = new THREE.Color(m.low), hz = m.haze ? new THREE.Color(m.haze) : null, sc = s.yaw / (Math.PI * 2), vis = vista(s.sky), cloud = CLOUDS[s.sky] ?? 0, mist = MIST[s.sky] ?? 0, dim = s.dim;
+    const I = new THREE.Matrix4().multiplyMatrices(s.camera.matrixWorld, s.camera.projectionMatrixInverse).elements, depth = s.camera.far, asp = W / H;
+    const tone = [0, 1, 2].map((l) => { const a = 0.55 + l * 0.1, q = 0.98 - l * 0.17; return [(bot.r + (top.r - bot.r) * a) * q, (bot.g + (top.g - bot.g) * a) * q, (bot.b + (top.b - bot.b) * a) * q]; });
     const [lr, lg, lb] = m.lift.map((v) => v * 0.35), [gr, gg, gb] = m.gain, dark = 1 - Math.max(s.fade, s.dark), fl = s.flash;
     for (let y = 0; y < H; y++) {
       const v = 1 - (y + 0.5) / H, qy = v - 0.5;
@@ -270,11 +273,24 @@ export class Soft {
         const j = y * W + x, k = j * 3, u = (x + 0.5) / W, d = z[j];
         let r = rgb[k], g = rgb[k + 1], b = rgb[k + 2];
         if (d > 1e8) {
-          let f = v + (wob((u * 3 + t * 0.02 + sc) * 4, v * 28) - 0.5) * 0.22;
+          let f = v + (wob((u * 3 + t * 0.02 + sc * 3.8) * 4, v * 28) - 0.5) * 0.22;
           f = Math.min(1, Math.max(0, (Math.floor(f * 14 + (((x * 7 + y * 13) % 16) / 16) * 0.9) / 14 - 0.05) / 0.9)); f = f * f * (3 - 2 * f);
-          r += bot.r + (top.r - bot.r) * f; g += bot.g + (top.g - bot.g) * f; b += bot.b + (top.b - bot.b) * f;
-          if (m.stars) { const h = Math.sin((x + Math.floor(sc * 200)) * 41.3 + y * 289.1) * 43758.5453; if (h - Math.floor(h) > 0.9985) { r += 0.5 * v; g += 0.52 * v; b += 0.6 * v; } }
+          let br = bot.r + (top.r - bot.r) * f, bg = bot.g + (top.g - bot.g) * f, bb = bot.b + (top.b - bot.b) * f;
+          const vy = Math.min(VH - 1, Math.floor((v * 0.94 + 0.03) * VH)) * VW;
+          for (let l = 0; l < 3; l++) {
+            const vx = sc * (1 + l * 0.35) + u * asp * (0.2 + l * 0.03) + 0.31 * l, k2 = (vy + Math.floor((vx - Math.floor(vx)) * VW)) * 4, on = vis[k2 + l] / 255;
+            if (!on) continue;
+            let e = Math.min(1, Math.max(0, (0.75 - l * 0.12 - v) / (0.65 - l * 0.12))); e = e * e * (3 - 2 * e) * 0.75;
+            const T = tone[l], q = on * 0.92, w = l ? ((l === 1 ? 1 - vis[k2 + 2] / 255 : 1) * vis[k2 + 3] / 255) * (m.stars ? 0.9 : 0.45) : 0;
+            br += (T[0] + (bot.r - T[0]) * e - br) * q + w; bg += (T[1] + (bot.g - T[1]) * e - bg) * q + w * 0.68; bb += (T[2] + (bot.b - T[2]) * e - bb) * q + w * 0.3;
+          }
+          r += br; g += bg; b += bb;
+          if (m.stars) { const h = Math.sin((x + Math.floor(sc * 760)) * 41.3 + y * 289.1) * 43758.5453; if (h - Math.floor(h) > 0.9985) { r += 0.5 * v; g += 0.52 * v; b += 0.6 * v; } }
         } else {
+          const nx = u * 2 - 1, ny = v * 2 - 1, nz = (d / depth) * 2 - 1;
+          const wx = I[0] * nx + I[4] * ny + I[8] * nz + I[12], wy = I[1] * nx + I[5] * ny + I[9] * nz + I[13], wz = I[2] * nx + I[6] * ny + I[10] * nz + I[14];
+          if (cloud) { let q = Math.min(1, Math.max(0, (wob((wx * 0.2 + t * 0.11) * 4 + 640, (wz * 0.2 + t * 0.05) * 4 + 640) - 0.42) / 0.2)); q = 1 - cloud * q; r *= q; g *= q; b *= q; }
+          if (mist) { const k2 = wob((wx * 0.45 + t * 0.13) * 4 + 640, (wz * 0.45 + t * 0.06) * 4 + 640); const q = Math.min(0.55, Math.max(0, mist * Math.min(1, Math.max(0, (1.5 - wy + k2 * 0.9) / 1.7)) * (0.35 + k2))); r += (bot.r * 0.8 + top.r * 0.25 - r) * q; g += (bot.g * 0.8 + top.g * 0.25 - g) * q; b += (bot.b * 0.8 + top.b * 0.25 - b) * q; }
           const a = z[x ? j - 1 : j], c = z[x < W - 1 ? j + 1 : j], e = z[y ? j - W : j], f = z[y < H - 1 ? j + W : j];
           const far = Math.min(90, Math.max(a, c, e, f)) - d, con = Math.max(Math.min(180, a + c) - 2 * d, Math.min(180, e + f) - 2 * d);
           const ink = Math.min(1, Math.max(0, (far - 0.35) / 0.25)) * 0.85;
@@ -282,6 +298,7 @@ export class Soft {
           r *= 1 - ink * 0.8; g *= 1 - ink * 0.83; b *= 1 - ink * 0.74;
           if (hz) { const n = 0.07 + 0.24 * Math.min(1, Math.max(0, (wob((u * 3 + t * 0.05) * 4, v * 24) - 0.35) / 0.45)); r += (hz.r - r) * n; g += (hz.g - g) * n; b += (hz.b - b) * n; }
         }
+        if (dim > 0.01) { const q = 1 - dim * 0.62 * (1 - Math.min(1, Math.max(0, (Math.max(r, g, b) - 0.75) / 0.6))); r *= q; g *= q; b *= q; }
         const gk = (Math.min(lh - 1, y >> 2) * lw + Math.min(lw - 1, x >> 2)) * 3;
         r = (r + low[gk] * m.bloom) * gr + lr; g = (g + low[gk + 1] * m.bloom) * gg + lg; b = (b + low[gk + 2] * m.bloom) * gb + lb;
         const lum = r * 0.3 + g * 0.59 + b * 0.11;
