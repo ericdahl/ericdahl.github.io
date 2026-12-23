@@ -290,7 +290,7 @@ export class Soft {
           const nx = u * 2 - 1, ny = v * 2 - 1, nz = (d / depth) * 2 - 1;
           const wx = I[0] * nx + I[4] * ny + I[8] * nz + I[12], wy = I[1] * nx + I[5] * ny + I[9] * nz + I[13], wz = I[2] * nx + I[6] * ny + I[10] * nz + I[14];
           if (cloud) { let q = Math.min(1, Math.max(0, (wob((wx * 0.2 + t * 0.11) * 4 + 640, (wz * 0.2 + t * 0.05) * 4 + 640) - 0.42) / 0.2)); q = 1 - cloud * q; r *= q; g *= q; b *= q; }
-          if (wy < -0.12) { const f = Math.min(1, Math.max(0, (v - 0.05) / 0.9)), e = f * f * (3 - 2 * f), q = Math.min(1, (-0.12 - wy) / 1.05) * 0.8; r += (bot.r + (top.r - bot.r) * e - r) * q; g += (bot.g + (top.g - bot.g) * e - g) * q; b += (bot.b + (top.b - bot.b) * e - b) * q; }
+          if (wy < -0.12) { const f = Math.min(1, Math.max(0, (v - 0.05) / 0.9)), e = f * f * (3 - 2 * f), q = Math.min(1, (-0.12 - wy) / 0.95); r += (bot.r + (top.r - bot.r) * e - r) * q; g += (bot.g + (top.g - bot.g) * e - g) * q; b += (bot.b + (top.b - bot.b) * e - b) * q; }
           if (mist) { const k2 = wob((wx * 0.45 + t * 0.13) * 4 + 640, (wz * 0.45 + t * 0.06) * 4 + 640); const q = Math.min(0.55, Math.max(0, mist * Math.min(1, Math.max(0, (1.5 - wy + k2 * 0.9) / 1.7)) * (0.35 + k2))); r += (bot.r * 0.8 + top.r * 0.25 - r) * q; g += (bot.g * 0.8 + top.g * 0.25 - g) * q; b += (bot.b * 0.8 + top.b * 0.25 - b) * q; }
           const a = z[x ? j - 1 : j], c = z[x < W - 1 ? j + 1 : j], e = z[y ? j - W : j], f = z[y < H - 1 ? j + W : j];
           const far = Math.min(90, Math.max(a, c, e, f)) - d, con = Math.max(Math.min(180, a + c) - 2 * d, Math.min(180, e + f) - 2 * d);

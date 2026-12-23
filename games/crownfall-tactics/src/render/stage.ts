@@ -367,7 +367,7 @@ void main() {
     if (haze.a > 0.5) c = mix(c, haze.rgb, 0.07 + 0.24 * smoothstep(0.35, 0.8, n(uv * vec2(3.0, 6.0) + vec2(t * 0.05, t * 0.01))));
   }
   // The cut edge of the land sinks into the air below it
-  if (!sky) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; c = mix(c, air, clamp((-0.12 - wp.y) / 1.05, 0.0, 1.0) * 0.8); }
+  if (!sky) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; c = mix(c, air, clamp((-0.12 - wp.y) / 0.95, 0.0, 1.0)); }
   if (!sky && mist > 0.0) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; float k = n(wp.xz * 0.45 + vec2(t * 0.13, t * 0.06)) * 0.6 + n(wp.xz * 1.1 - vec2(t * 0.09, 0.0)) * 0.4; c = mix(c, mix(low, top, 0.25) * 1.05, clamp(mist * smoothstep(1.5, -0.2, wp.y - k * 0.9) * (0.35 + k), 0.0, 0.55)); }
   // A spell draws the light out of everything that is not burning
   c *= 1.0 - dim * 0.62 * (1.0 - smoothstep(0.75, 1.35, max(c.r, max(c.g, c.b))));
