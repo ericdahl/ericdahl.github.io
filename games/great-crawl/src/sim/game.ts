@@ -5,6 +5,7 @@ import { FIRSTS, MILES, PIECE, RECIPES, TRADES, growth, type Cost, type MileId, 
 import { CHAT, STEPS, TALK, type Who } from './story';
 import { stepFoes, stepCat, stepGus, newCat, newGus, type Cat, type Foe, type Gus } from './beasts';
 import { pieceSolids, stepFort } from './fort';
+import { layNotes, oldOne, startSeek, stepExtra, heed, wishText, goal, task, type Lull, type Wish } from './extra';
 
 export interface Built { n: number; id: PieceId; x: number; y: number; z: number; rot: number; hp: number; t: number; full?: number }
 export interface Save {
@@ -12,16 +13,17 @@ export interface Save {
   calm: number; tummy: number; inv: Record<Res, number>; yarn: number; tools: ToolId[]; miles: Partial<Record<MileId, number>>;
   grow: number; lvl: number; pts: number; step: number; n: number; flags: Record<string, number>; built: Built[]; socks: number[]; firsts: Record<string, number>;
   outfit: string; hair: number; skin: number; rooms: RoomId[]; played: number; bonks: number; next: number; toss: 'pom' | 'yarn';
+  wishes: Wish[]; wished: number; stamps: number; found: number; notes: number[]; best: { gus?: number };
 }
 export interface Input { x: number; z: number; jump: boolean; jumpHeld: boolean; act: boolean; actHeld: boolean; roll: boolean; peek: boolean; giggle: boolean; toss: boolean; scoot: boolean; eat: boolean }
 export const NOTHING: Input = { x: 0, z: 0, jump: false, jumpHeld: false, act: false, actHeld: false, roll: false, peek: false, giggle: false, toss: false, scoot: false, eat: false };
-export interface Loose { n: number; k: Res | 'sock' | 'star' | 'bundle'; x: number; y: number; z: number; vx: number; vy: number; vz: number; rest: boolean; age: number; amount: number; sock?: number; cost?: Cost; pull?: boolean }
+export interface Loose { n: number; k: Res | 'sock' | 'star' | 'bundle' | 'note'; x: number; y: number; z: number; vx: number; vy: number; vz: number; rest: boolean; age: number; amount: number; sock?: number; cost?: Cost; pull?: boolean }
 export type NodeKind = 'tuft' | 'crayon' | 'stack' | 'mound' | 'clump';
 export interface Node { n: number; k: NodeKind; x: number; y: number; z: number; yaw: number; hp: number; size: number; hit: number; gone: boolean; solid?: Solid; col: number }
 export interface Shot { k: 'pom' | 'yarn'; x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; mine: boolean; hit?: boolean }
 export type Pose = 'crawl' | 'air' | 'climb' | 'roll' | 'peek' | 'ride' | 'tug' | 'nap' | 'cry' | 'glide' | 'cheer';
 export interface Player extends Body { yaw: number; vx: number; vz: number; pose: Pose; energy: number; tired: boolean; rollT: number; swing: number; swingN: number; giggleT: number; safe: { x: number; y: number; z: number }; inv: number; since: number; climb: Solid | null; spring: number; boing: boolean; hops: number; t: number; tug: number; regen: number; moved: number; noise: number; air: number }
-export interface Ev { t: string; x?: number; y?: number; z?: number; n?: number; s?: string }
+export interface Ev { t: string; x?: number; y?: number; z?: number; n?: number; s?: string; sub?: string }
 export interface Hint { verb: string; what: string; run: () => void; x: number; y: number; z: number; hold?: boolean }
 
 const HOUR = 25; // seconds in one hour of the day
@@ -29,6 +31,7 @@ export const NIGHT = 20.5, DAWN = 6;
 export const newSave = (mode: Save['mode'] = 'explorer'): Save => ({
   v: 1, mode, day: 1, time: 8, x: 36, y: 0, z: 33, yaw: 0.5, calm: 8, tummy: 80, inv: { fluff: 0, strand: 0, block: 0, stick: 0, button: 0, crumb: 0, spark: 0, loop: 2 }, yarn: 0, tools: [], miles: {},
   grow: 0, lvl: 1, pts: 0, step: 0, n: 0, flags: {}, built: [], socks: [], firsts: {}, outfit: 'sleep', hair: 1, skin: 1, rooms: [], played: 0, bonks: 0, next: 1, toss: 'pom',
+  wishes: [], wished: 0, stamps: 0, found: 0, notes: [], best: {},
 });
 
 export class Game {
@@ -48,8 +51,13 @@ export class Game {
   cryT = 0; napT = 0;
   cookie = { x: 0, y: 0, z: 0, push: 0, st: 0, t: 0 }; // 0 on the table, 1 falling, 2 carried off
   raided = 0; raidT = 4; helpT = 0;
+  seek: { x: number; y: number; z: number; clue: string; t: number } | null = null;
+  race: { i: number; t: number; armed: boolean } | null = null;
+  lull: Lull | null = null; elder: { x: number; y: number; z: number } | null = null;
+  nudgeT = 0; nudgeFor = -1; nudges = 0;
 
   constructor(s: Save, festive = false) {
+    for (const [k, v] of Object.entries(newSave())) (s as unknown as Record<string, unknown>)[k] ??= v; // saves from before these were added
     this.s = s; this.h = new House(festive); this.w = this.h.world; this.rnd = rng(s.day * 977 + 5);
     this.p = { x: s.x, y: s.y, z: s.z, r: 0.75, h: 1.5, vy: 0, grounded: true, on: null, yaw: s.yaw, vx: 0, vz: 0, pose: 'crawl', energy: 100, tired: false, rollT: 0, swing: 0, swingN: 0, giggleT: 0, safe: { x: s.x, y: s.y, z: s.z }, inv: 0, since: 99, climb: null, spring: 0, boing: false, hops: 0, t: 0, tug: 0, regen: 0, moved: 0, noise: 0, air: 0 };
     this.room = roomAt(s.x, s.z); this.cat = newCat(this); this.gus = newGus(this);
@@ -63,11 +71,17 @@ export class Game {
     if (s.step === 20) this.dropStar5(280, 60);
     if (s.step === 23) s.step = 22; // the long night starts over
     if (s.step === 8) this.firstRound(); // so does Gus
+    if (s.step > 23) this.settle(); if (s.step > 24) layNotes(this);
     this.w.waterAt(s.x, s.z) && this.place(this.home());
   }
 
   // ---- small helpers
-  emit(t: string, x = this.p.x, y = this.p.y, z = this.p.z, n?: number, s?: string): void { this.ev.push({ t, x, y, z, n, s }); }
+  emit(t: string, x = this.p.x, y = this.p.y, z = this.p.z, n?: number, s?: string): void { const e: Ev = { t, x, y, z, n, s }; this.ev.push(e); if (this.s.wishes.length) heed(this, e); }
+  /** A line on the screen, and a sound to go with it. */
+  toast(s: string, sub?: string, sound?: string): void { this.ev.push({ t: 'toast', s, sub }); if (sound) this.ev.push({ t: 'sound', s: sound }); }
+  /** What the card says, and where the light stands. */
+  task(): string { return task(this); }
+  goal(): { x: number; y: number; z: number } | null { return goal(this); }
   mile(id: MileId): number { return this.s.miles[id] ?? 0; }
   has(t: ToolId): boolean { return this.s.tools.includes(t); }
   get maxCalm(): number { return 8 + this.mile('heart') * 2 + this.cozy().tier * 2; }
@@ -86,7 +100,7 @@ export class Game {
   standAt(): Built | null { return this.s.built.find((b) => b.id === 'stand') ?? null; }
   home(): { x: number; y: number; z: number } { const n = this.nest(); return n ? { x: n.x, y: n.y + 0.9, z: n.z } : { ...this.h.spots.start }; }
   place(o: { x: number; y: number; z: number }): void { const p = this.p; p.x = o.x; p.y = o.y; p.z = o.z; p.vx = p.vy = p.vz = 0; p.climb = null; p.grounded = false; p.safe = { x: o.x, y: o.y, z: o.z }; }
-  nearFoe(): Foe | null { let b: Foe | null = null, bd = 1e9; for (const f of this.foes) { const d = dist(f.x, f.z, this.p.x, this.p.z); if (d < bd && !f.pet && f.st !== 'dizzy') { bd = d; b = f; } } return b; }
+  nearFoe(): Foe | null { let b: Foe | null = null, bd = 1e9; for (const f of this.foes) { const d = dist(f.x, f.z, this.p.x, this.p.z); if (d < bd && !f.pet && !f.calm && f.st !== 'dizzy') { bd = d; b = f; } } return b; }
   cozy(): { score: number; tier: number; name: string } {
     const n = this.nest(); if (!n) return { score: 0, tier: 0, name: 'No fort yet' };
     if (this.cozyFor === this.s.built.length + this.s.next * 1000) return this.cozyMemo;
@@ -128,14 +142,31 @@ export class Game {
     if (k === 20) this.say('gusoff');
     if (k === 21) this.say('star5');
     if (k === 22) this.say('stand');
+    if (k === 24) this.settle();
+    if (k === 25 || k === 26 || k === 27 || k === 28) layNotes(this);
+    if (k === 26) this.say('notes');
+    if (k === 28) { this.say('lullend'); this.first('lullaby'); this.give({ spark: 5, loop: 5, button: 10 }); this.emit('sunrise', this.p.x, 3, this.p.z); }
     this.emit('save');
   }
   /** Three bunnies to practise on. */
   private firstBunnies(): void { while (this.foes.filter((f) => !f.pet && dist(f.x, f.z, 58, 58) < 50).length < 3) this.foe('bunny', 62 + this.rnd() * 14, 44 + this.rnd() * 30); }
   /** Gus sets off down the hall for the first time. */
   private firstRound(): void { this.gus.st = 'patrol'; this.gus.i = 0; this.gus.scripted = true; this.emit('rumble'); }
+  /** Grandfather Dust finds a corner of the laundry to be soft in. */
+  private settle(): void {
+    if (this.elder || !this.s.flags.clean) return; const q = this.freeNear(296, 88, 5.5) ?? { x: 296, y: 0, z: 88 }; this.elder = q; this.w.add(solid('cyl', q.x, 0, q.z, 8, 7, 8, 0, { bounce: 21 }));
+    const f = this.foe('dust', q.x, q.z); f.calm = true; f.white = true; f.yaw = Math.PI;
+  }
   chat(who: Who): void {
     const k = this.s.step;
+    if (who === 'moss' && k === 24) return this.say('lull', () => this.advance());
+    if (who === 'dust') return k === 26 ? this.say('dusthello', () => this.advance(), who) : this.say('dustchat', undefined, who);
+    if (who === 'flop' && k > 11 && this.nest() && !this.hold) return this.say(this.s.found % 2 ? 'seek2' : 'seek1', () => startSeek(this), who);
+    if (who === 'moss' && k > 0) {
+      const tip = STEPS[k].tip, L = CHAT.moss, w = this.s.wishes.filter((q) => !q.done), lines: [Who, string][] = []; if (tip) lines.push([who, tip]);
+      if (w.length) lines.push([who, `If you have a moment today, ${w.length > 1 ? 'I have some small wishes' : 'there is one small wish left'}. ${w.map((q) => wishText(q)).join('. ')}.`]); else if (this.s.wishes.length) lines.push([who, 'Every wish granted, and it is not even bedtime. More tomorrow.']);
+      lines.push([who, L[Math.floor(this.rnd() * L.length)]]); this.talk = { who, lines, i: 0 }; this.emit('talk', 0, 0, 0, 0, who); return;
+    }
     if (who === 'moss' && k === 0) return this.say('hello', () => this.advance());
     if (who === 'flop' && k === 10) { if (this.foes.some((f) => f.guard && f.st !== 'dizzy')) { this.talk = { who, lines: [[who, 'Bunnies first! Chat after!']], i: 0 }; return; } return this.say('flop', () => this.advance(), who); }
     if (who === 'six' && k === 12) return this.say('six', () => this.advance(), who);
@@ -149,6 +180,8 @@ export class Game {
     const sp = this.h.spots, n = this.nest(), k = this.s.step;
     const by = (dx: number, dz: number) => { const g = this.w.ground(n!.x + dx, n!.z + dz, 0.5, n!.y + 1.2); return { x: n!.x + dx, y: g.y, z: n!.z + dz, yaw: Math.atan2(-dx, -dz) }; };
     if (who === 'moss') return n && k > 6 ? by(-3.6, 2.6) : { ...sp.moss, yaw: Math.atan2(sp.start.x - sp.moss.x, sp.start.z - sp.moss.z) };
+    if (who === 'flop' && this.seek) return { ...this.seek, yaw: 0 };
+    if (who === 'dust') { const o = oldOne(this); return o ? { ...o, yaw: Math.PI } : null; }
     if (who === 'flop') return n && k > 11 ? by(3.6, 2.4) : { ...sp.flop, yaw: Math.PI };
     if (who === 'six') return { ...sp.six, yaw: -1.6 };
     if (who === 'squeak') return { x: this.duck.x, y: -0.5, z: this.duck.z, yaw: this.duck.yaw };
@@ -161,7 +194,7 @@ export class Game {
     this.loose.push(l); return l;
   }
   starAt(spot: string): void { const q = this.h.spots[spot]; this.put('star', q.x, q.y + 0.2, q.z); }
-  dropStar5(x: number, z: number): void { this.star5 = this.put('star', x, 0.2, z); }
+  dropStar5(x: number, z: number): void { const q = this.freeNear(clamp(x, 226, 324), clamp(z, 30, 102), 1.5); this.star5 = this.put('star', q?.x ?? x, 0.2, q?.z ?? z); }
   private scatterIn(id: RoomId, r: Rng): void {
     const R = this.h.rugs, room = roomFor(id), W = room.x1 - room.x0, D = room.z1 - room.z0;
     const spot = (rad: number, m = 5): { x: number; z: number } | null => { for (let i = 0; i < 30; i++) { const x = room.x0 + m + r() * (W - 2 * m), z = room.z0 + m + r() * (D - 2 * m); if (this.h.free(x, z, rad) && dist(x, z, this.h.spots.moss.x, this.h.spots.moss.z) > 6 && dist(x, z, 34, 30) > 11 && !this.s.built.some((b) => dist(b.x, b.z, x, z) < 5)) return { x, z }; } return null; };
@@ -188,14 +221,14 @@ export class Game {
   }
   scatter(): void {
     for (const n of this.nodes) if (n.solid) this.w.remove(n.solid);
-    this.nodes = []; this.loose = this.loose.filter((l) => l.k === 'star' || l.k === 'bundle');
+    this.nodes = []; this.loose = this.loose.filter((l) => l.k === 'star' || l.k === 'bundle' || l.k === 'note');
     const r = rng(this.s.day * 7919 + 11);
     for (const id of ['nursery', 'hall', 'living', 'kitchen', 'laundry', 'bath'] as RoomId[]) this.scatterIn(id, r);
     this.h.socks.forEach((q, i) => { if (!this.s.socks.includes(i)) this.put('sock', q.x, q.y, q.z).sock = i; });
     for (const b of this.s.built) if (b.id === 'bowl') b.full = 3;
     // Dust bunnies at home
-    this.foes = this.foes.filter((f) => f.pet);
-    if (this.s.flags.pet && !this.foes.length) this.foe('bunny', this.p.x + 2, this.p.z + 2).pet = true;
+    this.foes = this.foes.filter((f) => f.pet || f.calm);
+    if (this.s.flags.pet && !this.foes.some((f) => f.pet)) this.foe('bunny', this.p.x + 2, this.p.z + 2).pet = true;
     if (this.s.step >= 4) this.populate(); else if (this.s.step === 3) this.firstBunnies();
   }
   populate(): void {
@@ -253,7 +286,7 @@ export class Game {
     if (this.talk || this.ending) return;
     const s = this.s; this.t += dt; s.played += dt;
     this.clock(dt); this.alex(dt, i); this.things(dt); this.fetch(dt); this.fly(dt);
-    stepFoes(this, dt); stepCat(this, dt); stepGus(this, dt, i); stepFort(this, dt);
+    stepFoes(this, dt); stepCat(this, dt); stepGus(this, dt, i); stepFort(this, dt); stepExtra(this, dt);
     if (this.hold) this.longNight(dt);
     const st = STEPS[s.step]; if (st.done?.(this) && !this.talk) this.advance();
     const rm = roomAt(this.p.x, this.p.z); if (rm !== this.room) { this.room = rm; this.emit('room', 0, 0, 0, s.rooms.includes(rm.id) ? 0 : 1, rm.name); } if (!s.rooms.includes(rm.id)) { s.rooms.push(rm.id); this.gain(20); }
@@ -361,7 +394,7 @@ export class Game {
   }
 
   /** Someone cross is within reach: the button bonks before it chats. */
-  private menaced(): boolean { return this.foes.some((f) => !f.pet && f.st !== 'dizzy' && f.st !== 'idle' && dist(f.x, f.z, this.p.x, this.p.z) < 3.4 + f.r && Math.abs(f.y - this.p.y) < 3); }
+  private menaced(): boolean { return this.foes.some((f) => !f.pet && !f.calm && f.st !== 'dizzy' && f.st !== 'idle' && dist(f.x, f.z, this.p.x, this.p.z) < 3.4 + f.r && Math.abs(f.y - this.p.y) < 3); }
 
   onRug(x: number, z: number): boolean { return this.h.rugs.some((r) => (r.round ? ((x - r.x) / r.hx) ** 2 + ((z - r.z) / r.hz) ** 2 < 1 : Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz)); }
 
@@ -370,7 +403,8 @@ export class Game {
     const p = this.p, s = this.s; let best: Hint | null = null, bd = 1e9;
     const at = (o: { x: number; y: number; z: number } | null, r: number, verb: string, what: string, run: () => void, hold = false) => { if (!o || Math.abs(o.y - p.y) > 3.5) return; const d = dist(o.x, o.z, p.x, p.z); if (d < r && d < bd) { bd = d; best = { verb, what, run, x: o.x, y: o.y, z: o.z, hold }; } };
     if (this.duck.on || this.gus.ride) return null;
-    for (const w of ['moss', 'flop', 'six'] as Who[]) at(this.friend(w), 3.6, w === 'six' && s.step > 14 ? 'Trade with' : 'Talk to', { moss: 'Moss', flop: 'Flop', six: 'the Quartermaster' }[w as 'moss'], () => this.chat(w));
+    at(this.friend('dust'), 8, 'Talk to', 'Grandfather Dust', () => this.chat('dust'));
+    for (const w of ['moss', 'flop', 'six'] as Who[]) if (!(w === 'flop' && this.seek)) at(this.friend(w), 3.6, w === 'six' && s.step > 14 ? 'Trade with' : w === 'flop' && s.step > 11 && this.nest() ? 'Play hide and seek with' : 'Talk to', { moss: 'Moss', flop: 'Flop', six: 'the Quartermaster' }[w as 'moss'], () => this.chat(w));
     at({ ...this.h.spots.snake }, 4, 'Listen to', 'the snake', () => (s.step === 7 && !s.flags.snake ? ((s.flags.snake = 1), this.say('snake')) : this.chat('snake')));
     const d = this.duck; if (s.step === 16) at({ x: d.x, y: 0, z: d.z }, 7.5, 'Talk to', 'the Commodore', () => this.chat('squeak')); else if (s.step > 16) at({ x: d.x, y: p.y, z: d.z }, 7.5, 'Climb on', 'the Commodore', () => { d.on = true; this.emit('quack'); this.first('boat'); });
     for (const b of s.built) {
@@ -417,14 +451,14 @@ export class Game {
     this.emit('break', n.x, n.y + 1, n.z, n.col, n.k);
   }
   hurtFoe(f: Foe, d: number, x: number, z: number, kick = 9): void {
-    if (f.st === 'gone') return;
+    if (f.st === 'gone') return; if (f.calm) { f.squash = 1; return; }
     const s = this.s;
     if (f.st === 'dizzy') { this.poof(f); return; }
     if (f.k === 'dust' && f.st !== 'puffed') d = Math.max(1, Math.floor(d / 3));
     f.hp -= d; f.squash = 1; f.cross = true; this.emit('bonk', f.x, f.y + f.h * 0.6, f.z, d);
     const q = dist(f.x, f.z, x, z) || 1; if (f.k !== 'dust') { f.vx = ((f.x - x) / q) * kick; f.vz = ((f.z - z) / q) * kick; f.vy = 4; f.grounded = false; f.st = 'stun'; f.t = 0.45; }
     if (f.loot) { for (let i = 0; i < f.loot; i++) this.put('fluff', f.x, f.y + 1, f.z, 1, 4); f.loot = 0; }
-    if (f.hp <= 0) { if (f.k === 'dust') { this.poof(f); return; } f.st = 'dizzy'; f.t = f.k === 'bunny' ? 3 : 1; s.bonks++; if (s.step === 3) s.n++; if (f.raid) this.raided++; this.first('bonk'); this.gain({ bunny: 6, lop: 18, fizz: 9, dust: 100 }[f.k]); }
+    if (f.hp <= 0) { if (f.k === 'dust') { this.poof(f); return; } f.st = 'dizzy'; f.t = f.k === 'bunny' ? 3 : 1; s.bonks++; this.emit('dizzy', f.x, f.y, f.z); if (s.step === 3) s.n++; if (f.raid) this.raided++; this.first('bonk'); this.gain({ bunny: 6, lop: 18, fizz: 9, dust: 100 }[f.k]); }
   }
   poof(f: Foe): void {
     if (f.st === 'gone') return; f.st = 'gone'; const many = f.k === 'lop' ? 7 : f.k === 'dust' ? 20 : 3;
@@ -433,7 +467,7 @@ export class Game {
   }
   private giggle(): void {
     const p = this.p, R = 11 + this.mile('laugh') * 4; p.giggleT = 12 - this.mile('laugh') * 2.5; this.emit('giggle', p.x, p.y + 1, p.z, R); this.first('giggle'); p.noise = 1;
-    for (const f of this.foes) if (!f.pet && dist(f.x, f.z, p.x, p.z) < R && Math.abs(f.y - p.y) < 6) { if (f.k === 'dust') { f.st = 'puffed'; f.t = 5; f.hp -= 3; } else { this.hurtFoe(f, 1 + this.mile('laugh'), p.x, p.z, 15); if (f.st === 'stun') f.t = 2.2; } }
+    for (const f of this.foes) if (!f.pet && !f.calm && dist(f.x, f.z, p.x, p.z) < R && Math.abs(f.y - p.y) < 6) { if (f.k === 'dust') { f.st = 'puffed'; f.t = 5; f.hp -= 3; } else { this.hurtFoe(f, 1 + this.mile('laugh'), p.x, p.z, 15); if (f.st === 'stun') f.t = 2.2; } }
     this.hearts(1);
   }
   toss(): void {
@@ -446,7 +480,7 @@ export class Game {
     p.swing = 0.35; let dx = Math.sin(p.yaw), dz = Math.cos(p.yaw), dy = yarn ? 0.35 : 0.12; const v = yarn ? 17 : 34;
     if (!yarn) { // help the aim along
       let best = 0.72; const aim = (x: number, y: number, z: number, max: number, ease = 0) => { const ex = x - p.x, ez = z - p.z, d = Math.hypot(ex, ez); if (d > max || d < 0.5) return; const c = (ex / d) * Math.sin(p.yaw) + (ez / d) * Math.cos(p.yaw) + ease; if (c > best) { best = c; dx = ex / d; dz = ez / d; dy = (y - p.y - 1.3) / d + (9 * d) / (2 * v * v); } };
-      for (const f of this.foes) if (!f.pet && f.st !== 'dizzy') aim(f.x, f.y + f.h * 0.5, f.z, 34); if (this.bubble && s.step === 17) { const b = this.h.spots.bubble; aim(b.x, b.y, b.z, 40, 0.5); }
+      for (const f of this.foes) if (!f.pet && !f.calm && f.st !== 'dizzy') aim(f.x, f.y + f.h * 0.5, f.z, 34); if (this.bubble && s.step === 17) { const b = this.h.spots.bubble; aim(b.x, b.y, b.z, 40, 0.5); }
     }
     this.shots.push({ k: yarn ? 'yarn' : 'pom', x: p.x + dx * 1.2, y: p.y + 1.3, z: p.z + dz * 1.2, vx: dx * v, vy: dy * v, vz: dz * v, age: 0, mine: true }); p.yaw = Math.atan2(dx, dz); this.emit('fling');
   }
@@ -476,12 +510,13 @@ export class Game {
         l.vy -= 24 * dt; l.x += l.vx * dt; l.y += l.vy * dt; l.z += l.vz * dt; const g = this.w.ground(l.x, l.z, 0.3, l.y + 0.8); if (l.y <= g.y) { l.y = g.y; if (l.vy < -5) { l.vy *= -0.4; l.vx *= 0.6; l.vz *= 0.6; } else { l.rest = true; l.vx = l.vz = l.vy = 0; } }
         const b = { x: l.x, y: l.y, z: l.z, r: 0.4, h: 0.6, vy: 0, grounded: false, on: null }; if (this.w.slide(b, 0, 0, 0.3)) { l.x = b.x; l.z = b.z; l.vx *= -0.3; l.vz *= -0.3; } const w = this.w.waterAt(l.x, l.z); if (w && l.y < w.y) { l.y = w.y; l.rest = true; }
       }
-      if (l.age < 0.45 || p.pose === 'cry' || p.pose === 'nap') continue;
-      const dy = l.y - p.y; let d = Math.hypot(l.x - p.x, l.z - p.z); const R = l.k === 'star' || l.k === 'sock' || l.k === 'bundle' ? 2.1 : reach;
-      if (pet && l.k !== 'sock' && l.k !== 'star' && l.k !== 'bundle' && Math.abs(l.y - pet.y) < 2 && dist(l.x, l.z, pet.x, pet.z) < 4.5) d = 0;
+      if (l.pull || l.age < 0.45 || p.pose === 'cry' || p.pose === 'nap') continue;
+      const dy = l.y - p.y; let d = Math.hypot(l.x - p.x, l.z - p.z); const R = l.k === 'star' || l.k === 'sock' || l.k === 'bundle' || l.k === 'note' ? 2.1 : reach;
+      if (pet && l.k !== 'sock' && l.k !== 'note' && l.k !== 'star' && l.k !== 'bundle' && Math.abs(l.y - pet.y) < 2 && dist(l.x, l.z, pet.x, pet.z) < 4.5) d = 0;
       if (d < R && dy > -1.6 && dy < 3.2) {
         taken = true; l.amount = 0;
         if (l.k === 'sock') { s.socks.push(l.sock!); this.emit('sock', l.x, l.y, l.z, s.socks.length); this.first('sock'); this.gain(15); }
+        else if (l.k === 'note') { s.notes.push(l.sock!); this.emit('chime', l.x, l.y + 1, l.z, l.sock); this.emit('chime', l.x, l.y + 1, l.z, 5); this.gain(20); if (s.notes.length < 6) this.toast(`Note ${s.notes.length} of 6`, 'It hums in your pocket'); this.emit('save'); }
         else if (l.k === 'star') this.takeStar();
         else if (l.k === 'bundle') { this.give(l.cost!); this.emit('bundle'); }
         else { s.inv[l.k]++; this.emit('pick', l.x, l.y, l.z, 1, l.k); this.gain(0.5); }
@@ -513,7 +548,7 @@ export class Game {
   }
 
   // ---- the long night
-  lightStar(): void { this.advance(); this.say('long'); this.hold = { t: 0, charge: 0, spawn: 2, old: 0, cavalry: 0 }; this.s.time = 21; this.foes = this.foes.filter((f) => f.pet); this.emit('long'); }
+  lightStar(): void { this.advance(); this.say('long'); this.hold = { t: 0, charge: 0, spawn: 2, old: 0, cavalry: 0 }; this.s.time = 21; this.foes = this.foes.filter((f) => f.pet || f.calm); this.emit('long'); }
   private longNight(dt: number): void {
     const h = this.hold!, st = this.standAt(); if (!st) return; h.t += dt;
     const near = dist(this.p.x, this.p.z, st.x, st.z) < 45; const boss = this.foes.find((f) => f.k === 'dust');

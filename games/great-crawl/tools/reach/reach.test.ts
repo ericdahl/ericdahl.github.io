@@ -3,6 +3,7 @@
 import { test } from 'vitest';
 import { writeFileSync } from 'fs';
 import { Game, NOTHING, newSave, type Input, type Player } from '../../src/sim/game';
+import { NOTES } from '../../src/sim/extra';
 
 const KEY = (x: number, y: number, z: number) => `${Math.floor(x / 3)},${Math.round(y / 1)},${Math.floor(z / 3)}`;
 export function explore(step: number, tools: string[], miles: object, from: { x: number; y: number; z: number }): { g: Game; cells: Map<string, Player>; back: Map<string, Set<string>>; ticks: number } {
@@ -23,6 +24,7 @@ test('reach', () => {
     const t = Date.now(), { g, cells, back, ticks } = explore(step, [...tools], miles, { x: 58, y: 0, z: 60 }), P = [...cells.values()];
     out.push(`== ${name}: ${cells.size} places, ${ticks} steps, ${Math.round((Date.now() - t) / 1000)} s`);
     g.h.socks.forEach((q, i) => { let b = 1e9, w: Player | null = null; for (const p of P) { const d = Math.hypot(p.x - q.x, p.z - q.z) + Math.max(0, Math.abs(p.y - q.y) - 1.4) * 2; if (d < b) { b = d; w = p; } } if (b > 3.4) out.push(`sock ${i} at ${q.x},${q.y.toFixed(1)},${q.z}: nearest place is ${b.toFixed(1)} away (${w!.x.toFixed(0)},${w!.y.toFixed(1)},${w!.z.toFixed(0)})`); });
+    NOTES.forEach((q, i) => { let b = 1e9; for (const p of P) b = Math.min(b, Math.hypot(p.x - q.x, p.z - q.z) + Math.max(0, Math.abs(p.y - q.y) - 1.4) * 2); if (b > 3.4) out.push(`note ${i} (${q.where}): nearest place is ${b.toFixed(1)} away`); });
     // What cannot get back to the start?
     const home = [...cells.keys()][0], ok = new Set([home]), q = [home]; while (q.length) for (const f of back.get(q.pop()!) ?? []) if (!ok.has(f)) { ok.add(f); q.push(f); }
     const lost = [...cells].filter(([k]) => !ok.has(k)); out.push(`no way home from ${lost.length}: ${lost.slice(0, 40).map(([k, p]) => `${k}@${p.x.toFixed(0)},${p.y.toFixed(1)},${p.z.toFixed(0)}`).join(' | ')}`);

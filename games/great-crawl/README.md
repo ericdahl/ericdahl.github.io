@@ -42,6 +42,7 @@ npm run build
 ```
 
 - `src/sim`: the rules, with no drawing. `house.ts` lays out every room as a list of parts that are both drawn and bumped into. `game.ts` is Alex and the world, `beasts.ts` the bunnies, cat and vacuum, `fort.ts` building, `story.ts` the steps and the talking, `data.ts` recipes, pieces and milestones.
+- `src/sim/extra.ts`: wishes, hide and seek, the grand tour, the lullaby, and what the card says. `npx vitest run --config tools/reach/vitest.config.ts` crawls everywhere with the real rules and lists what cannot be reached or left; run it after moving furniture.
 - `src/render`: shapes, one felt-like material, the rug, the figures, light, and the macro-lens blur.
 - `src/ui`, `src/audio`, `src/controls.ts`, `src/app.ts`: menus, the music box, input, and what ties it together.
 - `tests/bot.ts` and `tests/play.ts`: the test player. It presses the same buttons a person has.

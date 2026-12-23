@@ -71,6 +71,7 @@ export const FIRSTS: Record<string, string> = {
   peek: 'First peekaboo', climb: 'First big climb', glide: 'First flight', cookie: 'First cookie', giggle: 'First giggle', boat: 'First boat trip', splash: 'First bath by accident',
   sock: 'First odd sock', pet: 'First pet', night: 'First night in the fort', raid: 'First raid seen off', high: 'First time near the ceiling', ride: 'First drive', cry: 'First good cry',
   legend: 'First legendary fort', cat: 'First tickle of a cat', step: 'First step',
+  seek: 'First hide and seek', race: 'First grand tour', lullaby: 'First lullaby', wish: 'First wish granted',
 };
 
 export interface Outfit { id: string; name: string; socks: number; a: number; b: number; ears?: 'bear' | 'dino' | 'bee' | 'bunny' | 'fox' | 'helmet' | 'crown' | 'hood' }
