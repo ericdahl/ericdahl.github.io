@@ -4,7 +4,7 @@ import { JOBS, PASSIVES } from '../src/data/jobs';
 import { buildMap, MAPS } from '../src/data/maps';
 import { makeFoe } from '../src/data/people';
 import { autoplay } from '../src/sim/auto';
-import { createBattle, assess, round, walkable, moveTiles, useAbility, moveUnit, undoMove } from '../src/sim/battle';
+import { advance, createBattle, endTurn, assess, round, walkable, moveTiles, useAbility, moveUnit, undoMove } from '../src/sim/battle';
 import type { Unit } from '../src/sim/types';
 
 const map = (id: string) => buildMap(MAPS[id]);
@@ -71,6 +71,51 @@ describe('battle', () => {
     const back = assess(b, u, ABILITIES.attack, t);
     expect(back.dmg).toBeGreaterThan(front.dmg);
     expect(back.hit).toBeGreaterThan(front.hit);
+  });
+  it('sends people into the river, and off the edge for good', () => {
+    const b = skirmish(3, [['recruit'], ['recruit']]);
+    const [u, t] = b.units;
+    b.active = u.id; u.skills = ['barge'];
+    Object.assign(u, { x: 5, y: 6 }); Object.assign(t, { x: 4, y: 6 }); // the bridge; deep water to the west
+    expect(assess(b, u, ABILITIES.barge, t).notes.join()).toContain('Into the water');
+    for (let i = 0; i < 40 && t.hp === t.base.hp; i++) { u.acted = false; useAbility(b, u, 'barge', 4, 6); }
+    expect(t.hp).toBeLessThan(t.base.hp * 0.8);
+    expect(walkable(b.map, t.x, t.y, t)).toBe(true);
+    const c = skirmish(3, [['recruit'], ['recruit']], 'aqueduct');
+    const [p, q] = c.units;
+    c.active = p.id; p.skills = ['barge'];
+    Object.assign(p, { x: 4, y: 3 }); Object.assign(q, { x: 5, y: 3 });
+    for (let i = 0; i < 40 && !q.gone; i++) { p.acted = false; useAbility(c, p, 'barge', 5, 3); }
+    expect(q.gone).toBe(true);
+    expect(c.over).toBe('won');
+  });
+  it('lets the tide take the road, and never leaves anyone in it', () => {
+    const b = skirmish(5, [['recruit', 'recruit'], ['recruit']]);
+    b.hazards = [{ id: 'tide', kind: 'tide', sets: [[[4, 12], [5, 12], [6, 12], [7, 12]]], i: 0, next: 3, every: 2, once: true, pct: 20, terr: 'deep', name: 'x', warn: 'y' }];
+    const seen: string[] = [];
+    for (const u of b.units) u.ai = 'idle';
+    for (let i = 0; i < 60 && b.hazards.length; i++) { for (const e of advance(b)) if (e.t === 'hazard') seen.push(e.phase); if (b.active) endTurn(b, b.units.find((u) => u.id === b.active)!, 0); }
+    expect(seen).toEqual(['warn', 'hit']);
+    expect(b.map.terr[12 * b.map.w + 5]).toBe('deep');
+    for (const u of b.units) expect(walkable(b.map, u.x, u.y, u)).toBe(true);
+    expect(b.units.some((u) => u.hp < u.base.hp)).toBe(true);
+    expect(JSON.parse(JSON.stringify(b))).toEqual(b);
+  });
+  it('ends when the work is done, not when everyone is', () => {
+    const b = skirmish(5, [['recruit'], ['recruit']]);
+    const u = b.units[0];
+    b.goal = { t: 'touch', left: [[u.x, u.y]], n: 1, what: 'x', done: 'y' };
+    b.active = u.id;
+    endTurn(b, u, 0);
+    expect(b.over).toBe('won');
+  });
+  it('friends hit harder side by side', () => {
+    const b = skirmish(3, [['recruit', 'recruit'], ['recruit']]);
+    const [u, n, t] = b.units;
+    Object.assign(u, { x: 5, y: 10 }); Object.assign(n, { x: 6, y: 10 }); Object.assign(t, { x: 5, y: 9, dir: 0 });
+    const alone = assess(b, u, ABILITIES.attack, t).dmg;
+    u.bonds = [n.id];
+    expect(assess(b, u, ABILITIES.attack, t).dmg).toBeGreaterThan(alone);
   });
   it('takes a move back until something is done', () => {
     const b = skirmish(3, [['recruit'], ['recruit']]);

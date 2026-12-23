@@ -8,7 +8,8 @@ import { INK, type Gui, type Rect } from '../ui/gui';
 import { icon, iconOf } from '../ui/icons';
 import { abilityFoot, face } from '../ui/panels';
 import type { App, Screen } from './app';
-import { SLOTS, costOf, dismiss, dress, equip, jobsFor, learn, levelIn, missing, options, setJob, unlocked, type Save } from './company';
+import { talksFor, type FireTalk } from '../data/story/talks';
+import { SLOTS, costOf, dismiss, dress, equip, jobsFor, learn, levelIn, missing, options, setJob, suggest, unlocked, type Save } from './company';
 
 type Tab = 'kit' | 'learn' | 'habits' | 'jobs';
 const TABS: [Tab, string][] = [['kit', 'Gear'], ['learn', 'Learn'], ['habits', 'Loadout'], ['jobs', 'Jobs']];
@@ -35,7 +36,7 @@ export class Camp implements Screen {
   private sure = '';
   private scroll = 0;
 
-  constructor(private app: App, private s: Save, private done: () => void) {
+  constructor(private app: App, private s: Save, private done: () => void, private talk: (t: FireTalk) => void = () => {}) {
     this.who = s.chars[0].id;
     pitch(app, s);
     app.sound.music('camp');
@@ -80,9 +81,19 @@ export class Camp implements Screen {
       const tx = r.x + r.h * 0.84 + 10;
       ui.text(c.name, tx, r.y + r.h / 2 - 3, { size: 15.5, weight: 700, max: r.w - r.h - 2, color: on ? '#fff3d2' : INK.text });
       ui.text(c.hurt ? 'Hurt: sits out the next one' : `Lv ${c.level} ${job(c.job).name}`, tx, r.y + r.h / 2 + 13, { size: 13, color: c.hurt ? INK.bad : INK.dim, max: r.w - r.h - 2 });
+      if (canLearn(c)) { ui.g.beginPath(); ui.g.arc(r.x + r.w - 9, r.y + 10, 4, 0, 7); ui.g.fillStyle = '#7fd0ff'; ui.g.fill(); }
       if (z.click && !on) { this.who = c.id; this.focus(); this.app.sound.play('ok'); }
     });
     ui.g.restore();
+    // Somebody wants a word
+    const say = talksFor(s)[0];
+    if (say) {
+      const tw = 214, tx = W - tw - 16, ty = 16;
+      ui.panel('c-talk', { x: tx, y: ty, w: tw, h: 104 }, { plain: true });
+      ui.text('By the fire', tx + 16, ty + 24, { size: 13, weight: 700, color: INK.gold });
+      ui.text(say.title, tx + 16, ty + 46, { size: 17, font: 'serif', max: tw - 32 });
+      if (ui.button('c-hear', { x: tx + 14, y: ty + 60, w: tw - 28, h: 32 }, 'Sit down with them', { size: 15, primary: true, keys: ['t'] })) { this.talk(say); return; }
+    }
     if (ui.button('c-back', { x: 26, y: H - 56, w: lw - 28, h: 34 }, 'Back to the map', { size: 16, sound: 'back' }) || ui.key('Escape', 'Backspace')) { this.done(); return; }
     if (ui.key('ArrowDown', 's')) this.step(1);
     if (ui.key('ArrowUp', 'w')) this.step(-1);
@@ -159,7 +170,7 @@ export class Camp implements Screen {
     if (!mine.includes(this.learnJob)) this.learnJob = c.job;
     const lw = 150;
     const jr = mine.map((j) => ({ label: job(j).name, sub: `Level ${levelIn(c, j)}, ${c.jp[j] ?? 0} JP`, mark: false, color: this.learnJob === j ? INK.gold : undefined }));
-    const k = ui.list('lj', { x: r.x, y: r.y, w: lw, h: r.h - 8 }, jr, { row: 42, size: 15.5, keys: false });
+    const k = ui.list('lj', { x: r.x, y: r.y, w: lw, h: r.h - 56 }, jr, { row: 42, size: 15.5, keys: false });
     if (k >= 0) { this.learnJob = mine[k]; ui.setFocus('la', 0); }
     const j = job(this.learnJob), x = r.x + lw + 16, w = r.w - lw - 16, jp = c.jp[j.id] ?? 0;
     ui.text(j.set, x, r.y + 14, { size: 20, font: 'title', color: INK.gold }); ui.text(`${jp} JP to spend`, x + w, r.y + 14, { size: 15.5, weight: 700, align: 'right', color: '#bfe3ff' });
@@ -172,6 +183,8 @@ export class Camp implements Screen {
     ui.text(a?.name ?? p.name, x, r.y + r.h - dh + 17, { size: 16.5, weight: 800, color: '#fff3d8' });
     if (p) ui.text({ reaction: 'Reaction', support: 'Support', move: 'Movement' }[p.kind], x + w, r.y + r.h - dh + 17, { size: 13.5, align: 'right', color: INK.dim }); else ui.text(abilityFoot(a), x + w, r.y + r.h - dh + 17, { size: 13, align: 'right', color: INK.dim, max: w * 0.6 });
     ui.para(a?.desc ?? p.desc, x, r.y + r.h - dh + 37, w - 120, { size: 15 });
+    // For anybody who would rather be fighting
+    if (ui.button('la-auto', { x: r.x, y: r.y + r.h - 44, w: lw, h: 32 }, 'Learn for me', { size: 14.5, off: !canLearn(c), sound: 'win_small' })) suggest(c);
     const known = c.known.includes(id), can = !known && jp >= costOf(id);
     if (ui.button('la-go', { x: x + w - 108, y: r.y + r.h - 44, w: 108, h: 32 }, known ? 'Known' : 'Learn', { primary: can, off: !can, size: 16, keys: ['Enter'], sound: 'win_small' })) learn(c, j.id, id);
     if (i >= 0 && ui.p.touch) { /* a tap only looks; the button learns */ }
@@ -225,4 +238,6 @@ export class Camp implements Screen {
     if (ui.button('j-go', { x: r.x + r.w - 156, y: y + 40, w: 156, h: 36 }, c.job === j.id ? 'Current job' : 'Take up this job', { primary: open && c.job !== j.id, off: !open || c.job === j.id, size: 16, sound: 'win_small' })) { setJob(this.s, c, j.id); dress(this.s, c); this.learnJob = j.id; this.redress(); }
   }
 }
+/** Is there something in the current job they could learn this minute? */
+const canLearn = (c: Char): boolean => { const j = job(c.job), jp = c.jp[c.job] ?? 0; return [...j.abilities, ...j.passives].some((a) => !c.known.includes(a) && costOf(a) <= jp); };
 void JOBS;

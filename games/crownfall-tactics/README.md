@@ -12,7 +12,7 @@ Everything is made in code: the boards, figures, stained-glass portraits, map, m
 | Take back a move, go back | right click | Back | Esc |
 | Look around | drag | drag | |
 | Zoom | wheel | pinch | |
-| Turn the board | the turn buttons | the turn buttons | Q, E |
+| Turn the board | the turn buttons | twist two fingers, or the turn buttons | Q, E |
 | Show where foes can strike | the eye button | the eye button | T |
 | Hurry | the speed button | the speed button | hold F or Shift |
 | Walk through the buttons | | | Tab, then Enter |
@@ -22,6 +22,14 @@ Everything is made in code: the boards, figures, stained-glass portraits, map, m
 **The ground matters.** Height adds to a blow and to a bow's reach. Backs cannot dodge. People can be shoved off things.
 
 **When somebody falls** they have three of their own turns to be raised. After that a hired hand is gone for good. Named companions are only hurt, and sit out the next battle. If Wren goes, the battle is lost.
+
+**Shoves.** Knock someone into deep water, molten metal or off an edge and the ground does the rest. The card says so before you commit.
+
+**Red ground** is about to be a bad place to stand: a snow slide, the tide, a furnace. **Pale gold ground** is the job itself.
+
+**Decisions.** Nine times or so, Wren has to settle something. It changes who turns up later, how some battles start, and what the epilogue says.
+
+**By the fire.** At camp, people sometimes want a word. Those who have talked hit 10% harder side by side.
 
 **Jobs.** Fighting earns job points. Spend them on skills, change job at camp, and carry a second job's skills with you.
 
@@ -34,7 +42,7 @@ Everything is made in code: the boards, figures, stained-glass portraits, map, m
 ```sh
 npm install
 npm run dev        # http://localhost:5211
-npm test           # rules, every story script and board, every tune
+npm test           # rules, every story script and board, every tune, and the whole story played both ways
 npm run build
 ```
 
@@ -60,6 +68,7 @@ ODDS=16 node tools/shots/campaign.mjs captain 3    # how often the AI wins each 
 - [x] Rules, enemy AI, exact previews, taking back moves
 - [x] 16 jobs, 7 personal jobs, about 130 abilities, gear in four tiers
 - [x] 21 boards, 18 story battles with scenes, four endings, epilogue
+- [x] Nine lasting choices, twelve fireside talks, moving hazards, five kinds of goal
 - [x] World map, camp, shops, tavern, bounties, wild fights, saves
 - [x] Music, sound, keyboard play, phone layout, drawing without WebGL
 - [ ] Played through by a person from start to finish, and rebalanced on what they find

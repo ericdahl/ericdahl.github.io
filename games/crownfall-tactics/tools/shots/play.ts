@@ -15,3 +15,4 @@ export { write } from '../../src/game/saves';
 export { recruitChar as rc } from '../../src/data/people';
 export { Soft } from '../../src/render/soft';
 export { HUNTS, SITES } from '../../src/data/world';
+export { ability } from '../../src/data/abilities';

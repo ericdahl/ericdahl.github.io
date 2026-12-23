@@ -20,7 +20,37 @@ export type Beat =
   | { t: 'flash' }
   | { t: 'turn'; n: number }
   | { t: 'dark'; on: boolean }
-  | { t: 'choice'; key: string; opts: string[] };
+  | { t: 'choice'; key: string; opts: string[]; ask?: string }
+  | { t: 'if'; key: string; is: number[]; not: boolean }
+  | { t: 'else' }
+  | { t: 'end' }
+  | Deed;
+
+/** A lasting change to the company, made in the middle of a scene. */
+export type Deed =
+  | { t: 'marks'; n: number }
+  | { t: 'item'; id: string; n: number }
+  | { t: 'join'; id: string }
+  | { t: 'bond'; a: string; b: string }
+  | { t: 'nerve'; who: string; n: number }
+  | { t: 'kindle'; who: string; n: number }
+  | { t: 'learn'; who: string; id: string };
+
+/** What has been decided so far, by name. Anything never asked counts as the first answer. */
+export type Flags = Record<string, number>;
+export type Cond = Record<string, number | number[]>;
+export const holds = (f: Flags, c?: Cond): boolean => !c || Object.entries(c).every(([k, v]) => (Array.isArray(v) ? v : [v]).includes(f[k] ?? 0));
+
+/** The beats that apply, asking about each condition only when it is reached, so a scene can answer itself. */
+export function* flow(beats: Beat[], flags: Flags): Generator<Beat> {
+  const stack: boolean[] = [];
+  for (const b of beats) {
+    if (b.t === 'if') { stack.push(stack.every(Boolean) && b.is.includes(flags[b.key] ?? 0) !== b.not); continue; }
+    if (b.t === 'else') { const was = stack.pop(); stack.push(stack.every(Boolean) && was === false); continue; }
+    if (b.t === 'end') { stack.pop(); continue; }
+    if (stack.every(Boolean)) yield b;
+  }
+}
 
 const DIRS: Record<string, Dir> = { s: 0, w: 1, n: 2, e: 3 };
 const xy = (s: string): [number, number] => { const [x, y] = s.split(',').map(Number); if (Number.isNaN(x) || Number.isNaN(y)) throw new Error(`Not a tile: ${s}`); return [x, y]; };
@@ -30,6 +60,8 @@ const xy = (s: string): [number, number] => { const [x, y] = s.split(',').map(Nu
  *   name/mood: words      someone speaks (mood is optional)
  *   > words               the narrator
  *   @command ...          staging; see the switch below
+ *   @if key=1,2 ... @else ... @end     only for some of the choices already made
+ *   @choice key? The question | First: more about it | Second
  */
 export function parse(src: string): Beat[] {
   const out: Beat[] = [];
@@ -61,7 +93,16 @@ export function parse(src: string): Beat[] {
       case 'flash': out.push({ t: 'flash' }); break;
       case 'turn': out.push({ t: 'turn', n: +(a[0] ?? 1) }); break;
       case 'dark': out.push({ t: 'dark', on: a[0] !== 'off' }); break;
-      case 'choice': { const [key, ...o] = l.slice(8).split('|').map((q) => q.trim()); out.push({ t: 'choice', key, opts: o }); break; }
+      case 'choice': { const [head, ...o] = l.slice(8).split('|').map((q) => q.trim()), k = head.indexOf(' '); out.push({ t: 'choice', key: k < 0 ? head : head.slice(0, k), opts: o, ...(k < 0 ? {} : { ask: head.slice(k + 1) }) }); break; }
+      case 'if': { const m = /^(\w+)(!?=)([\d,]+)$/.exec(a[0] ?? ''); if (!m) throw new Error(`Cannot read the condition: ${l}`); out.push({ t: 'if', key: m[1], not: m[2] === '!=', is: m[3].split(',').map(Number) }); break; }
+      case 'else': out.push({ t: 'else' }); break;
+      case 'end': out.push({ t: 'end' }); break;
+      case 'marks': out.push({ t: 'marks', n: +a[0] }); break;
+      case 'item': out.push({ t: 'item', id: a[0], n: +(a[1] ?? 1) }); break;
+      case 'join': out.push({ t: 'join', id: a[0] }); break;
+      case 'bond': out.push({ t: 'bond', a: a[0], b: a[1] }); break;
+      case 'nerve': case 'kindle': out.push({ t: cmd, who: a[0], n: +a[1] }); break;
+      case 'learn': out.push({ t: 'learn', who: a[0], id: a[1] }); break;
       default: throw new Error(`No stage direction @${cmd}`);
     }
   }

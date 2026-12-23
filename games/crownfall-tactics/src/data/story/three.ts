@@ -3,13 +3,14 @@ import type { Encounter } from './types';
 export const CH3: Encounter[] = [
   {
     id: 'windbreak', n: 11, chapter: 3, title: 'Windbreak', node: 'windbreak', map: 'windbreak', level: 12, tier: 3, pay: 1800, day: 160,
+    advice: 'They come from two sides. Stay near the barn walls, where the archers cannot see you, and go for Jory when he steps up.',
     blurb: 'The company has gone to ground in a ruined barn. Somebody has told the Red Ledger which one.',
     goal: { t: 'slay', id: 'jory' }, clause: { t: 'rounds', n: 10 }, max: 6, dir: 0,
     tiles: [[5, 4], [6, 4], [4, 4], [6, 5], [7, 5], [5, 3], [6, 3], [4, 7], [6, 6], [7, 6]],
     foes: [
-      { id: 'jory', name: 'Jory Kessel', job: 'envoy', x: 5, y: 11, f: 'ledger', lv: 2, boss: true, named: true, hp: 1.35, dir: 2, look: { hair: '#7a2f1e', style: 'spiky', beard: 'stubble', skin: '#f3cfae', eyes: '#4d6b46', cape: '#7a2e2a', fem: false }, eq: { weapon: 'xbow3', head: 'cap3', body: 'jack3', acc: 'cloak2' }, skills: ['unnerve', 'insult', 'word', 'rouse'], second: 'cutpurse', passives: ['soothe'], ai: 'steady', loot: 'xbow3' },
-      { id: 'r1', job: 'vanguard', x: 4, y: 10, f: 'ledger', name: 'Sergeant Pike', dir: 2 }, { id: 'r2', job: 'duelist', x: 7, y: 10, f: 'ledger', dir: 2 }, { id: 'r3', job: 'ranger', x: 1, y: 6, f: 'ledger', dir: 3 }, { id: 'r4', job: 'ranger', x: 11, y: 6, f: 'ledger', dir: 1 },
-      { id: 'r6', job: 'hexer', x: 7, y: 12, f: 'ledger', dir: 2 }, { id: 'r7', job: 'lampwright', x: 3, y: 12, f: 'ledger', dir: 2 },
+      { id: 'jory', name: 'Jory Kessel', job: 'envoy', x: 5, y: 11, f: 'ledger', lv: 1, boss: true, named: true, hp: 1.2, dir: 2, look: { hair: '#7a2f1e', style: 'spiky', beard: 'stubble', skin: '#f3cfae', eyes: '#4d6b46', cape: '#7a2e2a', fem: false }, eq: { weapon: 'xbow3', head: 'cap3', body: 'jack3', acc: 'cloak2' }, skills: ['unnerve', 'insult', 'word', 'rouse'], second: 'cutpurse', passives: ['soothe'], ai: 'steady', loot: 'xbow3' },
+      { id: 'r1', job: 'vanguard', x: 4, y: 10, f: 'ledger', name: 'Sergeant Pike', dir: 2, lv: -1 }, { id: 'r2', job: 'duelist', x: 7, y: 10, f: 'ledger', dir: 2, lv: -1 }, { id: 'r3', job: 'ranger', x: 1, y: 6, f: 'ledger', dir: 3, lv: -1 }, { id: 'r4', job: 'ranger', x: 11, y: 6, f: 'ledger', dir: 1, lv: -1 },
+      { id: 'r6', job: 'hexer', x: 7, y: 12, f: 'ledger', dir: 2, lv: -1 }, { id: 'r7', job: 'lampwright', x: 3, y: 12, f: 'ledger', dir: 2 },
     ],
     cues: [{ id: 'jo', when: { hp: ['jory', 40] }, script: `
 jory: I told you it wasn't mine! That bolt! I've been telling everyone since Harrowgate!
@@ -71,16 +72,36 @@ bastian: He knew. He said you were good for it.
 @hold jory idle
 wren: Where's the money made?
 jory: Candlewick. The old bell foundry. They bring it out at night in candle boxes. I've guarded the wagons. I thought it was candles. No. That's a lie. I thought it was better not to think.
+@choice jory What becomes of Jory Kessel? | Let him go: somebody ought to be loud about this | Ask him to stay: he can talk, and he can shoot | Take his crossbow and his clean money: 1,500 marks
+@if jory=0
 wren: Go home, Jory.
-jory/smile: With what? I'm not touching that stuff. ...I'll tell the other companies. They'll not believe me. But I shall be very loud, and very annoying, and it seems to me that somebody ought to be.`,
+jory/smile: With what? I'm not touching that stuff. ...I'll tell the other companies. They'll not believe me. But I shall be very loud, and very annoying, and it seems to me that somebody ought to be.
+@end
+@if jory=1
+wren: There's turnip. It's not good.
+jory/shock: You're asking me to supper?
+wren: I'm asking you to stay. I've got nine people who can fight and not one who can talk.
+bastian/angry: I can talk.
+@wait 0.4
+jory/smile: ...You see her difficulty. All right, Captain. I'll want a share. I'll want it in turnips.
+@join jory
+@end
+@if jory=2
+wren/grim: You guarded the wagons. You can pay for some of what was in them. Leave the bow as well.
+jory/sad: That's most of what I had left. No. No, that's fair. You're getting good at this, Wren. I'm not sure I'd want to be.
+@marks 1500
+@item xbow3
+@gone jory
+@end`,
   },
   {
     id: 'blackspire', n: 12, chapter: 3, title: 'Blackspire', node: 'blackspire', map: 'blackspire', level: 13, tier: 3, pay: 2200, day: 172,
+    advice: 'Spread out, or Lord Cassian will burn three of you at once. Keep something back for when he gets up again.',
     blurb: 'Lucan is going home. He has asked, very politely, whether anybody would care to come with him.',
     goal: { t: 'slay', id: 'cassian' }, clause: { t: 'nofall' }, must: ['lucan'], max: 6, dir: 2,
     tiles: [[5, 14], [6, 14], [7, 14], [5, 13], [6, 13], [7, 13], [6, 15], [5, 15], [7, 15]],
     foes: [
-      { id: 'cassian', name: 'Lord Cassian', job: 'kindler', x: 6, y: 1, f: 'morcant', lv: 2, boss: true, named: true, hp: 1.8, pw: 0.92, ai: 'steady', look: { hair: '#d8d2c4', style: 'long', beard: 'moustache', skin: '#f0c6a0', age: 'old', eyes: '#ffb050', scale: 1.12, cape: '#2a2230', fem: false }, eq: { weapon: 'rod3', head: 'hood3', body: 'robe3', acc: 'charm2' }, skills: ['fire2', 'storm2', 'frost2'], second: 'hexer', loot: 'rod4' },
+      { id: 'cassian', name: 'Lord Cassian', job: 'kindler', x: 6, y: 1, f: 'morcant', lv: 2, boss: true, named: true, hp: 1.75, pw: 0.86, ai: 'steady', look: { hair: '#d8d2c4', style: 'long', beard: 'moustache', skin: '#f0c6a0', age: 'old', eyes: '#ffb050', scale: 1.12, cape: '#2a2230', fem: false }, eq: { weapon: 'rod3', head: 'hood3', body: 'robe3', acc: 'charm2' }, skills: ['fire2', 'storm2', 'frost2'], second: 'hexer', loot: 'rod4' },
       { id: 'n1', job: 'vanguard', x: 4, y: 8, f: 'morcant' }, { id: 'n2', job: 'vanguard', x: 8, y: 8, f: 'morcant' }, { id: 'n3', job: 'lancer', x: 6, y: 6, f: 'morcant' }, { id: 'n4', job: 'ranger', x: 1, y: 6, f: 'morcant', ai: 'hold' }, { id: 'n6', job: 'lampwright', x: 5, y: 4, f: 'vigil' },
     ],
     cues: [{
@@ -149,13 +170,19 @@ wick/smile: I don't know. Isn't that nice?`,
   },
   {
     id: 'mint', n: 13, chapter: 3, title: 'Candlewick Mint', node: 'candlewick', map: 'mint', level: 14, tier: 3, pay: 2600, day: 190,
+    advice: 'Four fires, and nobody has to be beaten. Two are close by on the left and right. Send your quickest pair for those at the back.',
     blurb: 'The old bell foundry at Candlewick. No bell has come out of it in two years.',
-    goal: { t: 'slay', id: 'dunstan' }, clause: { t: 'rounds', n: 10 }, max: 6, dir: 2,
+    goal: { t: 'touch', n: 4, left: [[4, 2], [10, 2], [3, 8], [11, 8]], what: 'Put out all four fires', done: 'Out!' }, clause: { t: 'rounds', n: 9 }, max: 6, dir: 2,
+    hazards: [{ id: 'pour', kind: 'pour', next: 3, every: 2, pct: 18, st: 'burn', name: 'The metal runs over', warn: 'The channels are filling', sets: [
+      [[5, 6], [6, 6], [7, 6], [8, 6], [9, 6]],
+      [[4, 4], [4, 5], [4, 6], [4, 7], [3, 4], [3, 5], [3, 6], [3, 7]],
+      [[10, 4], [10, 5], [10, 6], [10, 7], [11, 4], [11, 5], [11, 6], [11, 7]],
+    ] }],
     tiles: [[7, 11], [6, 11], [8, 11], [9, 12], [6, 12], [8, 12], [5, 11], [10, 11], [5, 12]],
     chests: [{ x: 13, y: 1, marks: 1800 }],
     foes: [
       { id: 'dunstan', name: 'Assayer Dunstan', job: 'waywarden', x: 7, y: 1, f: 'vigil', lv: 2, boss: true, named: true, hp: 2.3, ai: 'steady', look: { hair: '#7a4a26', style: 'bald', beard: 'full', skin: '#d69c70', scale: 1.2, fem: false }, eq: { weapon: 'axe3', head: 'cap3', body: 'jack3', acc: 'gloves3' }, skills: ['ground', 'stoneskin', 'slam', 'shockwave'], second: 'pugilist', passives: ['surefoot'], loot: 'axe4' },
-      { id: 'p1', job: 'vanguard', x: 6, y: 6, f: 'vigil', lv: 1 }, { id: 'p2', job: 'vanguard', x: 8, y: 6, f: 'vigil', lv: 1 }, { id: 'p3', beast: 'hollow', x: 3, y: 6 }, { id: 'p4', beast: 'hollow', x: 11, y: 6 }, { id: 'p5', job: 'kindler', x: 5, y: 2, f: 'vigil' }, { id: 'p6', job: 'ranger', x: 9, y: 2, f: 'vigil' }, { id: 'p7', beast: 'hollow', x: 3, y: 9 }, { id: 'p8', beast: 'wisp', x: 12, y: 9 },
+      { id: 'p1', job: 'vanguard', x: 6, y: 6, f: 'vigil' }, { id: 'p2', job: 'vanguard', x: 8, y: 6, f: 'vigil' }, { id: 'p3', beast: 'hollow', x: 3, y: 6 }, { id: 'p4', beast: 'hollow', x: 11, y: 6 }, { id: 'p5', job: 'kindler', x: 5, y: 2, f: 'vigil' }, { id: 'p6', job: 'ranger', x: 9, y: 2, f: 'vigil' }, { id: 'p7', beast: 'hollow', x: 3, y: 9 }, { id: 'p8', beast: 'wisp', x: 12, y: 9 },
     ],
     cues: [{ id: 'sab', when: { round: 3 }, script: `
 @put sable 0,2 e
@@ -189,10 +216,12 @@ wren/angry: You're striking coin to pay for a war.
 dunstan: I'm striking good coin. Nine parts in ten. There's some would have cut it with lead, but I said no, if men are going to die for it, it ought to be proper.
 bastian/grim: He means it. God help us, he actually means it.`,
     opening: `
-dunstan: Stand off the presses, please, and nobody goes in the metal.
+dunstan: Stand off the presses, please, and nobody goes in the metal. The channels run over every little while. You'll see them fill. I'd step back when they do.
+wren/shock: Why would you TELL us that?
+dunstan: It's a workshop. There's rules.
 wren: Bastian. What happens to a furnace if you leave it to go cold?
 bastian/smile: Cracks right down the middle. Takes a year to build another.
-wren: We haven't got a year. Neither have they.`,
+wren: We haven't got a year. Neither have they. Two crucibles at the back, two presses down here. Four fires. Split up, put them out, and never mind who's left standing.`,
     after: `
 @map mint forge
 @music tense
@@ -206,6 +235,23 @@ wren: We haven't got a year. Neither have they.`,
 bastian: That's the last of the fires. Hark at that. That's a lovely sound.
 @sfx slam
 @shake 1.5
+> That left the silver. It was stacked to the rafters, struck and unstruck, nine parts in ten. It was the most money that any of them had ever seen.
+@choice silver What becomes of the silver? | Leave it to go cold: take one steel die, as proof | Fill the wagon: 4,000 marks | Give it to the ones by the furnaces who can still stand
+@if silver=0
+osric: The die. The one that strikes the chin. Nobody can look at that and tell me it's a candle order.
+wren: That's all we take. Lock the rest in.
+@end
+@if silver=1
+bastian/grim: It's got lamps on it, Captain. All of it.
+wren: It's got bread on it. It's got boots on it. Load the wagon.
+wick/sad: They'll be able to see where it goes.
+@marks 4000
+@end
+@if silver=2
+> There were eleven who could still stand. They didn't cheer. One of them picked up a bar, looked at it, and used it to break the lock on the outside door.
+wren: There's more than you can carry. Come back for it. Bring your families.
+wick/smile: One of them says thank you. He'd forgotten that he could.
+@end
 @face wren n
 wren: You held the door.
 sable: I shut a door. I do that.
@@ -226,6 +272,7 @@ sable: You know what.`,
   },
   {
     id: 'bells', n: 14, chapter: 3, title: 'The Bells of Harrowgate', node: 'harrowgate', map: 'bells', level: 16, tier: 3, pay: 2600, day: 193,
+    advice: 'Get between the Hollows and the girl first. Light and fire hurt the dead most, and mending hurts them too.',
     blurb: 'Harrowgate is burning, and its dead are up and walking.',
     goal: { t: 'rout' }, clause: { t: 'keep', ids: ['girl', 'baker', 'ringer'] }, protect: ['girl'], max: 6, dir: 2,
     tiles: [[6, 11], [5, 11], [7, 11], [8, 11], [5, 12], [7, 12], [8, 12], [5, 13], [7, 13]],
@@ -236,9 +283,13 @@ sable: You know what.`,
       { id: 'ringer', name: 'Old Nettles', team: 2, job: 'recruit', x: 5, y: 8, f: 'folk', look: { fem: false, hair: '#d8d2c4', style: 'bald', beard: 'full', skin: '#e8b890', age: 'old' }, skills: ['lend'], eq: { weapon: 'axe1' }, ai: 'steady', lv: -1 },
       { id: 'z1', beast: 'hollow', x: 6, y: 3 }, { id: 'z2', beast: 'hollow', x: 9, y: 4 }, { id: 'z3', beast: 'hollow', x: 1, y: 5 }, { id: 'z4', beast: 'hollow', x: 11, y: 5 }, { id: 'z5', beast: 'hollowbow', x: 3, y: 3 }, { id: 'z6', beast: 'hollowbow', x: 13, y: 8 }, { id: 'z7', beast: 'direwolf', x: 5, y: 2, lv: 1 }, { id: 'za', beast: 'direwolf', x: 9, y: 2, lv: 1 }, { id: 'zb', beast: 'wisp', x: 6, y: 5, lv: 1 },
       { id: 'saint', beast: 'saint', x: 7, y: 1, boss: true, hp: 1.25, lv: 1, name: 'The Hollow Saint' },
+      { id: 'y1', if: { silver: 1 }, beast: 'hollow', x: 12, y: 3, lv: 1 }, { id: 'y2', if: { silver: 1 }, beast: 'direwolf', x: 7, y: 2, lv: 1 }, { id: 'y3', if: { silver: 1 }, beast: 'hollowbow', x: 10, y: 3 },
+      { id: 'm1', if: { silver: 2 }, team: 2, name: 'Foundryman', job: 'waywarden', x: 3, y: 9, f: 'folk', eq: { weapon: 'axe3', body: 'jack2' }, dir: 2, ai: 'charge' }, { id: 'm2', if: { silver: 2 }, team: 2, name: 'Foundryman', job: 'pugilist', x: 9, y: 9, f: 'folk', eq: { body: 'jack2' }, dir: 2, ai: 'charge' },
     ],
     cues: [{ id: 'more', when: { round: 3 }, add: [{ id: 'zc', beast: 'hollow', x: 0, y: 9 }, { id: 'z8', beast: 'hollow', x: 0, y: 7 }, { id: 'z9', beast: 'hollow', x: 13, y: 4 }], script: `
-ringer: They're coming up the Tanner's Row! That's my wife's grave up there! Oh, don't let it be Margery!` }],
+ringer: They're coming up the Tanner's Row! That's my wife's grave up there! Oh, don't let it be Margery!` }, { id: 'late', when: { round: 5 }, add: [{ id: 'zd', beast: 'hollow', x: 7, y: 0 }, { id: 'ze', beast: 'direwolf', x: 11, y: 1 }, { id: 'zf', beast: 'hollowbow', x: 6, y: 0 }], script: `
+@sfx bell
+wick/sad: That one was the schoolmaster. He says to tell the girl that she can have Friday off.` }],
     joins: ['sable'], reward: ['staff4'], music: 'boss',
     before: `
 @map bells ember
@@ -267,6 +318,17 @@ wick: Her name was Annis.
 @wait 0.7
 sable/sad: ...Later. Tell me later. Give me something to hit.`,
     opening: `
+@if silver=1
+@look 8,12
+wick/shock: They're all looking at the wagon! They can see it! It's lit up like a window!
+wren/sad: ...The silver. We've brought it into the middle of a town.
+@look 6,9
+@end
+@if silver=2
+@look 3,9
+> Two big men in leather aprons came round the corner at a run, carrying hammers. They had come fourteen miles to say thank you.
+@look 6,9
+@end
 wren: Three people in the square. We get them out. All three of them. I'm not counting any higher than that tonight.
 osric: They hate the light. It's what they're made of, but they can't bear to see it. Use it.`,
     after: `

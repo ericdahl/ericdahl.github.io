@@ -94,7 +94,8 @@ export function solidMaterial(opts: { sway?: boolean } = {}): THREE.MeshLambertM
     s.uniforms.uTime = m.u.time;
     s.vertexShader = `attribute float glow;\nvarying float vGlow;\nuniform float uTime;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = glow;${opts.sway ? `
       vec4 wp0 = modelMatrix * vec4(position, 1.0);
-      float sw = max(0.0, position.y - 0.25) * 0.045;
+      float gust = smoothstep(0.55, 1.0, sin(wp0.x * 0.42 + wp0.z * 0.2 - uTime * 1.1) * 0.6 + sin(uTime * 0.37) * 0.4);
+      float sw = max(0.0, position.y - 0.1) * (0.045 + gust * 0.1);
       transformed.x += sin(uTime * 1.7 + wp0.x * 1.3 + wp0.z) * sw;
       transformed.z += cos(uTime * 1.3 + wp0.z * 1.1) * sw * 0.7;` : ''}`);
     s.fragmentShader = `varying float vGlow;\nuniform vec4 uFlash;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', `

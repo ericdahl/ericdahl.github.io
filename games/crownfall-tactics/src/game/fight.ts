@@ -4,7 +4,7 @@ import { JOBS } from '../data/jobs';
 import { CAST } from '../data/story/cast';
 import { bestFacing, think } from '../sim/ai';
 import {
-  advance, alive, areaTiles, assess, at, blockedBy, canUndo, chargeOf, endTurn, hostile, moveTiles, moveUnit, mpCost, pathTo, reaches, round, skillSets, status, targetsAt, timeline, undoMove, unit, unitAt, useAbility, validAim, moveOf, sight, clauseMet,
+  advance, alive, areaTiles, assess, at, blockedBy, canParley, canUndo, chargeOf, endTurn, hazardTiles, hostile, moveTiles, moveUnit, mpCost, pathTo, reaches, round, skillSets, status, targetsAt, timeline, undoMove, unit, unitAt, useAbility, validAim, moveOf, sight, clauseMet,
   type Outcome, type Reach,
 } from '../sim/battle';
 import { DX, DY, type Ability, type Battle, type Clause, type Dir, type Ev, type Goal, type Unit } from '../sim/types';
@@ -43,6 +43,8 @@ export const goalText = (g: Goal, b: Battle): string => {
     case 'slay': return `Defeat ${nm(g.id).replace(/^The /, "the ")}`;
     case 'hold': return `Hold out for ${g.rounds} rounds`;
     case 'reach': return `Get ${nm(g.id)} to the marked ground`;
+    case 'touch': return `${g.what}${g.left.length < g.n ? ` (${g.left.length} left)` : ''}`;
+    case 'parley': return canParley(b) ? `End ${nm(g.by).split(' ')[0]}’s turn beside ${nm(g.id)}` : `Wear ${nm(g.id)} down, then talk to him`;
   }
 };
 export const clauseText = (c: Clause, b?: Battle): string => {
@@ -58,9 +60,12 @@ export const clauseText = (c: Clause, b?: Battle): string => {
 const HINTS: { id: string; when: (f: Fight) => boolean; text: string }[] = [
   { id: 'move', when: (f) => f.mode === 'menu' && !f.actor?.moved, text: 'Blue ground is where this soldier can walk. Pick a tile to go there. Undo is free until you act.' },
   { id: 'attack', when: (f) => f.mode === 'menu' && !!f.actor?.moved && !f.actor.acted, text: 'Now act. Attack reaches the next tile; skills are listed under their own names. The card shows exactly what will happen before you commit.' },
+  { id: 'shove', when: (f) => f.mode === 'aim' && f.edge, text: 'That shove would send them off the ground they stand on. Deep water hurts and slows. A long drop is the end of most people.' },
   { id: 'back', when: (f) => f.mode === 'aim', text: 'Backs and sides cannot dodge well: +30% from behind, +10% from the side. Height helps too, 5% a step.' },
   { id: 'face', when: (f) => f.mode === 'face', text: 'Choose which way to face when done. Keep your back away from trouble.' },
   { id: 'order', when: (f) => f.mode === 'menu' && f.turns >= 3, text: 'The strip at the top is who acts next. Waiting instead of acting brings your next turn sooner.' },
+  { id: 'hazard', when: (f) => f.mode === 'menu' && !!f.b.hazards?.some((h) => h.warned), text: 'The red ground is about to be a bad place to stand. It lands at the start of the next round, on them as well as you.' },
+  { id: 'touch', when: (f) => f.mode === 'menu' && f.b.goal.t === 'touch', text: 'The pale gold tiles are the job here. End anyone’s turn on one to see to it. You need not beat everybody.' },
   { id: 'fallen', when: (f) => f.mode === 'menu' && f.b.units.some((u) => u.team === 0 && u.down !== undefined && !u.gone), text: 'Someone is down. The number is how many turns they have left. Smelling salts, Relight or a captain’s order will raise them.' },
   { id: 'charge', when: (f) => f.mode === 'skills' && !!f.peek?.charge, text: 'Some skills take time. The order strip shows where the spell will land, so aim at someone who will not have moved.' },
 ];
@@ -85,6 +90,8 @@ export class Fight implements Screen {
   private inspect: string | null = null;
   private threat = false;
   private paused = false;
+  /** Which row of the pause menu the keyboard is on. */
+  private held = 0;
   private confirmQuit = '';
   private goTurn: (() => void) | null = null;
   private goDeploy: (() => void) | null = null;
@@ -99,7 +106,7 @@ export class Fight implements Screen {
 
   constructor(private app: App, public s: FightSetup) {
     this.b = s.battle;
-    this.talk.tick = () => app.sound.play('type');
+    this.talk.tick = (hz) => app.sound.play(hz ? 'voice' : 'type', 0, hz);
     let seen: string[] = [];
     try { seen = JSON.parse(app.store.get('crownfall.hints') ?? '[]') as string[]; } catch { /* none seen */ }
     this.seen = new Set(seen);
@@ -109,15 +116,18 @@ export class Fight implements Screen {
   }
   leave(): void { this.done = true; this.app.board.overlay.clear(); }
   private get board() { return this.app.board; }
+  /** Is a shove being aimed that would send somebody over an edge? */
+  get edge(): boolean { return !!this.main?.notes.some((n) => /^(Into the|Over the)/.test(n)); }
 
   // ---------------------------------------------------------------- the flow
 
   private async run(): Promise<void> {
     const { b, board } = this;
     board.setBattle(b);
+    this.marks();
     this.app.sound.music(this.s.music ?? 'battle');
     if (!this.s.resumed) {
-      this.intro = 2.6;
+      this.intro = 2.6; board.stage.rise = 1;
       await this.app.wait(1.2);
       if (this.s.deploy) await this.deploy();
       if (this.s.opening) { await this.s.opening(this); this.talk.skipping = false; }
@@ -141,8 +151,38 @@ export class Fight implements Screen {
     this.s.onEnd(b.over === 'won', b);
   }
   async show(evs: Ev[]): Promise<void> {
-    if (evs.length) await this.board.play(evs);
+    // Tides and slides are told as they come, one at a time
+    for (let from = 0; from < evs.length;) {
+      let k = evs.findIndex((e, i) => i >= from && (e.t === 'hazard' || e.t === 'goal'));
+      if (k < 0) k = evs.length;
+      if (k > from) await this.board.play(evs.slice(from, k));
+      const e = evs[k];
+      if (e) await this.news(e);
+      from = k + 1;
+    }
     if (this.s.watch && !this.done) { await this.s.watch(this, evs); this.talk.skipping = false; }
+  }
+  private async news(e: Ev): Promise<void> {
+    if (e.t === 'goal') { this.marks(); if (e.left) this.board.toast(`${e.left} left`); this.app.sound.play('win_small'); return; }
+    if (e.t !== 'hazard') return;
+    const st = this.board.stage, n = e.tiles.length || 1;
+    st.look(e.tiles.reduce((s, t) => s + t[0], 0) / n, e.tiles.reduce((s, t) => s + t[1], 0) / n);
+    this.board.toast(e.text);
+    this.marks();
+    if (e.phase === 'warn') { this.app.sound.play('charge'); await this.app.wait(0.9); return; }
+    st.shake = Math.max(st.shake, 1.1);
+    const kind = this.b.hazards?.find((h) => h.id === e.id)?.kind;
+    this.app.sound.play(kind === 'tide' ? 'fx_wave' : 'slam');
+    const fx = { slide: 'frost1', tide: 'wave', pour: 'fire1', beam: 'light' }[kind ?? 'tide'];
+    const pick = e.tiles.filter((_, i) => i % Math.max(1, Math.ceil(n / 6)) === 0);
+    for (const [x, y] of pick) this.board.fx.play(fx, this.board.at(x, y), this.board.at(x, y), []);
+    await this.app.wait(0.45);
+  }
+  /** Ground that matters: where to go, and where not to be. */
+  private marks(): void {
+    const { b, board } = this, g = b.goal, xy = (q: [number, number][]) => q.map(([x, y]) => ({ x, y }));
+    board.overlay.set('goal', g.t === 'reach' ? xy(g.tiles) : g.t === 'touch' ? xy(g.left) : null);
+    if (!this.threat) { const soon = (b.hazards ?? []).filter((h) => h.warned).flatMap(hazardTiles); board.overlay.set('danger', soon.length ? xy(soon) : null); }
   }
   private async theirTurn(u: Unit): Promise<void> {
     const { b, board } = this;
@@ -396,6 +436,9 @@ export class Fight implements Screen {
   draw(ui: Gui): void {
     const { b, board } = this;
     if (this.talk.busy) { board.draw(ui, {}); this.talk.draw(ui); return; }
+    // While held, the keys belong to the pause menu and not to the battle behind it
+    const kept = this.paused ? ui.keys.splice(0) : null;
+    if (!kept) this.held = 0;
     if (!this.paused) this.back(ui);
     if (!this.paused && !this.inspectOpen()) this.steer(ui); else if (!this.paused && ui.p.released && !ui.over) this.inspect = null;
     if (ui.key('t')) this.toggleThreat();
@@ -424,6 +467,7 @@ export class Fight implements Screen {
     if (this.inspectOpen()) { const q = b.units.find((z) => z.id === this.inspect); if (q) { const w = Math.min(520, W - 30), h = Math.min(430, H - 40); sheet(ui, q, { x: (W - w) / 2, y: (H - h) / 2, w, h }); if (ui.button('sheet-x', { x: (W + w) / 2 - 42, y: (H - h) / 2 + 12, w: 28, h: 26 }, '×', { size: 18 })) this.inspect = null; if (ui.key('Enter', ' ')) this.inspect = null; } }
     this.hints(ui);
     if (this.intro > 0) this.title(ui);
+    if (kept) ui.keys.push(...kept);
     if (this.paused) this.pause(ui);
   }
   private inspectOpen(): boolean { return !!this.inspect; }
@@ -490,7 +534,7 @@ export class Fight implements Screen {
   private toggleThreat(): void {
     this.threat = !this.threat;
     const { b } = this;
-    if (!this.threat) { this.board.overlay.set('danger', null); return; }
+    if (!this.threat) { this.marks(); return; }
     const on = new Set<number>();
     const atk = ability('attack');
     for (const f of b.units) {
@@ -612,15 +656,17 @@ export class Fight implements Screen {
   private pause(ui: Gui): void {
     ui.g.fillStyle = 'rgba(8,8,18,0.6)'; ui.g.fillRect(0, 0, ui.W, ui.H);
     ui.block('pause-all', { x: 0, y: 0, w: ui.W, h: ui.H });
-    if (ui.key('Escape')) { this.paused = false; this.confirmQuit = ''; return; }
+    if (ui.key('Escape', 'Backspace', 'x')) { this.paused = false; this.confirmQuit = ''; return; }
+    if (ui.key('ArrowDown', 's')) { this.held = (this.held + 1) % 4; this.confirmQuit = ''; }
+    if (ui.key('ArrowUp', 'w')) { this.held = (this.held + 3) % 4; this.confirmQuit = ''; }
     const w = 340, h = 366, x = (ui.W - w) / 2, y = (ui.H - h) / 2;
     ui.panel('pause', { x, y, w, h }, { title: 'Held' });
     const s = this.app.settings;
     ui.text('Music', x + 24, y + 70, { size: 16 }); const m = ui.slider('s-m', { x: x + 120, y: y + 58, w: 180, h: 14 }, s.music);
     ui.text('Sounds', x + 24, y + 100, { size: 16 }); const f = ui.slider('s-f', { x: x + 120, y: y + 88, w: 180, h: 14 }, s.sfx);
     if (m !== s.music || f !== s.sfx) { s.music = m; s.sfx = f; this.app.applySettings(); }
-    const b = (i: number, t: string, o: Parameters<Gui['button']>[3] = {}) => ui.button(`pz${i}`, { x: x + 24, y: y + 122 + i * 40, w: w - 48, h: 34 }, t, o);
-    if (b(0, 'Carry on', { primary: true })) this.paused = false;
+    const b = (i: number, t: string, o: Parameters<Gui['button']>[3] = {}) => ui.button(`pz${i}`, { x: x + 24, y: y + 122 + i * 40, w: w - 48, h: 34 }, t, { primary: i === this.held, keys: i === this.held ? ['Enter', ' ', 'z'] : undefined, ...o });
+    if (b(0, 'Carry on')) this.paused = false;
     if (b(1, `Hints: ${s.hints ? 'on' : 'off'}`)) { s.hints = !s.hints; this.app.applySettings(); }
     if (b(2, this.confirmQuit === 'retry' ? 'Really start again?' : 'Start the battle again', { off: !this.s.onRetry })) { if (this.confirmQuit === 'retry') { this.paused = false; this.s.onRetry?.(); } else this.confirmQuit = 'retry'; }
     if (this.s.flee && b(3, this.confirmQuit === 'flee' ? 'Really leave the field?' : 'Leave the field')) { if (this.confirmQuit === 'flee') { this.paused = false; this.done = true; this.s.onQuit?.(); } else this.confirmQuit = 'flee'; }

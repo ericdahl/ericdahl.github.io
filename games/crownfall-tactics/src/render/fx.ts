@@ -75,6 +75,10 @@ export class Fx {
   bounds = { w: 14, h: 14 };
   shake: (n: number) => void = () => {};
   flash: (n: number) => void = () => {};
+  /** Bends the picture outward from a spot, like heat off a blow. */
+  ripple: (at: THREE.Vector3, n: number) => void = () => {};
+  /** How high the ground stands at a spot, for rain to land on. */
+  ground: (x: number, y: number) => number | null = () => null;
   private acc = 0;
 
   constructor() { this.group.add(this.add.mesh, this.solid.mesh, this.light); }
@@ -147,7 +151,13 @@ export class Fx {
   hit(at: THREE.Vector3, crit = false): void {
     const p = at.clone().add(V(0, 0.65, 0));
     this.emit({ n: crit ? 22 : 11, at: p, spray: crit ? 3.4 : 2.4, vel: [0, 0.8, 0], g: 6, life: 0.32, size: crit ? 0.1 : 0.075, colors: ['#ffffff', '#ffe9a8', '#ffc04a'], bright: 1.6 });
-    if (crit) { this.shake(0.7); this.ring(at, '#ffe9a8', 0.9, 0.35); }
+    if (crit) { this.shake(0.7); this.ripple(p, 0.7); this.ring(at, '#ffe9a8', 0.9, 0.35); }
+  }
+  /** Whatever a foot throws up from the ground it lands on. */
+  step(at: THREE.Vector3, kind: string): void {
+    if (kind === '_wet') this.emit({ n: 7, at: at.clone().add(V(0, 0.06, 0)), box: [0.14, 0.02, 0.14], vel: [0, 1.5, 0], spray: 0.7, g: 8, life: 0.4, size: 0.055, colors: ['#ffffff', '#bfe4ff', '#7fc0e8'], solid: true });
+    else if (kind === '_snow') this.emit({ n: 4, at: at.clone().add(V(0, 0.05, 0)), box: [0.12, 0.02, 0.12], vel: [0, 0.7, 0], spray: 0.5, g: 3, life: 0.45, size: 0.06, colors: ['#ffffff', '#dfe8f4'], solid: true });
+    else if (!kind) this.emit({ n: 2, at: at.clone().add(V(0, 0.04, 0)), box: [0.1, 0.01, 0.1], vel: [0, 0.3, 0], spray: 0.25, life: 0.4, size: 0.06, colors: DUST, solid: true, drag: 2, grow: 0.6 });
   }
   puff(at: THREE.Vector3, n = 7): void { this.emit({ n, at: at.clone().add(V(0, 0.06, 0)), box: [0.2, 0.03, 0.2], vel: [0, 0.35, 0], spray: 0.5, life: 0.5, size: 0.1, colors: DUST, solid: true, drag: 2, grow: 0.7 }); }
   soul(at: THREE.Vector3): void { this.emit({ n: 26, at: at.clone().add(V(0, 0.2, 0)), box: [0.25, 0.1, 0.25], vel: [0, 1.4, 0], spray: 0.35, life: 1.4, size: 0.07, colors: LIGHT, drag: 0.4 }); }
@@ -175,20 +185,21 @@ export class Fx {
       case 'coin': return this.fly(hand, mid, box(0.12, 0.12, 0.03, '#ffd56a', 1.6), 12, 0.6, { life: 0.3, size: 0.045, colors: ['#ffd56a'] }, () => this.coins(to));
       case 'fire1': case 'fire2': case 'fire3': {
         const n = +id[4];
-        this.glow(to, '#ff8a3a', 14 + n * 10, 0.6 + n * 0.15); this.shake(0.15 * n);
+        this.glow(to, '#ff8a3a', 14 + n * 10, 0.6 + n * 0.15); this.shake(0.15 * n); if (n > 1) this.ripple(to, 0.35 * n);
+        if (n === 3) for (let i = 0; i < 46; i++) this.later(i * 0.012, () => { const q = i * 0.55, r = 1.25 - i * 0.018; this.emit({ n: 2, at: to.clone().add(V(Math.cos(q) * r, 0.1 + i * 0.075, Math.sin(q) * r)), box: [0.06, 0.06, 0.06], vel: [-Math.sin(q) * 1.6, 1.5, Math.cos(q) * 1.6], life: 0.5, size: 0.2, colors: FIRE, bright: 1.4 }); });
         each((p) => { for (let i = 0; i < 3 + n * 2; i++) this.later(i * 0.045, () => this.emit({ n: 5 + n * 2, at: p.clone().add(V(0, 0.1, 0)), box: [0.32, 0.05, 0.32], vel: [0, 2.2 + n * 0.9, 0], spray: 0.6, life: 0.42 + n * 0.08, size: 0.13 + n * 0.02, colors: FIRE, bright: 1.25, drag: 1 })); if (n === 3) this.emit({ n: 5, at: p, vel: [0, 1.6, 0], spray: 0.6, life: 1.2, size: 0.2, colors: ['#3a3038', '#544850'], solid: true, grow: 1 }); });
         return 0.22;
       }
       case 'frost1': case 'frost2': case 'frost3': {
         const n = +id[5];
-        this.glow(to, '#8fd0ff', 12 + n * 7, 0.7);
+        this.glow(to, '#8fd0ff', 12 + n * 7, 0.7); if (n === 3) { this.ring(to, '#cfeeff', 2.6, 0.6); this.ripple(to, 0.8); this.later(0.62, () => { for (const p of all) this.emit({ n: 10, at: p.clone().add(V(0, 0.6, 0)), box: [0.25, 0.4, 0.25], vel: [0, 1.2, 0], spray: 2.2, g: 7, life: 0.6, size: 0.09, colors: ICE, solid: true }); }); }
         each((p) => { this.spikes(p, 0.45 + n * 0.32); this.emit({ n: 7 + n * 3, at: p.clone().add(V(0, 0.5, 0)), box: [0.35, 0.4, 0.35], vel: [0, -0.3, 0], spray: 0.6, life: 0.8, size: 0.06, colors: ICE }); });
         return 0.18;
       }
-      case 'storm1': case 'storm2': case 'storm3': { const n = +id[5]; this.flash(0.12 * n); this.shake(0.3 * n); this.glow(to, '#fff3a0', 24 + n * 10, 0.4); each((p) => { this.bolt(p, 0.8 + n * 0.45); if (n > 1) this.later(0.13, () => this.bolt(p, 0.9)); }, 0.07); return 0.05; }
+      case 'storm1': case 'storm2': case 'storm3': { const n = +id[5]; this.flash(0.12 * n); if (n > 1) this.ripple(to, 0.35 * n); this.shake(0.3 * n); this.glow(to, '#fff3a0', 24 + n * 10, 0.4); each((p) => { this.bolt(p, 0.8 + n * 0.45); if (n > 1) this.later(0.13, () => this.bolt(p, 0.9)); }, 0.07); return 0.05; }
       case 'light': this.glow(to, '#fff2c4', 30, 0.7); each((p) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 7, 10, 1, true), this.basic('#ffe9a8', 1.1)); m.position.copy(p).y += 3.5; this.run(m, 0.6, (k) => { m.scale.set(1 - k * 0.8, 1, 1 - k * 0.8); m.material.opacity = 0.7 * (1 - k); }); this.emit({ n: 14, at: p.clone().add(V(0, 0.3, 0)), box: [0.25, 0.3, 0.25], vel: [0, 1.6, 0], spray: 0.5, life: 0.7, size: 0.06, colors: LIGHT }); }); return 0.12;
-      case 'beam': { const a = from.clone().add(V(0, 1.1, 0)), m = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 1), this.basic('#fff2c4', 2)); const L = Math.max(1, a.distanceTo(mid)); this.glow(to, '#fff2c4', 40, 0.8); this.shake(0.8); this.run(m, 0.6, (k) => { const q = Math.min(1, k * 6); m.scale.set(1 - k * 0.7, 1 - k * 0.7, L * q); m.position.copy(a).lerp(mid, q / 2); m.lookAt(mid); m.material.opacity = 1 - k * k; }); each((p) => this.emit({ n: 10, at: p.clone().add(V(0, 0.4, 0)), box: [0.3, 0.3, 0.3], vel: [0, 1, 0], spray: 1.4, life: 0.6, size: 0.08, colors: LIGHT })); return 0.14; }
-      case 'dark': case 'darkbig': { const big = id === 'darkbig'; this.glow(to, '#a35bd5', big ? 34 : 18, 0.8); if (big) { this.shake(0.8); this.ring(to, '#a35bd5', 3, 0.8, 0.09); } each((p) => { for (let i = 0; i < 12; i++) { const q = Math.random() * 6.28, r = 0.7; this.emit({ n: 1, at: p.clone().add(V(Math.cos(q) * r, 0.2 + Math.random() * 0.8, Math.sin(q) * r)), box: [0, 0, 0], vel: [-Math.cos(q) * 1.4, 0.7, -Math.sin(q) * 1.4], life: 0.6, size: 0.1, colors: DARK, bright: 1.3 }); } }); return 0.24; }
+      case 'beam': { const a = from.clone().add(V(0, 1.1, 0)), m = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 1), this.basic('#fff2c4', 2)); const L = Math.max(1, a.distanceTo(mid)); this.glow(to, '#fff2c4', 40, 0.8); this.shake(0.8); this.ripple(mid, 1); this.run(m, 0.6, (k) => { const q = Math.min(1, k * 6); m.scale.set(1 - k * 0.7, 1 - k * 0.7, L * q); m.position.copy(a).lerp(mid, q / 2); m.lookAt(mid); m.material.opacity = 1 - k * k; }); each((p) => this.emit({ n: 10, at: p.clone().add(V(0, 0.4, 0)), box: [0.3, 0.3, 0.3], vel: [0, 1, 0], spray: 1.4, life: 0.6, size: 0.08, colors: LIGHT })); return 0.14; }
+      case 'dark': case 'darkbig': { const big = id === 'darkbig'; this.glow(to, '#a35bd5', big ? 34 : 18, 0.8); if (big) { this.shake(0.8); this.ripple(to, -1); this.ring(to, '#a35bd5', 3, 0.8, 0.09); } each((p) => { for (let i = 0; i < 12; i++) { const q = Math.random() * 6.28, r = 0.7; this.emit({ n: 1, at: p.clone().add(V(Math.cos(q) * r, 0.2 + Math.random() * 0.8, Math.sin(q) * r)), box: [0, 0, 0], vel: [-Math.cos(q) * 1.4, 0.7, -Math.sin(q) * 1.4], life: 0.6, size: 0.1, colors: DARK, bright: 1.3 }); } }); return 0.24; }
       case 'drain': for (let i = 0; i < 16; i++) this.later(0.1 + i * 0.02, () => this.fly(mid.clone().add(V(rnd(0.2), rnd(0.2), rnd(0.2))), hand, box(0.07, 0.07, 0.07, DARK[2 + (i % 2)], 1.6), 6 + Math.random() * 3, 0.5, null, () => {})); return 0.05;
       case 'heal': case 'heal2': { const big = id === 'heal2'; if (big) this.glow(to, '#9cf08a', 18, 0.8); each((p) => { this.ring(p, '#9cf08a', 0.5, 0.7, 0.05); for (let i = 0; i < (big ? 5 : 3); i++) this.later(i * 0.07, () => this.emit({ n: 5, at: p.clone().add(V(0, 0.1, 0)), box: [0.3, 0.05, 0.3], vel: [0, 1.3, 0], life: 0.85, size: 0.065, colors: GREEN })); }); return 0.16; }
       case 'mp': each((p) => this.emit({ n: 14, at: p.clone().add(V(0, 0.2, 0)), box: [0.3, 0.1, 0.3], vel: [0, 1.2, 0], life: 0.8, size: 0.06, colors: ['#bfe0ff', '#7db6ff', '#5a8aff'] })); return 0.1;
@@ -199,9 +210,9 @@ export class Fx {
       case 'time': each((p) => { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 4, 24), this.basic('#ffe08a')); const a = box(0.03, 0.42, 0.03, '#ffe08a', 1.8), b = box(0.03, 0.28, 0.03, '#ffe08a', 1.8); a.geometry.translate(0, 0.21, 0); b.geometry.translate(0, 0.14, 0); g.add(r, a, b); g.position.copy(p).y += 1.5; g.rotation.set(-0.5, Math.PI / 4, 0); this.run(g, 0.75, (k) => { a.rotation.z = -k * 14; b.rotation.z = -k * 5; g.scale.setScalar(0.7 + 0.4 * Math.sin(Math.min(1, k * 3) * 1.57)); r.material.opacity = 1 - k * k; }); }); return 0.18;
       case 'break': this.arc(to, yaw, '#ffb0a0', 0.8, 0.6); this.later(0.05, () => { this.emit({ n: 12, at: mid, vel: [0, 1.4, 0], spray: 1.8, g: 8, life: 0.7, size: 0.09, colors: ['#c3cad6', '#8a90a0', '#e8c35a'], solid: true }); }); return 0;
       case 'wave': { const m = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.07, 4, 16), this.basic('#dff0ff')); return this.fly(from.clone().add(V(0, 0.5, 0)), mid, m, 9, 0, { life: 0.35, size: 0.1, colors: ['#dff0ff', '#a8c8e8'], box: [0.15, 0.15, 0.15] }, () => this.ring(to, '#dff0ff', 0.8, 0.3)); }
-      case 'quake': case 'ground': { this.shake(id === 'quake' ? 0.9 : 0.4); each((p) => { this.emit({ n: 9, at: p.clone().add(V(0, 0.1, 0)), box: [0.35, 0.02, 0.35], vel: [0, 2.8, 0], spray: 0.9, g: 9, life: 0.7, size: 0.13, colors: STONE, solid: true }); this.puff(p, 4); }); return 0.12; }
+      case 'quake': case 'ground': { this.shake(id === 'quake' ? 0.9 : 0.4); if (id === 'quake') this.ripple(to, 1); each((p) => { this.emit({ n: 9, at: p.clone().add(V(0, 0.1, 0)), box: [0.35, 0.02, 0.35], vel: [0, 2.8, 0], spray: 0.9, g: 9, life: 0.7, size: 0.13, colors: STONE, solid: true }); this.puff(p, 4); }); return 0.12; }
       case 'dust': { const f = () => each((p) => this.emit({ n: 14, at: p.clone().add(V(0, 0.4, 0)), box: [0.3, 0.3, 0.3], vel: [0, 0.3, 0], spray: 0.6, life: 0.8, size: 0.15, colors: DUST, solid: true, drag: 2, grow: 0.8 })); if (from.distanceTo(to) > 1.2) return this.fly(hand, mid, box(0.1, 0.1, 0.1, '#a89a82'), 10, 0.6, null, f); f(); return 0.05; }
-      case 'land': this.shake(0.7); this.ring(to, '#fff0d0', 1, 0.35); this.puff(to, 10); this.arc(to, yaw, '#ffffff', 0.7, 1.3, 2, 0.2); return 0;
+      case 'land': this.shake(0.7); this.ripple(to, 0.6); this.ring(to, '#fff0d0', 1, 0.35); this.puff(to, 10); this.arc(to, yaw, '#ffffff', 0.7, 1.3, 2, 0.2); return 0;
       case 'song': for (let i = 0; i < 9; i++) this.later(i * 0.06, () => this.emit({ n: 2, at: from.clone().add(V(rnd(0.3), 1.1, rnd(0.3))), vel: [rnd(1.2), 1.2, rnd(1.2)], life: 1.1, size: 0.08, colors: ['#ffd56a', '#8fe0c0', '#ff9ab0', '#9ab8ff'], drag: 0.8 })); this.ring(from, '#ffe08a', 4.5, 0.9, 0.02); return 0.3;
       default: return 0;
     }
@@ -231,7 +242,8 @@ export class Fx {
     for (const g of this.glows) if (g.flame) this.emit({ n: 1, at: V(g.x, g.y - 0.12, g.z), box: [0.06 * (1 + g.flame), 0.02, 0.06 * (1 + g.flame)], vel: [0, 0.8 + g.flame * 0.4, 0], spray: 0.14, life: 0.5, size: 0.07 + g.flame * 0.03, colors: FIRE, bright: 1.1 });
     const at = (y: number) => V(Math.random() * (w + 2) - 1.5, y, Math.random() * (h + 2) - 1.5);
     switch (this.weather) {
-      case 'rain': for (let i = 0; i < 7; i++) { const p = at(8); this.solidLine(p); } break;
+      case 'rain': for (let i = 0; i < 7; i++) { const p = at(8); this.solidLine(p); }
+        for (let i = 0; i < 4; i++) { const p = at(0), y = this.ground(p.x, p.z); if (y !== null) { p.y = y + 0.04; this.emit({ n: 2, at: p, box: [0.02, 0, 0.02], vel: [0, 0.9, 0], spray: 0.35, g: 7, life: 0.22, size: 0.035, colors: ['#cfe0f5', '#9fb8dc'], bright: 0.8 }); } } break;
       case 'snow': if (Math.random() < 0.9) this.emit({ n: 2, at: at(7), vel: [0.4, -1.1, 0.2], spray: 0.25, life: 6, size: 0.05, colors: ['#ffffff', '#e4ecf6'], solid: true }); break;
       case 'embers': if (Math.random() < 0.6) this.emit({ n: 1, at: at(0.6), vel: [0.3, 0.9, 0.1], spray: 0.3, life: 4, size: 0.045, colors: ['#ff8a3a', '#ffc04a'], bright: 1.3 }); break;
       case 'ash': if (Math.random() < 0.6) this.emit({ n: 1, at: at(6), vel: [0.3, -0.6, 0.2], spray: 0.2, life: 7, size: 0.045, colors: ['#6d666c', '#948b90', '#ff8a3a'], solid: true }); break;
