@@ -24,7 +24,7 @@ export const SKILLS: Record<HeroId, Act[]> = {
     A('quick', 'Quick Water', 'water', 'aid', 'ally', 0, 'haste', 'Sends a friend downstream: their turn comes much sooner.', { cost: 5, lv: 5, pull: 80, rest: 60 }),
     A('cross', 'Crosscurrent', 'water', 'magic', 'foes', 0.85, 'wave', 'Water on every foe.', { cost: 7, lv: 7, push: 10 }),
     A('second', 'Second Thought', 'water', 'aid', 'allies', 0, 'rewind', 'Turns the hurt back: everybody is as they were at your last turn, if that was better.', { cost: 11, lv: 10, rewind: true }),
-    A('spring', 'Spring Tide', 'water', 'magic', 'foes', 1.7, 'tide', 'All the water there is.', { cost: 18, lv: 15, push: 20 }),
+    A('spring', 'Spring Tide', 'water', 'magic', 'foes', 1.7, 'tide', 'All the water there is.', { cost: 18, lv: 13, push: 20 }),
   ],
   hild: [
     A('hot', 'Strike Hot', 'ember', 'hit', 'foe', 1.7, 'forge', 'Ember. One heavy blow.', { cost: 4, lv: 1, st: ['burn', 3] }),
@@ -32,7 +32,7 @@ export const SKILLS: Record<HeroId, Act[]> = {
     A('toll', 'Toll', 'plain', 'hit', 'foes', 0.6, 'toll', 'One stroke of the bell. Pushes every foe upstream.', { cost: 7, lv: 6, push: 30 }),
     A('temper', 'Temper', 'ember', 'aid', 'ally', 0, 'might', 'Puts an edge on a friend: they hit a third harder.', { cost: 5, lv: 8, st: ['might', 3], rest: 70 }),
     A('pour', 'Molten Pour', 'ember', 'magic', 'foes', 1.5, 'pour', 'Ember on every foe, and it keeps burning.', { cost: 9, lv: 11, st: ['burn', 3] }),
-    A('maud', 'Great Maud', 'ember', 'hit', 'foe', 3.6, 'maud', 'The biggest bell in the valley, from above.', { cost: 17, lv: 16, rest: 130 }),
+    A('maud', 'Great Maud', 'ember', 'hit', 'foe', 3.6, 'maud', 'The biggest bell in the valley, from above.', { cost: 17, lv: 13, rest: 130 }),
   ],
   oru: [
     A('skip', 'Skipping Stone', 'star', 'hit', 'rand', 0.62, 'skip', 'Star. Three hits, wherever they land.', { cost: 3, lv: 1, n: 3 }),
@@ -40,7 +40,7 @@ export const SKILLS: Record<HeroId, Act[]> = {
     A('low', 'Low Star', 'star', 'magic', 'foe', 1.35, 'star', 'Star. One foe is hurt, and its guard goes soft.', { cost: 5, lv: 6, st: ['soft', 3] }),
     A('night', 'Shortest Night', 'star', 'aid', 'allies', 0, 'haste', 'Everybody’s turn comes sooner.', { cost: 9, lv: 9, pull: 45, rest: 80 }),
     A('nine', 'Nine Stones', 'star', 'magic', 'foes', 1.35, 'nine', 'Star on every foe.', { cost: 10, lv: 12 }),
-    A('solstice', 'Solstice', 'star', 'magic', 'foe', 3.2, 'solstice', 'The longest day of the year, all at once.', { cost: 17, lv: 16 }),
+    A('solstice', 'Solstice', 'star', 'magic', 'foe', 3.2, 'solstice', 'The longest day of the year, all at once.', { cost: 17, lv: 13 }),
   ],
   ambrose: [
     A('first', 'First Post', 'wind', 'magic', 'foe', 1, 'letter', 'Wind. Quick: you act again sooner.', { cost: 3, lv: 1, rest: 60 }),
@@ -48,7 +48,7 @@ export const SKILLS: Record<HeroId, Act[]> = {
     A('sender', 'Return to Sender', 'wind', 'aid', 'ally', 0, 'mirror', 'The next blow on a friend goes back where it came from.', { cost: 5, lv: 9, st: ['mirror', 3], rest: 70 }),
     A('smell', 'Signed For', 'wind', 'aid', 'fallen', 0, 'raise', 'Gets somebody back on their feet.', { cost: 8, lv: 10, raise: 0.5 }),
     A('cuts', 'Paper Cuts', 'wind', 'magic', 'foes', 1.05, 'paper', 'Wind on every foe, and it stings after.', { cost: 8, lv: 12, st: ['cut', 3] }),
-    A('must', 'It Must Arrive', 'wind', 'magic', 'foes', 2, 'storm', 'Three hundred years of post, delivered.', { cost: 18, lv: 16 }),
+    A('must', 'It Must Arrive', 'wind', 'magic', 'foes', 2, 'storm', 'Three hundred years of post, delivered.', { cost: 18, lv: 13 }),
   ],
 };
 /** Two people with nobody between them on the river can act as one. */
@@ -96,7 +96,7 @@ export function stats(id: HeroId, lv: number, w: Worn): Stats {
   s.hp = Math.round(s.hp); s.br = Math.round(s.br); s.pow = Math.round(s.pow); s.wit = Math.round(s.wit); s.grd = Math.round(s.grd);
   return s;
 }
-export const xpFor = (lv: number) => Math.round(18 * lv + 7.5 * lv * lv);
+export const xpFor = (lv: number) => Math.round(16 * lv + 4.6 * lv * lv);
 export const known = (id: HeroId, lv: number) => SKILLS[id].filter((s) => (s.lv ?? 1) <= lv);
 
 export interface Item { id: string; name: string; txt: string; price: number; tgt: Target; heal?: number; breath?: number; raise?: number; cure?: boolean; key?: boolean; field?: boolean }
@@ -145,8 +145,8 @@ export const FOES: Record<string, FoeDef> = {
   // ---- the ones with names
   ringer: F('The Ringer', 'ringer', 6, { hp: 3.2, pow: 1, grd: 1.1, spd: 0.87, weak: 'star', firm: 'wind', xp: 7, coin: 7, boss: true, note: 'He has not put the rope down in eighty years. He would like to.' }, { name: 'Handstroke', pw: 1.1 }, { name: 'Backstroke', pw: 0.72, tgt: 'foes', push: 12, w: 0.7, fx: 'toll' }, { name: 'Great Maud', pw: 1.5, tgt: 'foes', wind: 90, every: 4, fx: 'maud', say: 'The Ringer hauls the rope down, hand over hand…' }),
   ninth: F('The Long Afternoon', 'sunstone', 9, { hp: 3.4, wit: 0.84, pow: 0.9, grd: 1.1, spd: 0.9, weak: 'water', firm: 'star', xp: 6.5, coin: 7, boss: true, note: 'It is so nearly evening. It has been so nearly evening for such a long time.' }, { name: 'Glare', pw: 1.1, kind: 'magic', el: 'ember' }, { name: 'Warm stone', pw: 0.8, kind: 'magic', el: 'ember', tgt: 'foes', st: ['burn', 2], w: 0.7 }, { name: 'Again', pw: 2.2, kind: 'heal', tgt: 'self', w: 0.5, below: 0.6, say: 'The shadows slide back. It is mid-afternoon again.' }, { name: 'Noon', pw: 1.6, kind: 'magic', el: 'star', tgt: 'foes', wind: 85, every: 4, fx: 'solstice', say: 'The light gathers itself…' }),
-  nobody: F('Nobody At All', 'nobody', 12, { hp: 5.4, wit: 1.3, pow: 1.32, grd: 1.15, spd: 0.85, weak: 'ember', firm: 'still', xp: 6.5, coin: 7, boss: true, note: 'Everybody who waited to see what would happen.' }, { name: 'Lean on', pw: 1.25 }, { name: 'We are fine here', pw: 0.75, kind: 'magic', el: 'still', tgt: 'foes', st: ['held', 1], w: 0.5 }, { name: 'Gather in', pw: 1.8, kind: 'heal', tgt: 'self', w: 0.4, below: 0.5 }, { name: 'All stop', pw: 1.55, kind: 'magic', el: 'still', tgt: 'foes', wind: 90, every: 4, push: 20, say: 'Every face on it breathes in…' }),
-  engine: F('Crake’s Engine', 'engine', 14, { hp: 5.6, wit: 1.25, pow: 1.3, grd: 1.35, spd: 0.95, weak: 'water', firm: 'ember', xp: 6.5, coin: 9, boss: true, note: 'Somebody has put a hat on it. It is Crake’s hat. It may be Crake.' }, { name: 'Piston', pw: 1.3, push: 20 }, { name: 'Scald', pw: 0.85, kind: 'magic', el: 'ember', tgt: 'foes', st: ['burn', 3], w: 0.7 }, { name: 'Stoke', pw: 0, kind: 'aid', tgt: 'self', st: ['might', 3], w: 0.4 }, { name: 'Full Steam', pw: 1.7, kind: 'magic', el: 'ember', tgt: 'foes', wind: 90, every: 4, fx: 'steam', say: 'The needle goes past the red, and keeps going…' }),
+  nobody: F('Nobody At All', 'nobody', 12, { hp: 5.2, wit: 1.2, pow: 1.25, grd: 1.15, spd: 0.85, weak: 'ember', firm: 'still', xp: 6.5, coin: 7, boss: true, note: 'Everybody who waited to see what would happen.' }, { name: 'Lean on', pw: 1.25 }, { name: 'We are fine here', pw: 0.75, kind: 'magic', el: 'still', tgt: 'foes', st: ['held', 1], w: 0.5 }, { name: 'Gather in', pw: 1.8, kind: 'heal', tgt: 'self', w: 0.4, below: 0.5 }, { name: 'All stop', pw: 1.55, kind: 'magic', el: 'still', tgt: 'foes', wind: 90, every: 4, push: 20, say: 'Every face on it breathes in…' }),
+  engine: F('Crake’s Engine', 'engine', 14, { hp: 5, wit: 1.08, pow: 1.15, grd: 1.35, spd: 0.95, weak: 'water', firm: 'ember', xp: 6.5, coin: 9, boss: true, note: 'Somebody has put a hat on it. It is Crake’s hat. It may be Crake.' }, { name: 'Piston', pw: 1.3, push: 20 }, { name: 'Scald', pw: 0.85, kind: 'magic', el: 'ember', tgt: 'foes', st: ['burn', 3], w: 0.7 }, { name: 'Stoke', pw: 0, kind: 'aid', tgt: 'self', st: ['might', 3], w: 0.4 }, { name: 'Full Steam', pw: 1.7, kind: 'magic', el: 'ember', tgt: 'foes', wind: 90, every: 4, fx: 'steam', say: 'The needle goes past the red, and keeps going…' }),
   keeper: F('The Weirkeeper', 'weirkeeper', 17, { hp: 4.8, pow: 1.2, wit: 1.14, grd: 1.2, spd: 1.12, weak: 'ember', firm: 'still', xp: 0, coin: 0, boss: true, note: 'He keeps the river. He has kept it a long time.' }, { name: 'Weir-staff', pw: 1.2 }, { name: 'Stay', pw: 0.7, kind: 'magic', el: 'still', st: ['held', 1], push: 20 }, { name: 'Close the gates', pw: 0.95, kind: 'magic', el: 'water', tgt: 'foes', w: 0.8 }, { name: 'As it was', pw: 2, kind: 'heal', tgt: 'self', w: 0.4, below: 0.5 }, { name: 'The Day Before', pw: 1.6, kind: 'magic', el: 'still', tgt: 'foes', wind: 85, every: 4, fx: 'rewind', say: 'He lifts the staff, and the light goes back to gold…' }),
   flood: F('Everything Held Back', 'flood', 18, { hp: 6.4, wit: 1.3, pow: 1.3, grd: 1.2, spd: 1.1, weak: 'star', firm: 'water', xp: 0, coin: 0, boss: true, note: 'Two thousand years of river, all of it owed.' }, { name: 'Break', pw: 1.3 }, { name: 'Spate', pw: 0.95, kind: 'magic', el: 'water', tgt: 'foes', push: 12, w: 0.9 }, { name: 'Undertow', pw: 0.9, kind: 'magic', el: 'water', push: 50, w: 0.6 }, { name: 'Two Thousand Years', pw: 1.75, kind: 'magic', el: 'water', tgt: 'foes', wind: 90, every: 4, fx: 'tide', say: 'The whole river stands up…' }),
 };

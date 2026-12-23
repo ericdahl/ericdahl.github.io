@@ -138,6 +138,7 @@ const TALK: Record<string, (g: Field, id: string) => Promise<void>> = {
   'mill:bargee': async (g) => { await run(g, ['handw', 'Long Drain runs straight to the sea. Seven miles, dug with spades, by monks. You’d want to have a very good reason.']); },
   'mill:farmer-m': async (g) => { await run(g, ['farmer', 'Best barley in the county, this. My people have had it since it was a bog.']); },
   'mill:engineer': async (g) => { await run(g, ['hand', f(g).dam ? 'Eleven years I built that. I’ve not stopped grinning since.' : 'Gates shut tomorrow. I put them in myself. Thing is, I look at the drawings and there’s more dam up there than I drew.', f(g).dam ? 'glad' : 'sad']); },
+  'mill:skip1': async (g) => { await run(g, ['child', '“Little boat, little boat, who’s that in you?” Go on. You have to say it back.', 'glad'], ['teal', '“Nobody, nobody. Only the blue.”', 'glad']); }, 'mill:skip2': async (g) => { await run(g, ['child', 'It’s in the big book at the abbey. It’s the only page that’s worn out.']); },
   'mill:hand4': async (g) => { await run(g, ['hand', 'Never saw you. Engine’s straight up the middle.']); }, 'mill:hand5': async (g) => { await run(g, ['handw', 'We turned the steam off. Oops.', 'glad']); }, 'mill:hand6': async (g) => { await run(g, ['handw', 'Give it one from my sister.']); },
 
   // ---- Osselminster

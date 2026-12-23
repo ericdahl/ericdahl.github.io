@@ -90,6 +90,8 @@ function town(e: EraId, f: Flags): Place {
     if (f.dam) p.prop('barge', 37, 29, {});
     if (!f.dam) p.npc('marl-still', 'marl', 31, 19, 2, { still: true, hidden: !f.still }).npc('marl', 'marl', 31, 19, 1, { hidden: !(f.go1 && !f.still) });
     else p.npc('marl', 'marl', 29, 20, 0);
+    if (f.heron) p.prop('heron', 30.4, 25, {}).prop('nest', 27.5, 14, {});
+    if (f.book) p.npc('skip1', 'child', 17, 21, 2, { name: 'Skipping child' }).npc('skip2', 'child', 19, 21, 1, { name: 'Skipping child' });
     p.npc('kit', 'kit', 20, 19, 0, { wander: true }).npc('pym', 'pym', 21, 11, 0).npc('clerk', 'clerk', 10, 12, 0).npc('hand1', 'hand', 15, 18, 2, {}).npc('handw1', 'handw', 16, 18, 1).npc('juno', 'juno', 26, 23, 0);
     if (tkind(f) === 'apple') p.prop('stall', 14, 25.2, { c: '#6f9a45' }).npc('cider', 'farmw', 14, 23, 0, { name: 'Cider seller' }).prop('barrel', 12, 25).prop('barrel', 16.6, 25);
     p.scatter([['tree'], ['bush']], f.dam ? 22 : 12, 0, 0, 46, 34).scatter([['reeds']], 6, 28, 0, 18, 34, [sand], 1.4);
@@ -243,7 +245,7 @@ function fen(e: EraId, f: Flags): Place {
     p.scatter([['reeds'], ['reeds'], ['tree', { k: 'alder' }], ['bush']], cut ? 24 : 60, 0, 0, 48, 36, [grass, mud], 1.3);
   }
   if (e === 'mill') {
-    if (cut) { p.prop('barge', 34, 16, {}).npc('bargee', 'handw', 22, 17, 0, { name: 'Bargewoman' }).prop('hay', 9, 17).prop('hay', 30, 28).npc('farmer-m', 'farmer', 24, 28, 0); p.prop('house', 40, 22, { w: 5, v: 1, roof: 'slate', wall: 'brick', b: [5, 2], chimney: 1 }); }
+    if (cut) { p.prop('barge', 34, 16, {}).npc('bargee', 'handw', 20, 15, 0, { name: 'Bargewoman' }).prop('hay', 9, 17).prop('hay', 30, 28).npc('farmer-m', 'farmer', 24, 28, 0); p.prop('house', 40, 22, { w: 5, v: 1, roof: 'slate', wall: 'brick', b: [5, 2], chimney: 1 }); }
     else { p.npc('squatter', 'hand', 20, 17, 0, { name: 'Mudlark' }).foe('mf1', 'crabs', 'crab', 14, 14).foe('mf2', 'eels', 'eel', 28, 23); p.prop('heap', 25, 17, { c: '#4a4050', v: 1 }); }
     p.chest('m-fen', 34, 31);
     p.scatter([['reeds'], ['stump'], ['bush'], ['rock']], cut ? 26 : 44, 0, 0, 48, 36, [grass, mud], 1.5);
@@ -375,15 +377,15 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
   // ---- under the abbey: ring three bells in the right order
   'bell:undercroft': (f) => {
     const p = cave('bell:undercroft', 'bell', 40, 32, 'stone', 'The Undercroft', '#8d82aa');
-    carve(p, flag, [3, 20, 8, 8], [5, 26, 3, 6], [11, 23, 6, 3], [17, 19, 10, 9], [21, 12, 3, 8], [14, 6, 17, 7], [31, 8, 5, 3], [33, 11, 3, 8], [30, 19, 8, 7], [4, 8, 7, 6], [11, 9, 3, 3], [21, 2, 3, 5]);
+    carve(p, flag, [3, 20, 8, 8], [5, 26, 3, 6], [11, 23, 6, 4], [17, 19, 10, 9], [21, 12, 3, 8], [14, 6, 17, 7], [31, 8, 5, 3], [33, 11, 3, 8], [30, 19, 8, 7], [4, 8, 7, 6], [11, 9, 3, 3], [21, 2, 3, 5]);
     p.exit(5, 31, 3, 1, 'bell:hill', 34, 10, 0);
     for (const [x, y] of [[4, 22], [10, 22], [18, 21], [26, 21], [15, 8], [30, 8]] as const) p.prop('candles', x + 0.5, y).light(x + 0.5, y - 1, 56);
     for (const [x, y] of [[19, 24], [25, 24], [17, 10], [27, 10]] as const) p.prop('pillar', x + 0.5, y);
     p.prop('bell', 5.6, 10, { s: 0.9, id: 'b-low', b: [2, 1] }).spot('bell:low', 5, 10, 2, 1).prop('bell', 34, 22, { s: 0.6, b: [1, 1] }).spot('bell:high', 33, 22, 2, 1).prop('bell', 22.5, 24, { s: 0.75, b: [1, 1] }).spot('bell:mid', 22, 24, 1, 1);
-    p.spot('bellverse', 13, 23, 3, 1).prop('sign', 14.5, 23.4, { b: [0, 0] });
+    p.spot('bellverse', 13, 24, 3, 1).prop('sign', 14.5, 24.9, { b: [0, 0] });
     if (!f.ucgate) { for (let x = 21; x < 24; x++) p.prop('shut', x + 0.5, 6.2, { k: 'grate', b: [1, 1] }); }
     p.exit(21, 1, 3, 1, 'bell:belfry', 11, 29, 3);
-    p.foe('uc1', 'rats2', 'bellrat', 14, 24).foe('uc2', 'imps', 'imp', 22, 16).foe('uc3', 'novices', 'novice', 27, 8).foe('uc4', 'novices', 'novice', 34, 15);
+    p.foe('uc1', 'rats2', 'bellrat', 14, 25).foe('uc2', 'imps', 'imp', 22, 16).foe('uc3', 'novices', 'novice', 27, 8).foe('uc4', 'novices', 'novice', 34, 15);
     p.chest('b-uc1', 36, 23).chest('b-uc2', 9, 12);
     p.spot('save:uc', 18, 7, 1, 1, { mark: 'rest' }).prop('fire', 18.5, 8, { b: [0, 0] }).light(18.5, 7, 70); p.block(18, 7);
     p.music = 'under'; p.back = 'crypt'; return p;
@@ -433,7 +435,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
     for (const [x, y] of [[7, 19], [34, 19], [19, 24], [22, 24], [16, 19], [25, 19]] as const) p.prop('lamp', x + 0.5, y, f.lamps ? { vane: 1 } : { off: 1 }).light(x + 0.5, y - 2, f.lamps ? 74 : 30, f.lamps ? '#d8fff4' : '#7f90c8', false);
     p.prop('gear', 14, 19.6, { v: 1, c: '#77747f' }).prop('gear', 28, 19.6, { v: 2, c: '#77747f' }).prop('boiler', 32.5, 22.6, { c: '#6a6a78', cold: 1 });
     p.foe('dw1', 'stillfolk2', 'stillman', 15, 21).foe('dw2', 'clockticks', 'clocktick', 32, 14).foe('dw3', 'clockticks', 'clocktick', 9, 14).foe('dw4', 'stillfolk2', 'stillman', 20, 11);
-    p.chest('q-dw1', 3, 20).chest('q-dw2', 25, 9).spot('plans', 35, 9, 1, 2).prop('shelf', 35, 9.2, { b: [1, 1] });
+    p.chest('q-dw1', 3, 20).chest('q-dw2', 34, 15).spot('plans', 35, 9, 1, 2).prop('shelf', 35, 9.2, { b: [1, 1] });
     p.prop('fire', 27.5, 22, { b: [1, 1] }).light(27.5, 21, 60).spot('save:dw', 27, 21, 1, 1, { mark: 'rest' });
     p.music = 'quietdeep'; p.back = 'dam'; return p;
   },
@@ -453,7 +455,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
     p.prop('loom', 6, 12, { v: 1 }).prop('loom', 11, 12, { v: 2 }).prop('gear', 31, 12.4, { v: 1 }).prop('gear', 35, 12.4, { v: 2 });
     for (const [x, y] of [[5, 19], [36, 19], [13, 10], [28, 10], [19, 5], [22, 5]] as const) p.light(x + 0.5, y, 60).prop('lantern', x + 0.5, y + 0.2, { b: [0, 0] });
     if (!f.steam && !f.charter) { p.prop('pipe', 16.5, 12, {}).prop('pipe', 20.5, 12, {}).prop('pipe', 24.5, 12, {}); p.spot('steam:0', 16, 11, 1, 3, { auto: true }).spot('steam:1', 24, 11, 1, 3, { auto: true }); p.solid.fill(0, 0, 0); p.block(16, 11, 1, 1, 0).block(20, 11, 1, 1, 0).block(24, 11, 1, 1, 0); }
-    if (!f.charter) p.foe('mf-a', 'spiders', 'spider', 10, 23).foe('mf-b', 'spiders', 'spider', 32, 23).foe('mf-c', 'crabs2', 'crab', 9, 15).foe('mf-d', 'crabs2', 'crab', 32, 15); else p.foe('mf-c', 'crabs2', 'crab', 9, 15).npc('hand4', 'hand', 14, 23, 0).npc('hand5', 'handw', 27, 23, 0).npc('hand6', 'handw', 21, 15, 0);
+    if (!f.charter) p.foe('mf-a', 'spiders', 'spider', 10, 23).foe('mf-b', 'spiders', 'spider', 32, 23).foe('mf-c', 'crabs2', 'crab', 9, 15).foe('mf-d', 'crabs2', 'crab', 32, 15); else p.foe('mf-c', 'crabs2', 'crab', 9, 15).npc('hand4', 'hand', 14, 23, 0).npc('hand5', 'handw', 27, 23, 0).npc('hand6', 'handw', 22, 27, 0);
     p.chest('m-mf1', 5, 14).chest('m-mf2', 36, 14).prop('fire', 20.5, 15, { b: [0, 0] }).props.pop();
     p.prop('stove', 37, 24).light(37, 23, 60).spot('save:mf', 36, 23, 2, 1, { mark: 'rest' });
     p.music = 'factory'; p.back = 'factory'; return p;
@@ -471,10 +473,10 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
     const p = cave('weir:steps', 'reed', 40, 36, 'rock', 'The Headwater', '#a9b8e8', 'weir'); p.indoor = false; p.mood.air = 'motes';
     carve(p, 21, [16, 28, 8, 8], [14, 20, 12, 9], [6, 20, 9, 4], [6, 10, 4, 11], [6, 8, 14, 4], [26, 22, 8, 4], [30, 12, 4, 11], [22, 12, 9, 4], [18, 2, 4, 14]);
     p.exit(16, 35, 8, 1, 'river', 0, 0, 0).exit(18, 1, 4, 1, 'weir:rooms', 20, 31, 3);
-    p.line([[12, 36], [12, 26], [3, 18], [3, 0]], 3, water).line([[28, 36], [28, 28], [37, 18], [37, 0]], 3, water);
+    p.line([[12, 36], [12, 26], [3, 18], [3, 0]], 3, water, [dark]).line([[28, 36], [28, 28], [37, 18], [37, 0]], 3, water, [dark]);
     for (const [x, y] of [[15, 21], [24, 21], [7, 9], [31, 13]] as const) p.prop('menhir', x + 0.5, y, { v: 1, lit: 1 }).light(x + 0.5, y - 1, 60, '#8ff0e4', false);
     p.foe('ws1', 'stillhounds', 'hound', 8, 15).foe('ws2', 'echoes', 'echo', 31, 17).foe('ws3', 'stillhounds', 'hound', 20, 9);
-    p.chest('w-1', 33, 23).chest('w-2', 6, 8); p.music = 'weir'; p.back = 'weir'; return p;
+    p.chest('w-1', 33, 25).chest('w-2', 6, 10); p.music = 'weir'; p.back = 'weir'; return p;
   },
   'weir:rooms': (f) => {
     const later = !!f.leak, p = cave('weir:rooms', 'reed', 42, 34, 'stone', later ? 'The Weir, later' : 'The Weir, then', later ? '#8f9cc8' : '#e8c89a', later ? 'weir' : 'bell');
@@ -490,7 +492,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
     p.prop('lever', 6.5, 9, { on: f.washed ? 1 : undefined }).spot('weirwheel', 6, 8);
     for (const [x, y, i] of [[20, 24, 0], [35, 21, 1], [13, 8, 2], [27, 8, 3]] as const) p.prop('stillwall', x + 0.5, y + 1, { b: [1, 1] }).spot(`leak:${i}`, x, y, 1, 1, { mark: 'leak' }).light(x + 0.5, y, 70, '#8ff0e4', false);
     if (later) p.prop('heap', 14, 25, { v: 1 }).prop('pillar', 6, 21, { broken: 1 }).prop('pillar', 36, 25, { broken: 1 }).prop('tree', 29.5, 21, { k: 'dead' }); else p.prop('pillar', 6, 21).prop('pillar', 36, 25).prop('pillar', 14, 21).prop('candles', 17.5, 20.4).light(17.5, 19, 50);
-    if (later) p.foe('wr1', 'echoes', 'echo', 12, 22).foe('wr2', 'stillhounds', 'hound', 33, 24); else p.foe('wr3', 'echoes2', 'echo', 34, 9);
+    if (later) p.foe('wr1', 'echoes', 'echo', 12, 22).foe('wr2', 'stillhounds', 'hound', 33, 24); else p.foe('wr3', 'echoes2', 'echo', 12, 22);
     // the wall across the north room keeps you honest: only later is the far door open
     if (!later) for (let k = 0; k < 4; k++) p.prop('shut', 18.5 + k, 6, { k: 'stone', b: [1, 1] });
     for (let y = 8; y < 11; y++) if (!(later && f.washed)) p.prop('shut', 16.5, y + 1, { k: 'grate', b: [1, 1] });
