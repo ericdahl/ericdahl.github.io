@@ -98,7 +98,7 @@ export const BOSS = {
     },
     gloom(b, scr) {
       if (b.mem.shade && !b.foes.some(q => q.kind === 'hours' && q.hp > 0)) b.mem.shade = max(0, b.mem.shade - 0.03); const k = b.mem.shade ?? 0; if (k <= 0) return; const L = []; for (const c of b.all) { if (c.gone || c.hp <= 0) continue; const [X, Y] = scr.at(c.x, c.y, c.z + 0.7); L.push([X, Y, c.kind ? 30 : c.who === 'tilda' ? 120 : b.g.s.gear[c.who]?.includes('nightlight') ? 92 : 48]); } scr.night(L, k * 0.9);
-      const c = b.foes.find(q => q.kind === 'hours' && q.hp > 0); if (c) for (const s of [-1, 1]) { const [X, Y] = scr.at(c.x + s * 0.17, c.y + 0.5 - s * 0.17, c.z + 1.55); scr.disc(X, Y, 3, 0xffe060, k); scr.dot(X, Y, 0x241a30, k); }
+      const c = b.foes.find(q => q.kind === 'hours' && q.hp > 0); if (c) for (const s of [-1, 1]) { const [X, Y] = scr.at(c.x + s * 0.16, c.y + 0.3 - s * 0.05, c.z + 1.78); scr.disc(X, Y, 3, 0xffe060, k); scr.dot(X, Y, 0x241a30, k); }
       const E = b.mem.pips; if (E) { const w = E.T * 90 + 20, x = scr.w / 2 - w / 2, y = scr.h * 0.26; scr.card(x - 6, y - 12, w + 12, 26, { c: 0x2a2448, top: 0xffd060 }); for (const [i, u] of E.R.entries()) { const on = b.clock > E.t0 + u && b.clock < E.t0 + E.T + 0.3; scr.disc(x + 10 + u * 90, y + 2, on && b.clock < E.t0 + u + 0.16 ? 7 : 4, E.cs ? [0xffd060, 0x5a5488, 0xa8e0c8, 0xffe88a][E.cs[i].q === undefined ? 0 : E.cs[i].q + 1] : on ? 0xffd060 : 0x5a5488); } if (E.cs) { const p = (b.clock - E.t1); if (p > -0.4 && p < E.T + 0.3) scr.rect(x + 9 + p * 90, y - 7, 2, 18, 0xffffff); } }
     },
   },
@@ -115,7 +115,7 @@ function* peal(b, c, n) {
   const L = b.alive(0), gap = n > 4 ? 0.42 : 0.5, lead = 1.0; b.say(`It strikes ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][n]}`); b.win = windows(b.g.s, max(...L.map(q => q.st.ease)) * 0.6); for (const q of L) if (q.pn !== 'block') b.pose(q, 'block');
   const who = Array.from({ length: n }, (_, i) => L[(i + floor(random() * 1.5)) % L.length]), cs = who.map((d, i) => b.cue(lead + i * gap, b.spotOf(d)));
   b.job((function* () { for (let i = 0; i < n; i++) { yield* until(() => b.clock > cs[i].t - 0.46); b.g.audio.sfx('dong', 0.8); b.job(b.shot('note', { ...c, z: c.z + 0.6 }, who[i], 0.46, 1.2)); c.act = 1; b.job(tween(0.2, k => { c.act = 1 - k; })); } })());
-  for (let i = 0; i < n; i++) { yield* b.moment(cs[i]); const d = who[i]; if (d.hp <= 0) continue; b.judge(cs[i].q, d, 1); b.hit(c, d, 0.42, cs[i].q); if (cs[i].q === 2) b.pose(d, 'block'); }
+  for (let i = 0; i < n; i++) { yield* b.moment(cs[i]); const d = who[i]; if (d.hp <= 0) continue; b.judge(cs[i].q, d, 1); b.hit(c, d, 0.5, cs[i].q); if (cs[i].q === 2) b.pose(d, 'block'); }
   yield* wait(0.35); for (const q of b.alive(0)) if (!q.guard) b.pose(q, 'idle', 'ok');
 }
 const RHYTHM = [[0, 0.6, 1.2], [0, 0.35, 1.05], [0, 0.6, 0.95, 1.3], [0, 0.35, 0.7, 1.4], [0, 0.7, 1.05, 1.75], [0, 0.35, 1.05, 1.4, 1.75]];
@@ -124,6 +124,6 @@ function* echo(b, c) {
   const M = b.mem, r = RHYTHM[min(RHYTHM.length - 1, floor(random() * 2) + min(4, (M.ech = (M.ech ?? -1) + 1)))], T = r[r.length - 1], L = b.alive(0), t0 = b.clock + 0.7; b.say('Listen…'); M.pips = { R: r, T, t0 }; b.win = windows(b.g.s, 0.35 + max(...L.map(q => q.st.ease)) * 0.6); for (const q of L) if (q.pn !== 'block') b.pose(q, 'block');
   for (const u of r) { yield* until(() => b.clock >= t0 + u); b.g.audio.sfx('dong'); c.act = 1; b.job(tween(0.2, k => { c.act = 1 - k; })); b.word('Bong', c, 0xffd060, 2); }
   yield* wait(0.5); b.say('Now you'); const t1 = b.clock + 0.85, cs = r.map((u, i) => b.cue(t1 + u - b.clock, () => [b.scr.w / 2, b.scr.h * 0.36], { hide: i > 0 })); M.pips = { R: r, T, t0: t1, t1, cs }; let tot = 0;
-  for (let i = 0; i < cs.length; i++) { yield* b.moment(cs[i]); const d = L[i % L.length], q = cs[i].q; tot += q; if (q) b.g.audio.sfx('chime'); if (d.hp <= 0) continue; b.judge(q, d, 1); b.hit(c, d, 0.8, q); if (q === 2) b.pose(d, 'block'); }
+  for (let i = 0; i < cs.length; i++) { yield* b.moment(cs[i]); const d = L[i % L.length], q = cs[i].q; tot += q; if (q) b.g.audio.sfx('chime'); if (d.hp <= 0) continue; b.judge(q, d, 1); b.hit(c, d, 0.9, q); if (q === 2) b.pose(d, 'block'); }
   yield* wait(0.3); M.pips = null; if (cs.every(q => q.q)) { b.say(tot >= cs.length * 2 - 1 ? 'Perfect. The lamp comes back on!' : 'Got it. The lamp comes back on!'); b.g.audio.sfx('raise'); M.dark = 0; M.k = 0; M.lit = 3; c.clock += 3; b.burst(c, 0xffe8a0, 14); yield* tween(0.4, k => { M.shade = 1 - k; }); } for (const q of b.alive(0)) if (!q.guard) b.pose(q, 'idle', 'ok');
 }

@@ -77,7 +77,7 @@ export class Field {
   get plan() { return this.plans[this.alt]; }
   /** The middle of a marked place. */
   spot(m) { if (Array.isArray(m)) return m; if (this.def.spots?.[m]) return this.def.spots[m]; const a = this.at[m]; if (!a) throw new Error(`room ${this.id}: no mark ${m}`); let x = 0, y = 0; for (const q of a) { x += q[0] + 0.5; y += q[1] + 0.5; } return [x / a.length, y / a.length]; }
-  add(q, n = this.things.length) {
+  add(q, n = 'x' + (this.extra = (this.extra ?? 0) + 1)) {
     const s = this.g.s, id = `${this.id}:${n}`, [x, y] = q.at !== undefined ? this.spot(q.at) : [0, 0];
     if ((q.t === 'box' || q.t === 'loose' || q.t === 'penny' || (q.t === 'crate' && q.once)) && s.flags[id] && q.t !== 'box') return null; if (q.t === 'loose' && story.PAGES.every((_, i) => s.flags['page' + i])) return null;
     const z = q.z ?? (q.at !== undefined ? this.floor(x, y, 50) : 0), o = { ...q, id, x, y, z, hx: x, hy: y, hz: z, ang: typeof q.dir === 'string' ? DIR[q.dir] : q.dir ?? PI / 4, pt: Math.random(), pose: q.pose ?? 'idle', mood: q.mood ?? 'ok', vz: 0 };
@@ -213,7 +213,7 @@ export class Field {
     const f = this; this.run((function* () { h.hidden = true; yield* wait(0.35); [h.x, h.y, h.z] = h.safe; h.vx = h.vy = h.vz = 0; h.ground = true; f.stand = null; f.trail = []; for (const p of f.pals) { p.x = h.x; p.y = h.y; p.z = h.z; } h.hidden = false; h.hurt = 0.8; const s = g.s; s.hp.wren = max(1, s.hp.wren - 2); g.audio.sfx('hurt'); yield* wait(0.2); })());
   }
   near() {
-    const h = this.hero; let best = null, bd = 1.25;
+    const h = this.hero; let best = null, bd = 9;
     for (const s of this.things) { if (s.gone || !(s.t === 'npc' && (s.say || s.shop) || s.t === 'sign' || s.t === 'chair' || (s.t === 'box' && !s.open) || s.t === 'look' || s.t === 'tab') || (s.if && !s.if(this.g.s.flags))) continue; const dx = s.x - h.x, dy = s.y - h.y, d = hypot(dx, dy) - (s.r ?? 0.3) + 0.3, dz = abs(s.z - h.z); if (dz > 1.3 || d > (s.reach ?? 1.25)) continue; const a = cos(atan2(dy, dx) - h.ang), e = d - a * 0.35; if ((a > 0.1 || d < 0.75) && e < bd) { bd = e; best = s; } }
     return best;
   }

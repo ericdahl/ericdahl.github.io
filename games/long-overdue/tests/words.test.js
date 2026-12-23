@@ -5,7 +5,7 @@ import { has, wide } from '../src/core/font.js';
 import { NAMES, nameOf } from '../src/game/talk.js';
 import { HEROES, SKILLS, ITEMS, GEAR, FOE } from '../src/game/data.js';
 import { CAST, portrait } from '../src/art/figures.js';
-const src = ['story', 'bosses', 'battle', 'field'].map(f => fs.readFileSync(new URL(`../src/game/${f}.js`, import.meta.url), 'utf8')).join('\n') + fs.readFileSync(new URL('../src/world/places.js', import.meta.url), 'utf8'), looks = fs.readFileSync(new URL('../src/art/people.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/art/foes.js', import.meta.url), 'utf8');
+const src = ['story', 'bosses', 'battle', 'field', 'night', 'slips', 'chat', 'reread', 'duets', 'counting'].map(f => fs.readFileSync(new URL(`../src/game/${f}.js`, import.meta.url), 'utf8')).join('\n') + ['places', 'more'].map(f => fs.readFileSync(new URL(`../src/world/${f}.js`, import.meta.url), 'utf8')).join('\n'), looks = fs.readFileSync(new URL('../src/art/people.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/art/foes.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/art/night.js', import.meta.url), 'utf8');
 const said = [...src.matchAll(/(?:[`'\n]|\\n)([a-z]*)(?:\.([a-z]+))?\| ?([^\n`]*?)(?=\\n|\n|`)/g)].filter(m => !/^\|/.test(m[3]) && m[3]);
 test('everyone who speaks has a name, a face and a mood they can wear', () => {
   assert.ok(said.length > 300, 'found ' + said.length); const who = new Set(said.map(m => m[1]).filter(Boolean)), bad = [];
