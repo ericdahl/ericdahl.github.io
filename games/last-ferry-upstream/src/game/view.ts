@@ -77,7 +77,7 @@ export class View {
   }
   light(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number, t: number) {
     const m = this.p.mood;
-    if (m.clouds) { g.fillStyle = `rgba(30,24,60,${m.clouds})`; for (let i = 0; i < 5; i++) { const x = ((i * 260 + t * 9) % 1300) - 200 - cx * 0.9 % 1300, y = (i * 173) % 560 - cy; g.beginPath(); g.ellipse(x, y, 90, 30, 0, 0, 7); g.ellipse(x + 60, y + 14, 70, 26, 0, 0, 7); g.fill(); } }
+    if (m.clouds) { g.globalAlpha = m.clouds * 1.5; for (let i = 0; i < 6; i++) { const x = ((((i * 311 + t * 9 - cx) % 1400) + 1400) % 1400) - 300, y = ((i * 173) % 620) - 60 - cy; g.drawImage(glowOf('#1c1638'), x, y, 260, 100); g.drawImage(glowOf('#1c1638'), x + 90, y + 34, 220, 90); } g.globalAlpha = 1; }
     if (m.mul !== '#ffffff' || this.p.lights.length) {
       if (!this.lightBuf || this.lightBuf.width !== Math.ceil(w) || this.lightBuf.height !== Math.ceil(h)) this.lightBuf = makeCanvas(w, h);
       const l = ctxOf(this.lightBuf);

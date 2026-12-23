@@ -6,3 +6,5 @@ export * from './props';
 export { M, Place, SOLID, T, ERAS } from '../world/map';
 export * from '../world/places';
 export * from '../game/view';
+export * from './monsters';
+export * from './backdrop';

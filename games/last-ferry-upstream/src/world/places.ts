@@ -190,14 +190,14 @@ function wood(e: EraId, f: Flags): Place {
     if (!f.heron) p.prop('rack', 38, 22.4).npc('chick', 'child', 39, 24, 0, { name: 'Tam' }).spot('net', 37, 22, 3, 1); else p.prop('heron', 38, 22, {});
     p.chest('r-wood', 41, 26);
     p.foe('rw1', 'boars', 'boar', 14, 12).foe('rw2', 'wisps', 'wisp', 34, 19).foe('rw3', 'boars', 'boar', 28, 31).foe('rw4', 'ticks', 'tick', 18, 7);
-    p.scatter([['tree', { k: 'elder', s: 1.3 }], ['tree', { k: 'elder' }], ['tree', { k: 'birch' }], ['fern'], ['fern'], ['pine']], 92, 0, 0, 46, 38);
+    p.scatter([['tree', { k: 'elder', s: 1.3 }], ['tree', { k: 'elder' }], ['tree', { k: 'birch' }], ['fern'], ['fern'], ['pine']], 120, 0, 0, 46, 38, undefined, 1.25);
   }
   if (e === 'bell') {
     if (t) p.prop('greattree', 24.5, 20.6, { k: t, age: 1, b: [3, 2] });
     p.npc('charcoal', 'farmer', 31, 25, 1, { name: 'Charcoal burner' }).prop('heap', 34, 25, { c: '#5a4038', v: 1 }).prop('log', 29, 28.4);
     p.chest('b-wood', 9, 11);
     p.foe('bw1', 'crows', 'crow', 13, 14).foe('bw2', 'imps', 'imp', 28, 9).foe('bw3', 'crows', 'crow', 15, 27);
-    p.scatter([['tree'], ['tree', { k: 'autumn' }], ['tree', { k: 'birch' }], ['bush'], ['stump']], 74, 0, 0, 46, 38);
+    p.scatter([['tree'], ['tree', { k: 'autumn' }], ['tree', { k: 'birch' }], ['bush'], ['stump']], 96, 0, 0, 46, 38, undefined, 1.3);
   }
   if (e === 'mill') {
     if (t) p.prop('greattree', 24.5, 20.6, { k: t, age: 2, b: [3, 2], dead: undefined });
@@ -211,7 +211,7 @@ function wood(e: EraId, f: Flags): Place {
     p.chest('q-wood', 40, 23);
     if (t === 'willow') p.blob(28, 23, 2.6, 1.6, shallow);
     if (!g) p.foe('qw1', 'ashmoths', 'moth', 14, 13).foe('qw2', 'paper', 'paper', 32, 24).foe('qw3', 'stillfolk', 'stillman', 27, 8);
-    p.scatter(g ? [['tree', { k: 'oak' }], ['fern'], ['tree', { k: 'birch' }], ['bush']] : [['tree'], ['tree'], ['tree'], ['rock'], ['stump']], 66, 0, 0, 46, 38);
+    p.scatter(g ? [['tree', { k: 'oak' }], ['fern'], ['tree', { k: 'birch' }], ['bush']] : [['tree'], ['tree'], ['tree'], ['rock'], ['stump']], 90, 0, 0, 46, 38, undefined, 1.35);
   }
   void col;
   return p;
