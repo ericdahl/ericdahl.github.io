@@ -29,6 +29,6 @@ const box = () => { if (store) return store; try { return typeof localStorage ==
 export function save(slot: string, s: State) { try { box()?.setItem(KEY + slot, JSON.stringify(s)); return true; } catch { return false; } }
 export function load(slot: string): State | null { try { const t = box()?.getItem(KEY + slot); const s = t ? JSON.parse(t) as State : null; return s && s.v === 1 ? s : null; } catch { return null; } }
 export interface Prefs { music: number; sound: number; clean: boolean }
-export const prefs: Prefs = { music: 0.7, sound: 0.8, clean: true };
+export const prefs: Prefs = { music: 0.8, sound: 0.8, clean: true };
 export function loadPrefs() { try { Object.assign(prefs, JSON.parse(box()?.getItem(`${KEY}prefs`) ?? '{}')); } catch { /* first visit */ } }
 export function savePrefs() { try { box()?.setItem(`${KEY}prefs`, JSON.stringify(prefs)); } catch { /* private window */ } }

@@ -9,6 +9,8 @@ import { DIFFS, GEAR, ITEMS, SKILLS, xpFor, type HeroId } from './rules';
 import { give, prefs, save, savePrefs, statOf, type State } from './state';
 import { face } from './talk';
 
+/** One step up out of five, and from the top back to nothing. */
+const louder = (v: number) => { const n = Math.round(v * 5) + 1; return n > 5 ? 0 : n / 5; };
 const TABS = ['People', 'Bag', 'The Wake', 'Post', 'Settings'] as const;
 export interface Letter { id: string; to: string; from: string; txt: string; hint: string; done: boolean }
 export class Menu implements Scene {
@@ -42,7 +44,7 @@ export class Menu implements Scene {
       if (this.mode === 'view') { const id = this.ids[r]!, it = ITEMS[id]!; if (id === 'letterq') { this.msg = 'Dear Miss Teal, thank you for your letter. The kettle is on. You will be told that the river only goes one way. The river has been told this too. Yours, A. Quill, Postman, Osselby. P.S. Wear the scarf. It is colder than you would think.'; return; } if (it.key) return; if (it.tgt === 'allies') { for (const q of st.party) this.heal(q, id); give(st, id, -1); this.a.snd.play('heal'); this.build(); return; } this.using = id; this.mode = 'use'; this.list = new List(st.party.map((q) => ({ label: NAMES[q], right: `${st.heroes[q].hp} of ${statOf(st, q).hp}, breath ${st.heroes[q].br} of ${statOf(st, q).br}` }))); }
       else { this.heal(st.party[r]!, this.using); give(st, this.using, -1); this.a.snd.play('heal'); if (st.items[this.using]) this.list!.rows.forEach((q, i) => { const p = st.party[i]!; q.right = `${st.heroes[p].hp} of ${statOf(st, p).hp}, breath ${st.heroes[p].br} of ${statOf(st, p).br}`; }); else this.build(); }
     } else if (this.tab === 4) {
-      if (r === 0) prefs.music = prefs.music >= 0.99 ? 0 : prefs.music + 0.2; if (r === 1) prefs.sound = prefs.sound >= 0.99 ? 0 : prefs.sound + 0.2; if (r === 2) st.diff = (st.diff + 1) % DIFFS.length; if (r === 3) st.steady = !st.steady; savePrefs(); this.settings(r);
+      if (r === 0) prefs.music = louder(prefs.music); if (r === 1) prefs.sound = louder(prefs.sound); if (r === 2) st.diff = (st.diff + 1) % DIFFS.length; if (r === 3) st.steady = !st.steady; savePrefs(); this.settings(r);
       if (r >= 4 && r <= 6) { this.list!.rows[r]!.right = save(`slot${r - 3}`, st) ? 'saved' : 'this browser would not let me'; this.a.snd.play('get'); } if (r === 7) { save('auto', st); this.quit = this.closed = true; }
     }
   }

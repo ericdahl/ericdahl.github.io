@@ -17,7 +17,8 @@ export class Input {
     else if (kind === 'up') { if (this.down && this.drag < 9 && now - this.at < 600) this.tap = true; this.down = false; if (touch) this.moved = false; }
     else if (kind === 'cancel') this.down = false;
   }
-  clear() { this.hit.clear(); this.tap = false; this.press = false; }
+  /** End of a frame. A mouse only counts as pointing while it moves, so one left lying on the page does not fight the keys. */
+  clear() { this.hit.clear(); this.tap = false; this.press = false; this.moved = false; }
   over(x: number, y: number, w: number, h: number) { return this.x >= x && this.x < x + w && this.y >= y && this.y < y + h; }
 }
 
@@ -64,7 +65,7 @@ export class Pen {
 export interface Row { label: string; right?: string; off?: boolean; col?: string; tip?: string }
 /** A list you can walk with the arrows or point at. */
 export class List {
-  i = 0; top = 0; private rects: [number, number, number, number, number][] = []; private from = 0;
+  i = 0; top = 0; private rects: [number, number, number, number, number][] = [];
   constructor(public rows: Row[], public cols = 1, public shown = 99) { while (this.rows[this.i]?.off && this.i < rows.length - 1) this.i++; if (this.rows[this.i]?.off) this.i = 0; }
   update(a: App): number | null {
     const n = this.rows.length, k = a.inp; if (!n) return null;
@@ -72,7 +73,7 @@ export class List {
     if (k.hit.has('down')) go(this.cols); if (k.hit.has('up')) go(-this.cols);
     if (this.cols > 1) { if (k.hit.has('right')) go(1); if (k.hit.has('left')) go(-1); }
     if (this.i < this.top * this.cols) this.top = Math.floor(this.i / this.cols); if (this.i >= (this.top + this.shown) * this.cols) this.top = Math.floor(this.i / this.cols) - this.shown + 1;
-    for (const [j, x, y, w, h] of this.rects) if (k.over(x, y, w, h)) { if (k.moved && !k.touch && this.i !== j && this.from !== k.x + k.y) { this.i = j; this.from = k.x + k.y; } if (k.tap) { this.i = j; k.tap = false; return this.pick(a); } }
+    for (const [j, x, y, w, h] of this.rects) if (k.over(x, y, w, h)) { if (k.moved && !k.touch && this.i !== j) this.i = j; if (k.tap) { this.i = j; k.tap = false; return this.pick(a); } }
     if (k.hit.has('ok')) { k.hit.delete('ok'); return this.pick(a); }
     return null;
   }

@@ -22,6 +22,6 @@ function pad() { const p = navigator.getGamepads?.().find((q) => q?.connected); 
 
 let then = performance.now();
 const upright = window.matchMedia?.('(orientation: portrait) and (max-width: 640px)'); // style.css asks for a turn: wait for it
-function frame(now: number) { const dt = Math.min(0.05, (now - then) / 1000); then = now; if (!upright?.matches) { pad(); app.update(dt); app.draw(); } requestAnimationFrame(frame); }
+function frame(now: number) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - then) / 1000); then = now; if (!upright?.matches) { pad(); app.update(dt); app.draw(); } }
 const fonts = document.fonts ? Promise.race([Promise.all([document.fonts.load('400 12px "Jersey 15"')]), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
 void fonts.catch(() => undefined).then(() => { document.getElementById('cover')?.remove(); void new Game(app).start(); requestAnimationFrame(frame); });
