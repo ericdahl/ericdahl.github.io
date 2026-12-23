@@ -17,7 +17,9 @@ export function join(s: State, id: HeroId, tier = 0) { if (!s.party.includes(id)
 /** Returns how many levels were gained. */
 export function gainXp(s: State, n: number) { s.xp += n; let up = 0; while (s.lv < 30 && s.xp >= xpFor(s.lv)) { s.xp -= xpFor(s.lv); const was = s.party.map((id) => statOf(s, id)); s.lv++; up++; s.party.forEach((id, i) => { const q = statOf(s, id); s.heroes[id].hp += q.hp - was[i]!.hp; s.heroes[id].br += q.br - was[i]!.br; }); } return up; }
 export const give = (s: State, id: string, n = 1) => { s.items[id] = Math.max(0, (s.items[id] ?? 0) + n); if (!s.items[id]) delete s.items[id]; };
-export function takeGear(s: State, id: string) { const g = GEAR[id]!; if (g.slot === 'charm') { if (!s.charms.includes(id)) s.charms.push(id); } else s.gear.push(id); }
+/** Better things go straight on to whoever gains most. Gives back who, if anybody. */
+export function takeGear(s: State, id: string): HeroId | '' { const g = GEAR[id]!; if (g.slot === 'charm') { if (!s.charms.includes(id)) s.charms.push(id); return ''; } const slot = g.slot as 'tool' | 'coat', to = (g.who ? [g.who] : s.party).filter((q) => s.party.includes(q)).sort((a, b) => GEAR[s.heroes[a].worn[slot]]!.tier - GEAR[s.heroes[b].worn[slot]]!.tier)[0];
+  if (to && GEAR[s.heroes[to].worn[slot]]!.tier < g.tier) { s.gear.push(s.heroes[to].worn[slot]); s.heroes[to].worn[slot] = id; return to; } s.gear.push(id); return ''; }
 
 // ---- keeping it
 const KEY = 'last-ferry.save.';

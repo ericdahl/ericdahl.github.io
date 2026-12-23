@@ -1,0 +1,38 @@
+// The whole story from the first cup of tea to the last landing. node walk.mjs [pictures] [diff] [ending]
+import { Play, A } from './driver.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+const pics = process.argv[2] === '1', diff = +(process.argv[3] ?? 1), end = process.argv[4] ?? 'Sing';
+export async function story(P, step = async () => {}, o = {}) {
+  let skip = !!o.from; const S = async (name, ...fs) => { if (skip) { if (name === o.from) skip = false; return; } for (const f of fs) await f(); await step(name, P); };
+  const L = (to) => () => P.leave(to), U = (id) => () => P.use(id), all = () => P.fightAll();
+  P.picks = { 'Rest here': 0, 'A fire somebody left': 0, 'Your own bed': 0, 'Which shall it be?': o.first ?? 'Willow', 'There’s a fire, if you want it': 0, 'She puts one foot': o.end ?? 'Sing', 'Give him the willow': 0, 'Alms for the poor': 0, ...o.picks };
+  if (o.from) await P.resume(o.state); else { await P.start(o.diff ?? 1); await step('house', P); }
+  await S('tea', U('marl')); await S('evening', L('mill:town')); await S('stillness', U('marl'));
+  await S('bell town', U('tibb'), L('bell:foundry')); await S('hild', U('hild'), L('bell:town'), U('wat')); await S('eelmarsh', L('bell:fen'), U('digger'), all); await S('bridge', L('bell:town'), U('wat'), U('tibb'));
+  await S('coppice', L('bell:wood'), all, U('chest:b-wood')); await S('leap', L('bell:gorge'), all, U('chest:b-gorge'), U('hermit')); await S('undercroft', L('bell:hill'), L('bell:undercroft'), all);
+  await S('bells', U('chest:b-uc1'), U('chest:b-uc2'), U('save:uc'), U('bell:low'), U('bell:high'), U('bell:mid')); await S('ringer', U('save:uc'), L('bell:belfry'), async () => { for (let i = 0; i < 6 && !P.f.bell; i++) { P.g.path = P.g.route(11, 13); await P.settle(); if (!P.f.bell) { P.app.inp.held.add('up'); await P.tick(20); P.app.inp.held.clear(); await P.settle(); } } });
+  await S('severin', U('severin'), L('bell:town'), L('bell:foundry'), U('prentice'), async () => buy(P, ['teal-t1', 'hild-t1']), L('bell:town'), U('almoner'), U('tibb'), async () => { P.g.st.items.bread = (P.g.st.items.bread ?? 0) + 3; });
+  await S('reedfoot', () => P.row('reed'), U('esk'), U('ibb'), U('ibb'), U('trader-r'), U('oru')); await S('fen r', L('reed:fen'), all, U('chest:r-fen'), L('reed:town'), U('save:rt'), async () => buy(P, ['oru-t2', 'teal-t2', 'hild-t2'])); await S('ring', L('reed:hill'));
+  await S('barrow', L('reed:barrow'), ...[0, 1, 2, 3].map((n) => async () => { await all(); if (n === 2) await P.use('save:ba'); const p = P.g.p, i = p.exits.findIndex((e) => e.to === 'loop:on'); if (i < 0) throw new Error('no way on'); await P.leave('loop:on'); }));
+  await S('ninth', async () => { for (let i = 0; i < 6 && !P.f.day; i++) { if (P.g.p.id === 'reed:heart') { P.g.path = P.g.route(11, 11); } else if (P.f.nightgo) { P.g.path = P.g.route(27, 19); } await P.settle(); if (!P.f.day) { P.app.inp.held.add(P.f.nightgo ? 'right' : 'up'); await P.tick(20); P.app.inp.held.clear(); await P.settle(); } } });
+  await S('planting', U('oda'), U('trader-r'), async () => buy(P, ['oru-t2', 'teal-t2', 'hild-t2', 'coat2', 'coat2']), U('save:rt'), L('reed:wood'), all, U('keeper'), U('chest:r-wood'), L('reed:town'));
+  await S('quiet', () => P.row('quiet'), L('quiet:post'), U('qpostcounter'), L('quiet:town')); await S('letter', () => P.row('mill'), L('mill:ferryhouse'), U('bed'), L('mill:town'), U('clerk'), U('pym'), async () => { P.g.st.items.tonic = 2; P.g.st.coins -= 28; }, L('mill:post'), U('postcounter'), L('mill:town'));
+  await S('ambrose', () => P.row('quiet'), L('quiet:post'), U('ambrose'), L('quiet:town'), U('lampglass')); await S('fallen mill', L('quiet:hill'), all, U('chest:q-hill')); await S('dam foot', L('quiet:gorge'), all); await S('damworks', L('quiet:damworks'), all, U('save:dw'), U('wheel:2'), U('wheel:0'), all, U('chest:q-dw1'));
+  await S('nobody', U('save:dw'), L('quiet:lamproom'), async () => { for (let i = 0; i < 6 && !P.f.nobody; i++) { P.g.path = P.g.route(11, 11); await P.settle(); if (!P.f.nobody) { P.app.inp.held.add('up'); await P.tick(20); P.app.inp.held.clear(); await P.settle(); } } });
+  await S('letters', L('quiet:damworks'), L('quiet:gorge'), L('quiet:hill'), L('quiet:town'), () => P.row('mill'), U('juno'), U('kit'), async () => buy(P, ['teal-t3', 'hild-t3', 'coat3', 'coat3']));
+  await S('fever', () => P.row('bell'), U('fever1'), L('bell:hill'), U('severin'), L('bell:town'), L('bell:fen'), U('digger'), L('bell:town'));
+  await S('song', () => P.row('reed'), U('weaver'), L('reed:wood'), U('chick'), async () => { P.picks['It’s hardly taken'] = 'Oak'; }, U('keeper'), L('reed:town'), () => P.row('bell'), L('bell:hill'), U('scribe'), L('bell:town'));
+  await S('charter', () => P.row('mill'), U('smith-m'), L('mill:hill'), U('nan'), U('nan')); await S('mill floor', L('mill:floor'), all, U('chest:m-mf1'), U('chest:m-mf2'), U('save:mf')); await S('engine', L('mill:engine'), async () => { for (let i = 0; i < 6 && !P.f.dam; i++) { P.g.path = P.g.route(14, 12); await P.settle(); if (!P.f.dam) { P.app.inp.held.add('up'); await P.tick(20); P.app.inp.held.clear(); await P.settle(); } } });
+  await S('reunion', U('marl')); await S('orchard', () => P.row('reed'), L('reed:wood'), async () => { P.picks['It’s hardly taken'] = 'Apple'; }, U('keeper'), L('reed:town'), () => P.row('mill'), U('cider'), () => P.row('quiet'), U('settler1'), L('quiet:post'), U('settler6'), async () => buy(P, ['teal-t4', 'oru-t4', 'ambrose-t4', 'coat4', 'coat4']), L('quiet:town'));
+  await S('headwater', () => P.row('head'), all, U('chest:w-1')); await S('rooms', L('weir:rooms'), U('leak:0'), all, U('chest:w-3'), U('leak:2'), U('weirwheel'), U('leak:2'), U('chest:w-4'), U('save:wr')); await S('hour', L('weir:hour'), U('save:wh'));
+  await S('last', L('weir:last'), async () => { for (let i = 0; i < 6 && !P.f.end; i++) { P.g.path = P.g.route(13, 14); await P.settle(); if (!P.f.end) { P.app.inp.held.add('up'); await P.tick(20); P.app.inp.held.clear(); await P.settle(); } } });
+}
+/** Buy what there is money for, as a person would. */
+function buy(P, ids) { const s = P.g.st; for (const id of ids) { const g = A.GEAR[id]; if (s.coins < g.price) continue; const to = (g.who ? [g.who] : s.party).filter((q) => s.party.includes(q)).find((q) => A.GEAR[s.heroes[q].worn[g.slot]].tier < g.tier); if (!to) continue; s.coins -= g.price; s.heroes[to].worn[g.slot] = id; } }
+if (process.argv[1].endsWith('walk.mjs')) {
+  const P = new Play(960, 540), t0 = Date.now(); let last = 0;
+  const from = process.env.FROM, keep = (n) => new URL(`out/save-${n.replace(/ /g, '-')}.json`, import.meta.url);
+  try { await story(P, async (n) => { writeFileSync(keep(n), JSON.stringify(P.g.st)); console.log(n.padEnd(13), P.state(), `t${Math.round((P.app.t - last))}s`); last = P.app.t; if (pics) await P.shot(`walk-${n.replace(/ /g, '-')}`); }, { diff, end, from, state: from && existsSync(keep(from)) ? JSON.parse(readFileSync(keep(from), 'utf8')) : null }); } catch (e) { console.log('FAILED', e.message, '|', P.g && P.state()); await P.shot('fail'); console.log(P.said.slice(-4)); process.exitCode = 1; }
+  console.log('fights', P.fights.length, 'lost', P.fights.filter((f) => f.lost).map((f) => `${f.group}@lv${f.lv}x${f.lost}`).join(' ')); console.log(P.fights.filter((f) => ['ringer', 'ninth', 'nobody', 'engine', 'weirkeeper', 'flood'].includes(f.group)).map((f) => `${f.group} lv${f.lv} turns${f.n} left ${f.left}`).join('\n'));
+  console.log(`${Math.round((Date.now() - t0) / 1000)}s real, ${Math.round(P.app.t / 60)}min played, flags`, Object.keys(P.f ?? {}).length);
+}

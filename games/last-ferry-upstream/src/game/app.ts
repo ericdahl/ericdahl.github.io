@@ -30,7 +30,7 @@ export interface TextOpt { size?: number; col?: string; align?: 'left' | 'center
 /** Draws panels and words, in the same 270-high units as the picture. */
 export class Pen {
   constructor(public g: CanvasRenderingContext2D, public W: number, public H: number, public inp: Input, public t: number) {}
-  font(size: number, bold = false) { this.g.font = `${bold ? 700 : 400} ${size}px "Pixelify Sans", "Trebuchet MS", sans-serif`; }
+  font(size: number, _bold = false) { this.g.font = `${size * 1.3}px "Jersey 15", "Trebuchet MS", sans-serif`; }
   text(s: string, x: number, y: number, o: TextOpt = {}) {
     const g = this.g; this.font(o.size ?? 10, o.bold); g.textAlign = o.align ?? 'left'; g.textBaseline = 'alphabetic';
     if (o.a !== undefined) g.globalAlpha = o.a;

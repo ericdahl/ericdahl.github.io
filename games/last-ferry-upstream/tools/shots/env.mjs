@@ -1,14 +1,14 @@
 // A tiny stand-in for the parts of a browser the game touches. Not part of the site build.
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { build } from 'esbuild';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 export const root = resolve(here, '../..');
 export const out = process.env.SHOTS ?? resolve(here, 'out');
 mkdirSync(out, { recursive: true });
-for (const w of [400, 600, 700]) { const p = resolve(root, `node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-${w}-normal.woff2`); if (existsSync(p)) GlobalFonts.registerFromPath(p, 'Pixelify Sans'); }
+GlobalFonts.registerFromPath(resolve(root, 'node_modules/@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2'), 'Jersey 15');
 export async function load(entry) {
   const file = resolve(here, 'out', `.${entry.replace(/\W+/g, '_')}.mjs`);
   mkdirSync(dirname(file), { recursive: true });

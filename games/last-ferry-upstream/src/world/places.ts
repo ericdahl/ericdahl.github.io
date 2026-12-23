@@ -54,7 +54,7 @@ function town(e: EraId, f: Flags): Place {
     p.npc('oda', 'oda', 18, 18, 0).npc('bram', 'bram', 29, 22, 2).npc('weaver', 'reedwoman', 11, 12, 0, { wander: true }).npc('child1', 'child', 13, 24, 0, { wander: true }).npc('trader-r', 'reedman', 20, 12, 0);
     if (!f.oru) p.npc('oru', 'oru', 24, 15, 0);
     if (f.day) p.prop('letters', 0, 0, {}).props.pop();
-    if (f.night) { p.npcs = []; p.lights = [{ x: 17.5, y: 20, r: 40, c: '#7f8fd0' }]; }
+    if (!f.night) p.spot('save:rt', 17, 20); else { p.spot('nightspot', 23, 12, 2, 14, { auto: true }); p.npcs = []; p.lights = [{ x: 17.5, y: 20, r: 40, c: '#7f8fd0' }]; }
     p.scatter([['reeds'], ['reeds'], ['fern']], 26, 27, 0, 18, 34, [sand, grass], 1.1).scatter([['tree'], ['tree', { k: 'birch' }], ['fern'], ['bush']], 34, 0, 0, 46, 34);
   }
   if (e === 'bell') {
@@ -88,7 +88,7 @@ function town(e: EraId, f: Flags): Place {
     for (const [x, y] of [[13, 14], [25, 14], [13, 21.4], [25, 22], [6, 16], [28, 22]] as const) p.prop('lamp', x, y, { vane: f.lamps ? 1 : undefined }).light(x, y - 2.4, f.lamps ? 62 : 44, f.lamps ? '#d8fff4' : '#ffb65c', !f.lamps);
     p.prop('postbox', 17.6, 11.4, { id: 'postbox' }).prop('bench', 19, 14.5).prop('barrel', 29.5, 18).prop('crate', 29.5, 23).prop('crate', 28.5, 24);
     if (f.dam) p.prop('barge', 37, 29, {});
-    if (!f.dam) p.npc('marl-still', 'marl', 31, 19, 2, { still: true, hidden: !f.still });
+    if (!f.dam) p.npc('marl-still', 'marl', 31, 19, 2, { still: true, hidden: !f.still }).npc('marl', 'marl', 31, 19, 1, { hidden: !(f.go1 && !f.still) });
     else p.npc('marl', 'marl', 29, 20, 0);
     p.npc('kit', 'kit', 20, 19, 0, { wander: true }).npc('pym', 'pym', 21, 11, 0).npc('clerk', 'clerk', 10, 12, 0).npc('hand1', 'hand', 15, 18, 2, {}).npc('handw1', 'handw', 16, 18, 1).npc('juno', 'juno', 26, 23, 0);
     if (tkind(f) === 'apple') p.prop('stall', 14, 25.2, { c: '#6f9a45' }).npc('cider', 'farmw', 14, 23, 0, { name: 'Cider seller' }).prop('barrel', 12, 25).prop('barrel', 16.6, 25);
@@ -103,7 +103,7 @@ function town(e: EraId, f: Flags): Place {
     p.prop('house', 15, 10, { w: 5, v: 2, roof: 'ash', wall: 'ash', b: [5, 2], wh: 40, rh: 22, snow: sn, sign: 'letter', chimney: 1, lit: f.post ? 1 : undefined, ivy: g ? 1 : undefined }).exit(15, 9, 1, 1, 'quiet:post', 7, 9, 3);
     if (f.post) p.light(15, 8, 50);
     p.prop('postbox', 17.6, 11.4, { old: 1 }).prop('heap', 27, 16, { v: 2 }).prop('heap', 13, 18, { v: 1 });
-    for (const [x, y] of [[13, 14], [25, 14], [13, 21.4], [25, 22]] as const) { p.prop('lamp', x, y, f.lamps ? { vane: 1 } : { off: 1 }); if (f.lamps) p.light(x, y - 2.4, 70, '#d8fff4', false); }
+    for (const [x, y] of [[13, 14], [25, 14], [13, 21.4], [25, 22]] as const) { p.prop('lamp', x, y, f.lamps ? { vane: 1 } : { off: 1 }); if (f.lamps) p.light(x, y - 2.4, 70, '#d8fff4', false); p.spot('lampglass', Math.floor(x), Math.ceil(y) - 1); }
     if (f.day) p.prop('shrine', 28.5, 18.6, { n: 6 }).spot('shrine', 28, 18);
     if (f.bridge) { if (g) { p.rect(30, 9, 10, 3, plank); for (let x = 30; x < 40; x++) p.prop('fence', x + 0.5, 9.2, { b: [1, 0] }).prop('fence', x + 0.5, 12.6, { b: [1, 0] }); } else p.prop('arch', 36, 9, { b: [4, 1] }); } else if (g) p.rect(30, 9, 10, 3, shallow);
     if (!g) p.prop('barge', 35, 28, { b: [5, 1] });
@@ -335,7 +335,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
     const p = room('mill:ferryhouse', 'mill', 14, 12, plank, '#6f8a88', 'The Ferry House', f);
     p.rect(5, 5, 4, 3, rug); wayOut(p, 6, 11, 'mill:town', 27, 17);
     p.prop('bed', 2.5, 6.6).prop('bed', 11.5, 6.6).prop('table', 7, 6.4).prop('stove', 4.5, 4.4).prop('shelf', 9, 4.2).prop('barrel', 1.8, 10).light(4.5, 4, 60).light(7, 5, 70);
-    if (!f.still) p.npc('marl', 'marl', 9, 6, 1);
+    if (!f.still && !f.go1) p.npc('marl', 'marl', 9, 7, 1);
     p.spot('bed', 11, 5, 1, 2).spot('reedboat', 8, 4, 2, 1);
     return p;
   },
@@ -374,7 +374,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
   },
   // ---- under the abbey: ring three bells in the right order
   'bell:undercroft': (f) => {
-    const p = cave('bell:undercroft', 'bell', 40, 32, 'stone', 'The Undercroft', '#6f6488');
+    const p = cave('bell:undercroft', 'bell', 40, 32, 'stone', 'The Undercroft', '#8d82aa');
     carve(p, flag, [3, 20, 8, 8], [5, 26, 3, 6], [11, 23, 6, 3], [17, 19, 10, 9], [21, 12, 3, 8], [14, 6, 17, 7], [31, 8, 5, 3], [33, 11, 3, 8], [30, 19, 8, 7], [4, 8, 7, 6], [11, 9, 3, 3], [21, 2, 3, 5]);
     p.exit(5, 31, 3, 1, 'bell:hill', 34, 10, 0);
     for (const [x, y] of [[4, 22], [10, 22], [18, 21], [26, 21], [15, 8], [30, 8]] as const) p.prop('candles', x + 0.5, y).light(x + 0.5, y - 1, 56);
@@ -399,7 +399,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
   },
   // ---- under the ring: the same crossing, over and over
   'reed:barrow': (f) => {
-    const n = Number(f.tally ?? 0), p = cave('reed:barrow', 'reed', 40, 34, 'rock', 'Under the Ring', '#8a7a78');
+    const n = Number(f.tally ?? 0), p = cave('reed:barrow', 'reed', 40, 34, 'rock', 'Under the Ring', '#a08e8a');
     carve(p, dirt, [18, 22, 5, 12], [12, 14, 17, 9], [13, 6, 3, 9], [19, 6, 3, 9], [25, 6, 3, 9]);
     p.exit(18, 33, 5, 1, n ? 'loop:out' : 'reed:hill', 12, 10, 0);
     // three ways on; the right one has one more mark than you have counted
@@ -422,7 +422,7 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
   },
   // ---- inside the dead dam
   'quiet:damworks': (f) => {
-    const p = cave('quiet:damworks', 'quiet', 42, 32, '#5d6274', 'Inside the Weir', '#77809f'), s = Number(f.sluice ?? 0);
+    const p = cave('quiet:damworks', 'quiet', 42, 32, '#5d6274', 'Inside the Weir', '#8f98b8'), s = Number(f.sluice ?? 0);
     p.mood.air = 'ash';
     carve(p, 14, [18, 22, 6, 10], [6, 18, 30, 5], [6, 8, 6, 11], [30, 8, 6, 11], [18, 8, 6, 8], [12, 9, 6, 3], [24, 9, 6, 3], [18, 2, 6, 7], [2, 19, 4, 3]);
     p.rect(19, 9, 4, 6, M.grate).exit(18, 31, 6, 1, 'quiet:gorge', 22, 19, 0).exit(18, 1, 6, 1, 'quiet:lamproom', 11, 20, 3);
@@ -523,6 +523,8 @@ export function build(id: string, f: Flags): Place {
   const p = ROOMS[id] ? ROOMS[id]!(f) : OUT[k]!(e, f);
   if (['wood', 'fen', 'gorge'].includes(k) || (e === 'quiet' && !f.dam && !p.indoor)) p.wild = true;
   if (!p.back) p.back = k;
+  // a way north out of a cave is an opening right to the edge
+  if (p.indoor || p.id.startsWith('weir')) for (const x of p.exits) if (x.dir === 3 && x.y > 0) { const m = p.at(x.x, x.y + 3); p.raise(x.x, 0, x.w, x.y + 3, 0).rect(x.x, 0, x.w, x.y + 3, m === dark ? flag : m); }
   // a doorway must be open, whatever stands round it
   for (const x of p.exits) for (let j = x.y; j < x.y + x.h; j++) for (let i = x.x; i < x.x + x.w; i++) if (i >= 0 && j >= 0 && i < p.w && j < p.h) p.solid[j * p.w + i] = 0;
   return p;

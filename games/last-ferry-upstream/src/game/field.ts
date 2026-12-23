@@ -65,7 +65,7 @@ export class Field implements Scene {
   tell(text: string) { return talk(this.a, { text }); }
   ask(text: string, opts: string[], who?: Who, mood: Mood = 'calm') { return talk(this.a, { who, text, ask: opts, mood, name: who ? this.npcs.find((q) => q.who === who)?.npc?.name : undefined }); }
   note(s: string) { this.toast.push({ s, t: 3 }); }
-  async give(id: string, n = 1, quiet = false) { if (GEAR[id]) takeGear(this.st, id); else give(this.st, id, n); this.a.snd.play('get'); this.note(`${GEAR[id]?.name ?? ITEMS[id]!.name}${n > 1 ? ` × ${n}` : ''}`); if (!quiet) await this.a.wait(0.35); }
+  async give(id: string, n = 1, quiet = false) { const to = GEAR[id] ? takeGear(this.st, id) : (give(this.st, id, n), ''); this.a.snd.play('get'); this.note(`${GEAR[id]?.name ?? ITEMS[id]!.name}${n > 1 ? ` × ${n}` : ''}${to ? `, for ${NAMES[to]}` : ''}`); if (!quiet) await this.a.wait(0.35); }
   bubble(b: Body | undefined, s: string, t = 1.2) { if (b) { b.bub = s; b.bubT = t; } }
   face(b: Body, x: number, y: number) { const dx = x - b.x, dy = y - b.y; b.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0; }
   /** Walk somebody to a cell, in a straight line, whatever is in the way. */
@@ -95,7 +95,7 @@ export class Field implements Scene {
     return ok; }
   /** The shortest way over the cells. */
   route(tx: number, ty: number, close = false): [number, number][] {
-    const p = this.p, sx = Math.floor(this.me.x / T), sy = Math.floor((this.me.y - 4) / T), W = p.w, from = new Int32Array(W * p.h).fill(-1), q = [sy * W + sx]; from[q[0]!] = q[0]!; const block = new Set(this.npcs.map((n) => Math.floor((n.y - 4) / T) * W + Math.floor(n.x / T)));
+    const p = this.p, sx = Math.floor(this.me.x / T), sy = Math.floor((this.me.y - 4) / T), W = p.w, from = new Int32Array(W * p.h).fill(-1), q = [sy * W + sx]; from[q[0]!] = q[0]!; const block = new Set(this.npcs.map((n) => Math.floor((n.y - 4) / T) * W + Math.floor(n.x / T))); for (const e of p.exits) for (let j = e.y; j < e.y + e.h; j++) for (let i = e.x; i < e.x + e.w; i++) if (tx < e.x || ty < e.y || tx >= e.x + e.w || ty >= e.y + e.h) block.add(j * W + i);
     const end = (i: number) => { const x = i % W, y = Math.floor(i / W); return close ? Math.abs(x - tx) + Math.abs(y - ty) <= 1 && (x !== tx || y !== ty || p.walkable(tx, ty)) : x === tx && y === ty; };
     let hit = -1, best = q[0]!, bd = 1e9;
     for (let h = 0; h < q.length; h++) { const i = q[h]!, x = i % W, y = Math.floor(i / W); if (end(i)) { hit = i; break; } const d = Math.abs(x - tx) + Math.abs(y - ty); if (d < bd) { bd = d; best = i; } for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const nx = x + ax, ny = y + ay, j = ny * W + nx; if (nx < 0 || ny < 0 || nx >= W || ny >= p.h || from[j] !== -1 || block.has(j) || !p.step(x, y, nx, ny)) continue; from[j] = i; q.push(j); } }
@@ -106,7 +106,7 @@ export class Field implements Scene {
   update(dt: number) {
     const { a, me } = this, k = a.inp; this.st.time += dt; this.card = Math.max(0, this.card - dt); this.wash = Math.max(0, this.wash - dt * 1.5); this.grace -= dt;
     for (const t of this.toast) t.t -= dt; this.toast = this.toast.filter((t) => t.t > 0);
-    const free = !this.busy && !this.leaving && a.top === this; me.walking = false;
+    const free = !this.busy && !this.leaving && a.top === this, dir0 = k.held.has('left') || k.held.has('right') || k.held.has('down'); me.walking = false;
     if (free) {
       if (k.hit.has('menu') || (k.tap && k.over(a.W - 30, 4, 26, 24))) { k.tap = false; this.onMenu(); return; }
       let dx = 0, dy = 0; const h = k.held; if (h.has('left')) dx--; if (h.has('right')) dx++; if (h.has('up')) dy--; if (h.has('down')) dy++;
@@ -131,7 +131,7 @@ export class Field implements Scene {
     this.near = this.nearest();
     for (const q of this.p.spots) if (q.auto) { const on = this.inside(q); if (on && !this.inAuto.has(q.id)) { this.inAuto.add(q.id); this.run(() => this.story.spot(this, q.id)); return; } if (!on) this.inAuto.delete(q.id); }
     const ex = Math.floor(me.x / T), ey = Math.floor((me.y - 4) / T);
-    for (const e of this.p.exits) if (ex >= e.x && ex < e.x + e.w && ey >= e.y && ey < e.y + e.h || (ey >= e.y && ey < e.y + e.h && ((e.x < 0 && me.x < 9) || (e.x >= this.p.w && me.x > this.p.w * T - 9))) || (ex >= e.x && ex < e.x + e.w && ((e.y < 0 && me.y < 13) || (e.y >= this.p.h && me.y > this.p.h * T - 7)))) { this.leaving = true; this.run(async () => { if (await this.story.exit(this, e.to)) await this.go(e.to, e.tx, e.ty, e.dir); else { this.leaving = false; } }); return; }
+    for (const e of this.p.exits) if (e.dir === 3 && e.y > 0 && me.dir !== 3 && (dir0 || this.path.length)) continue; else if (ex >= e.x && ex < e.x + e.w && ey >= e.y && ey < e.y + e.h || (ey >= e.y && ey < e.y + e.h && ((e.x < 0 && me.x < 9) || (e.x >= this.p.w && me.x > this.p.w * T - 9))) || (ex >= e.x && ex < e.x + e.w && ((e.y < 0 && me.y < 13) || (e.y >= this.p.h && me.y > this.p.h * T - 7)))) { this.leaving = true; this.run(async () => { if (await this.story.exit(this, e.to)) await this.go(e.to, e.tx, e.ty, e.dir); else { this.leaving = false; } }); return; }
   }
   onMenu = () => {};
   /** Run a piece of story, with the controls held until it is over. */
@@ -153,6 +153,7 @@ export class Field implements Scene {
     if (f.boss) { await this.story.beat(this, f.group); return; }
     const r = await this.fight(f.group); if (r === 'won') { this.gone.add(`${this.p.id}/${f.id}`); this.foes = this.foes.filter((q) => q !== b); this.keep(); } else this.grace = 3;
   }
+  camSnap() { this.camera(1, true); }
   private camera(dt: number, snap = false) {
     const W = this.a.W, H = this.a.H, t = this.cam.to ?? this.me, pw = this.p.w * T, ph = this.p.h * T;
     const x = pw < W ? (pw - W) / 2 : Math.max(0, Math.min(pw - W, t.x - W / 2)), y = ph < H ? (ph - H) / 2 : Math.max(0, Math.min(ph - H, t.y - 14 - H / 2)), k = snap ? 1 : Math.min(1, dt * (this.cam.to ? 3 : 9));

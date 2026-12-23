@@ -1,0 +1,6 @@
+html, body { margin: 0; height: 100%; background: #0a0814; overflow: hidden; overscroll-behavior: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#cover { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #c9b27a; font: 16px/1.4 system-ui, sans-serif; background: #0a0814; z-index: 2; }
+#cover p { margin: 0; }
+#turn { display: none; }
+@media (orientation: portrait) and (max-width: 640px) { #turn { position: fixed; inset: 0; z-index: 3; display: grid; place-content: center; text-align: center; background: #0f2334; color: #eef0e2; font: 18px/1.5 system-ui, sans-serif; } }

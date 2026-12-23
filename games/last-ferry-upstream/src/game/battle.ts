@@ -8,7 +8,7 @@ import { ctxOf, hash, makeCanvas } from '../art/px';
 import { DIM, GOLD, INK, List, RED, TEAL, type App, type Pen, type Row, type Scene } from './app';
 import { Fight, autoPlay, type Ev, type Unit } from './fight';
 import { BRACE, FOES, GROUPS, ITEMS, SKILLS, STRIKE, WHOLE, known, type Act, type HeroId } from './rules';
-import { gainXp, give, type State } from './state';
+import { gainXp, give, healAll, type State } from './state';
 import { face } from './talk';
 import { air, glowOf, shadow } from './view';
 
@@ -55,12 +55,13 @@ export class Battle implements Scene {
       this.root = new List([{ label: 'Try that again' }, { label: 'Try again, with gentler foes' }, { label: 'Go back to the last save' }]); this.mode = 'root'; this.who = null; this.hint = 'The river closes over you. It opens again.';
       let p: number | null = null; this.asking = (n) => { p = n; }; await a.until(() => p !== null); this.asking = null; this.mode = 'none'; this.hint = '';
       if (p === 2) { this.result = 'load'; break; }
-      await a.fade(1, 0.3); this.setup(p === 1 ? 0 : this.st.diff); this.bits = []; this.nums = []; a.snd.music(this.cfg.music ?? 'boss'); void a.fade(0, 0.3);
+      await a.fade(1, 0.3); healAll(this.st); this.setup(p === 1 ? 0 : this.st.diff); this.bits = []; this.nums = []; a.snd.music(this.cfg.music ?? 'boss'); void a.fade(0, 0.3);
     }
     return this.result;
   }
   private asking: ((n: number) => void) | null = null;
-  private keep() { for (const u of this.f.units) if (u.hero) { const h = this.st.heroes[u.hero]; h.hp = Math.max(1, u.hp); h.br = u.br; } }
+  /** Carry the bruises out, less a quarter: people get their breath back. */
+  private keep(won = 0) { for (const u of this.f.units) if (u.hero) { const h = this.st.heroes[u.hero]; h.hp = Math.min(u.s.hp, Math.max(1, Math.round(u.hp + u.s.hp * 0.25 * won))); h.br = Math.min(u.s.br, Math.round(u.br + u.s.br * 0.3 * won)); } }
 
   private async loop(): Promise<string> {
     const { a, f } = this; let first = true;
@@ -224,7 +225,7 @@ export class Battle implements Scene {
     if (k.tap && k.over(this.a.W - 44, 30, 40, 16)) { k.tap = false; this.auto = !this.auto; if (this.auto && this.mode !== 'none' && this.who?.hero && !this.asking) this.choice = autoPlay(this.f, this.who, this.st.items); }
   }
   private async won() {
-    const { a, st } = this; for (const b of this.bodies) if (!b.u.side && b.u.hp > 0) b.pose = 'win'; this.keep(); st.wins++;
+    const { a, st } = this; for (const b of this.bodies) if (!b.u.side && b.u.hp > 0) b.pose = 'win'; this.keep(1); st.wins++;
     const foes = this.f.units.filter((u) => u.side), xp = foes.reduce((s, u) => s + u.def!.xp, 0), coin = foes.reduce((s, u) => s + u.def!.coin, 0), out: string[] = [];
     a.snd.music('won'); if (!xp && !coin) { await a.wait(0.8); return; }
     out.push(`${xp} experience`, `${coin} pence`); st.coins += coin; const got: Record<string, number> = {}; for (const u of foes) if (u.def!.drop && Math.random() < u.def!.drop[1]) got[u.def!.drop[0]] = (got[u.def!.drop[0]] ?? 0) + 1;
