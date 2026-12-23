@@ -10,6 +10,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const unit = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
 const SR = unit(cross([0, 0, 1], SUN)), SU = cross(SUN, SR);
 
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(q => (q + 0.5) / 16);
 const cache = new Map();
 /** A thing's shapes and its picture, kept. */
 export function propArt(kind, o, hw) {
@@ -122,7 +123,7 @@ export function drawRoom(def, p, props, hw = HW) {
       if (indoor && (cx < 1 || cy < 1) && hit !== 3) key = Math.max(key, 0.75);
       const c = ground(m, hit, x, y, zz, hq, cx, cy);
       const li = light(c[0] * k, c[1] * k, c[2] * k, hit === 1 ? 1 : 0, hit === 2 ? 1 : 0, hit === 3 ? 1 : 0, 0, c[3] || 0, hit === 3 ? key : 0.25 + key * 0.75);
-      let sink = zz < -0.6 && !isLiquid(m) ? Math.min(1, (-0.6 - zz) / (-0.6 - base)) : 0; if (def.pit) sink = 0;
+      const sink = zz < -0.6 ? Math.min(1, (-0.6 - zz) / (-0.6 - base)) : 0; if (sink > 0.35 && (sink - 0.35) / 0.6 > BAYER[(Y & 3) * 4 + (X & 3)]) continue;
       const j = i * 4; px[j] = li[0] + (bg[0] - li[0]) * sink; px[j + 1] = li[1] + (bg[1] - li[1]) * sink; px[j + 2] = li[2] + (bg[2] - li[2]) * sink; px[j + 3] = 255; z[i] = t;
       if (hit === 3 && isLiquid(m)) { fx ||= new Uint16Array(n); fx[i] = 1 + ((Math.floor(y * 14) & 63) << 6 | Math.floor(x * 14) & 63); }
     }

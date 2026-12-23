@@ -68,7 +68,7 @@ export class Field {
   }
   blocked(x, y, z, air) {
     const p = this.plan, st = air ? 0.08 : STEP;
-    for (const [a, b] of [[RAD, 0], [-RAD, 0], [0, RAD], [0, -RAD], [0.17, 0.17], [-0.17, 0.17], [0.17, -0.17], [-0.17, -0.17]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= p.W || Y >= p.H) { if (!this.def.open) return true; continue; } const q = tile(p, X, Y); if (q === VOID ? !this.def.open : q > z + st) return true; }
+    for (const [a, b] of [[RAD, 0], [-RAD, 0], [0, RAD], [0, -RAD], [0.17, 0.17], [-0.17, 0.17], [0.17, -0.17], [-0.17, -0.17]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= p.W || Y >= p.H) { if (!this.def.open) return true; continue; } const q = tile(p, X, Y); if (q === VOID ? !air : q > z + st) return true; }
     for (const s of this.solids) if (s.z1 > z + st && s.z0 < z + 1.1 && x > s.x0 - RAD && x < s.x1 + RAD && y > s.y0 - RAD && y < s.y1 + RAD) return true;
     for (const s of this.things) {
       if (s.gone) continue;
