@@ -143,6 +143,8 @@ export class Game {
     };
     f = new Fight(app, setup);
     app.show(f);
+    const turn = e && !resumed ? altOf(s, e)?.turn : undefined;
+    if (turn) { const st = app.board.stage; st.yaw = st.yawTo = Math.PI / 4 + (turn * Math.PI) / 2; }
   }
   /** A fresh roll of the dice for another go. */
   private bump(j: Job): Job { this.s.rng = (this.s.rng + 7919) >>> 0; return j; }

@@ -342,7 +342,7 @@ export function assess(b: Battle, u: Unit, a: Ability, t: Unit, o: AssessOpts = 
     } else if (e.t === 'push') {
       if (o.quick || !hostile(u, t) || !shoveable(t)) continue;
       const p = pushPath(b, t, e.n, dirTo(x, y, t.x, t.y));
-      if (p.into) notes.push(`${PLUNGE[p.into].say}${falls(t, p.into) ? ', for good' : `, ${plungeDamage(t, p.into)}`}`); else if (p.fall) notes.push(`Falls, ${p.fall}`);
+      if (p.into) notes.push(`${PLUNGE[p.into].say}${falls(t, p.into) ? ', for good' : `, ${plungeDamage(t, p.into)} more`}`); else if (p.fall) notes.push(`Falls, ${p.fall} more`);
     } else if (e.t === 'steal') { out.special = out.hit; } else if (e.t === 'kill') { if (!t.boss && !t.named) out.st.push({ id: 'doom', chance: 0 }), (out.special = e.chance); else notes.push('Too tough to fell outright'); } else if (e.t === 'hire') {
       const can = human(t) && !t.boss && !t.named && !t.undead && t.team !== 0;
       out.hit = can ? Math.max(5, Math.min(90, Math.round(18 + 70 * (1 - t.hp / t.base.hp) + (u.level - t.level) * 3 - (t.nerve - 50) * 0.4))) : 0;

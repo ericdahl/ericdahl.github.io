@@ -33,27 +33,27 @@ async function start(): Promise<void> {
   const app = new App(gl, sound, store);
   const p = app.ui.p;
 
-  let w = 0, h = 0;
+  let w = 0, h = 0, ox = 0, oy = 0; // size, and how far in from the corner
   const fit = () => {
-    const nw = window.innerWidth, nh = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const nw = hud.clientWidth || window.innerWidth, nh = hud.clientHeight || window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (nw === w && nh === h && hud.width === Math.round(nw * dpr)) return;
-    w = nw; h = nh;
+    w = nw; h = nh; const box = hud.getBoundingClientRect(); ox = box.left; oy = box.top;
     hud.width = Math.round(w * dpr); hud.height = Math.round(h * dpr);
     app.board.stage.resize(w, h, dpr);
   };
   window.addEventListener('resize', fit);
   fit();
 
-  // ---- pointer: one finger or the mouse steers, two fingers zoom
+  // ---- pointer: one finger or the mouse steers, two fingers zoom and turn
   const down = new Map<number, { x: number; y: number }>();
-  let lead = -1, sx = 0, sy = 0, lift = false, spread = 0;
-  const put = (e: PointerEvent) => { p.x = e.clientX / app.ui.s; p.y = e.clientY / app.ui.s; p.touch = e.pointerType !== 'mouse'; };
+  let lead = -1, sx = 0, sy = 0, lift = false, spread = 0, twist = 0;
+  const put = (e: PointerEvent) => { p.x = (e.clientX - ox) / app.ui.s; p.y = (e.clientY - oy) / app.ui.s; p.touch = e.pointerType !== 'mouse'; };
   hud.addEventListener('pointerdown', (e) => {
     hud.focus(); sound.wake();
     down.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { hud.setPointerCapture(e.pointerId); } catch { /* fine without */ }
     if (e.button === 2) { p.right = true; return; }
-    if (down.size > 1) { p.dragging = true; const [a, b] = [...down.values()]; spread = Math.hypot(a.x - b.x, a.y - b.y); return; }
+    if (down.size > 1) { p.dragging = true; const [a, b] = [...down.values()]; spread = Math.hypot(a.x - b.x, a.y - b.y); twist = Math.atan2(b.y - a.y, b.x - a.x); return; }
     lead = e.pointerId; put(e); sx = e.clientX; sy = e.clientY; lift = false;
     p.down = p.pressed = true; p.dragging = false;
   });
@@ -63,6 +63,8 @@ async function start(): Promise<void> {
     if (down.size > 1) {
       const [a, b] = [...down.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
       if (spread && Math.abs(d / spread - 1) > 0.07) { p.wheel += d > spread ? -1 : 1; spread = d; }
+      let q = Math.atan2(b.y - a.y, b.x - a.x) - twist; q = Math.atan2(Math.sin(q), Math.cos(q));
+      if (Math.abs(q) > 0.42) { twist += q; app.ui.keys.push(q > 0 ? 'e' : 'q'); }
       return;
     }
     if (was && e.pointerId === lead) {
@@ -72,6 +74,7 @@ async function start(): Promise<void> {
     put(e); p.moved = true;
   });
   const up = (e: PointerEvent) => {
+    sound.wake(); // a finger only counts as a wish for sound when it lifts
     down.delete(e.pointerId);
     if (e.pointerId !== lead) return;
     if (e.type === 'pointerup') { put(e); p.released = true; } else p.dragging = true;
@@ -95,6 +98,14 @@ async function start(): Promise<void> {
   window.addEventListener('blur', () => { app.hurry = false; });
   document.addEventListener('visibilitychange', () => sound.rest(document.hidden));
   view.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stuck('The picture was lost for a moment. Your place is saved: reload the page to carry on.'); });
+  view.addEventListener('webglcontextrestored', () => location.reload());
+
+  // ---- what the machine can do besides
+  if (typeof navigator.vibrate === 'function' && matchMedia('(pointer: coarse)').matches) { app.canBuzz = true; app.buzz = (ms) => { try { navigator.vibrate(ms); } catch { /* never mind */ } }; }
+  if (document.fullscreenEnabled) app.wide = {
+    on: () => !!document.fullscreenElement,
+    flip: () => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); },
+  };
 
   const game = new Game(app);
   if (import.meta.env.DEV) Object.assign(window, { app, game });

@@ -332,7 +332,7 @@ osric: I can still do the words. I don't believe in who I'm saying them to. It s
     goal: { t: 'slay', id: 'aldous' }, clause: { t: 'chests', n: 1 }, max: 6, dir: 2,
     tiles: [[6, 11], [7, 11], [5, 11], [6, 12], [5, 12], [7, 12], [4, 11], [8, 11], [4, 12]],
     chests: [{ x: 9, y: 0, marks: 400 }],
-    alt: [{ if: { postern: 1 }, tiles: [[12, 2], [12, 3], [13, 3], [13, 2], [12, 4], [13, 4]], max: 5, dir: 1 }],
+    alt: [{ if: { postern: 1 }, tiles: [[12, 2], [12, 3], [13, 3], [13, 2], [12, 4], [13, 4]], max: 5, dir: 1, turn: 2 }],
     foes: [
       { id: 'aldous', name: 'Ser Aldous', job: 'vanguard', x: 6, y: 1, f: 'thornwald', lv: 2, boss: true, named: true, hp: 1.35, tier: 2, look: { hair: '#a8692f', style: 'short', beard: 'moustache', skin: '#f3cfae', cape: '#2c4d2a', scale: 1.06 }, ai: 'hold', skills: ['sunblade', 'rush', 'cow', 'challenge'], loot: 'helm2' },
       { id: 'g1', job: 'vanguard', x: 6, y: 5, f: 'thornwald' }, { id: 'g2', job: 'recruit', x: 7, y: 5, f: 'thornwald' }, { id: 'g3', job: 'ranger', x: 2, y: 4, f: 'thornwald', ai: 'hold' }, { id: 'g4', job: 'ranger', x: 11, y: 4, f: 'thornwald', ai: 'hold' },

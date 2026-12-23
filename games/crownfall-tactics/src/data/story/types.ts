@@ -44,7 +44,7 @@ export interface Encounter {
   guests?: Guest[];
   hazards?: HazardSpec[];
   /** Differences that hang on what was decided. The first that fits is used. */
-  alt?: { if: Cond; tiles?: [number, number][]; max?: number; dir?: Dir; goal?: Goal }[];
+  alt?: { if: Cond; tiles?: [number, number][]; max?: number; dir?: Dir; goal?: Goal; /** Quarter turns of the view, to see round a wall. */ turn?: number }[];
   /** Everyone who must be there. Wren always is. */
   must?: string[];
   chests?: { x: number; y: number; item?: string; marks?: number }[];

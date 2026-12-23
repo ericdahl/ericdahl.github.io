@@ -104,7 +104,7 @@ export class Fight implements Screen {
 
   constructor(private app: App, public s: FightSetup) {
     this.b = s.battle;
-    this.talk.tick = () => app.sound.play('type');
+    this.talk.tick = (hz) => app.sound.play(hz ? 'voice' : 'type', 0, hz);
     let seen: string[] = [];
     try { seen = JSON.parse(app.store.get('crownfall.hints') ?? '[]') as string[]; } catch { /* none seen */ }
     this.seen = new Set(seen);
@@ -125,7 +125,7 @@ export class Fight implements Screen {
     this.marks();
     this.app.sound.music(this.s.music ?? 'battle');
     if (!this.s.resumed) {
-      this.intro = 2.6;
+      this.intro = 2.6; board.stage.rise = 1;
       await this.app.wait(1.2);
       if (this.s.deploy) await this.deploy();
       if (this.s.opening) { await this.s.opening(this); this.talk.skipping = false; }

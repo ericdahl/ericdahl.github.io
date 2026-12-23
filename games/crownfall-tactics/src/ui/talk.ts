@@ -3,19 +3,26 @@ import { INK, type Gui } from './gui';
 import { portrait, type Mood } from './portraits';
 
 export interface Speaker { name: string; look: Look; job: string; color?: string }
+/** How high somebody's voice sits, in hertz. Steady for a person, different between people. */
+export function pitchOf(w: Speaker): number {
+  const L = w.look, h = [...w.name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 97, 7) / 97;
+  return (L.body !== 'human' ? 92 : L.age === 'young' ? 285 : L.fem ? 205 : L.beard ? 108 : 132) * (0.9 + h * 0.28) * (L.age === 'old' ? 0.9 : 1);
+}
 interface Line { who: Speaker | null; text: string; mood: Mood; side: 'left' | 'right'; done: () => void }
 
 /** The speech box. One line at a time, typed out; a click finishes the line, another moves on. */
 export class Talk {
   line: Line | null = null;
   shown = 0;
+  private typing = false;
   private lines: string[] = [];
   private key = '';
   private slide = 0;
   private lastSide: 'left' | 'right' = 'right';
   private lastWho = '';
   skipping = false;
-  tick: () => void = () => {};
+  /** Called for each few letters, with the speaker's pitch, or none for the narrator. */
+  tick: (hz?: number) => void = () => {};
   private opts: { list: string[]; ask: string; done: (i: number) => void; t: number } | null = null;
   get busy() { return !!this.line || !!this.opts; }
 
@@ -52,7 +59,7 @@ export class Talk {
       const px = left ? x + 18 - (1 - this.slide) * 24 : x + w - pw - 18 + (1 - this.slide) * 24, py = y + h - ph - 14;
       g.save(); g.globalAlpha = this.slide;
       g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 14;
-      g.drawImage(portrait(l.who.look, l.who.job, l.mood, 280), px, py, pw, ph);
+      g.drawImage(portrait(l.who.look, l.who.job, l.mood, 280, this.typing && Math.floor(this.shown / 4) % 2 === 0 ? 1 : (ui.time + l.who.name.length * 0.7) % 3.7 < 0.13 ? 2 : 0), px, py, pw, ph);
       g.shadowBlur = 0; g.lineWidth = 2.4; g.strokeStyle = l.who.color ?? INK.line; g.strokeRect(px, py, pw, ph);
       g.restore();
     }
@@ -63,7 +70,8 @@ export class Talk {
     const total = this.lines.reduce((s, q) => s + q.length, 0);
     const before = Math.floor(this.shown / 3);
     this.shown = Math.min(total, this.shown + ui.dt * 62);
-    if (Math.floor(this.shown / 3) !== before && this.shown < total) this.tick();
+    if (Math.floor(this.shown / 3) !== before && this.shown < total) this.tick(l.who ? pitchOf(l.who) : undefined);
+    this.typing = this.shown < total && !!l.text[Math.floor(this.shown)]?.trim();
     let left2 = Math.floor(this.shown), ly = y + (l.who ? 56 : 42);
     for (const q of this.lines) { if (left2 <= 0) break; ui.text(q.slice(0, left2), tx, ly, { size: 18.5, font: 'serif', italic: !l.who, color: l.who ? '#fbf3e0' : '#d9cfb4' }); left2 -= q.length; ly += 23.5; }
     const full = this.shown >= total;

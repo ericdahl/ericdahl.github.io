@@ -138,6 +138,12 @@ Between story battles the company walks a drawn map, with towns (outfitter, tave
 
 **Without a graphics card.** `soft.ts` draws the same scene on the processor: a z-buffer, a shadow map, textures, ink and grade. It is for browsers with WebGL off, and for checking the game where there is none.
 
+**Behind the board** each sky has a painted horizon in three cut-out layers (hills, peaks, firs, a town with lit windows, the sea, arches, cloud), made in `src/render/vista.ts`. Cloud shadows cross open ground, low places hold mist, and the cut edge of the land fades into the air. Both ways of drawing do this, so a change to the final shader in `stage.ts` needs its twin in `soft.ts`.
+
+**Weight.** Heavy blows stop time for a blink, push the camera in and bend the picture; big spells darken the world around them; the last blow of a battle falls in slow motion. The Screen shake setting turns the camera and bending parts off.
+
+**Places have sounds** (`Band.ambience`), chosen from the sky and the ground by `placeSounds` in `src/game/board.ts`. Speakers babble at a pitch of their own (`pitchOf` in `src/ui/talk.ts`).
+
 **Interface on a canvas.** The HUD is drawn on a 2D canvas over the scene, so the same frame can be rendered and checked in Node.
 
 ## Tech

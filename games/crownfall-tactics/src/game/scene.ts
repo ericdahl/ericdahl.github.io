@@ -101,7 +101,7 @@ export class Stagehand {
       case 'dark': { if (skip) { board.stage.dark = b.on ? 1 : 0; break; } for (let t = 0; t < 1; t += board.tick * 1.2) { board.stage.dark = b.on ? t : 1 - t; await app.wait(0); } board.stage.dark = b.on ? 1 : 0; break; }
       case 'choice': this.talk.skipping = false; this.world.flags[b.key] = this.picks[b.key] = await this.talk.choose(b.opts, b.ask ?? (b.key === 'crown' ? 'Who gets the crown?' : undefined)); break;
       case 'if': case 'else': case 'end': break;
-      default: { const s = this.world.deed(b); if (s) { board.toast(s); app.sound.play('win_small'); } }
+      default: { const s = this.world.deed(b); if (s) { board.toast(s); app.sound.play('win_small'); await app.wait(1.3); } }
     }
   }
 }
@@ -112,7 +112,7 @@ export class Scene implements Screen {
   hand: Stagehand;
   private gone = false;
   constructor(private app: App, src: string, foes: FoeSpec[], worn: (id: string) => Equipment | undefined, world: World | undefined, done: (picks: Record<string, number>) => void) {
-    this.talk.tick = () => app.sound.play('type');
+    this.talk.tick = (hz) => app.sound.play(hz ? 'voice' : 'type', 0, hz);
     this.hand = new Stagehand(app, this.talk, foes, worn, world);
     void this.hand.run(src, () => this.gone).then(() => { if (!this.gone) done(this.hand.picks); });
   }

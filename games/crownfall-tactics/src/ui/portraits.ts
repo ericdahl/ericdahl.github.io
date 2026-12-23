@@ -8,9 +8,10 @@ const LEAD = '#17121c';
 type P = [number, number][];
 
 /** Stained-glass busts: flat panes, dark leading, light from the upper left. Drawn in a 100 by 120 box. */
-export function portrait(look: Look, job: string, mood: Mood = 'calm', px = 200): HTMLCanvasElement {
-  const key = `p:${px}:${mood}:${job}:${JSON.stringify(look)}`;
-  return cached(key, px, px * 1.2, (g) => { g.scale(px / 100, px / 100); g.lineJoin = 'round'; g.lineCap = 'round'; paint(g, look, job, mood); });
+/** `face` 1 is mid-word, 2 is mid-blink. */
+export function portrait(look: Look, job: string, mood: Mood = 'calm', px = 200, face = 0): HTMLCanvasElement {
+  const key = `p${face}:${px}:${mood}:${job}:${JSON.stringify(look)}`;
+  return cached(key, px, px * 1.2, (g) => { g.scale(px / 100, px / 100); g.lineJoin = 'round'; g.lineCap = 'round'; paint(g, look, job, mood, face); });
 }
 
 function poly(g: Ctx, p: P, fill: string, lead = 1.5): void {
@@ -56,7 +57,7 @@ function frame(g: Ctx): void {
   g.lineWidth = 3; g.strokeStyle = LEAD; g.strokeRect(0.5, 0.5, 99, 119);
 }
 
-function paint(g: Ctx, L: Look, job: string, mood: Mood): void {
+function paint(g: Ctx, L: Look, job: string, mood: Mood, face_ = 0): void {
   const seed = (L.c1.charCodeAt(2) + L.hair.charCodeAt(3) * 3) | 0;
   if (!['human', 'hollow', 'ismene'].includes(L.body)) { backdrop(g, '#3a3550', L.c2, seed, 0.12); creature(g, L); frame(g); return; }
   const hollow = L.body === 'hollow', keeper = L.body === 'ismene';
@@ -103,7 +104,7 @@ function paint(g: Ctx, L: Look, job: string, mood: Mood): void {
   g.restore();
   // eyes
   const ey = 50, ec = L.eyes ?? (hollow || keeper ? '#ffb050' : ['#4a6b8a', '#5b4a2e', '#4d6b46', '#3a2c26'][seed % 4]);
-  const open = mood === 'shock' ? 5.4 : mood === 'grim' || mood === 'angry' ? 3.1 : mood === 'smile' ? 3.4 : mood === 'sad' ? 3.4 : 4.1;
+  const open = face_ === 2 ? 0.5 : mood === 'shock' ? 5.4 : mood === 'grim' || mood === 'angry' ? 3.1 : mood === 'smile' ? 3.4 : mood === 'sad' ? 3.4 : 4.1;
   for (const s of [-1, 1]) {
     const x = 50 + s * 9.6;
     if (L.patch && s === 1) { blob(g, [[x - 7, 44], [x + 7, 43], [x + 6, 55], [x, 58], [x - 6, 54]], '#241c22'); line(g, [[30, 34], [x, 46], [71, 40]], 1.6, '#241c22'); continue; }
@@ -121,7 +122,7 @@ function paint(g: Ctx, L: Look, job: string, mood: Mood): void {
   // nose, mouth
   line(g, [[51, 50], [54, 60], [49.5, 61.4]], 1.1, shade(sh, -0.22));
   const my = 67.5;
-  if (mood === 'smile') { curve(g, [43, my - 1], [50, my + 4.4], [57.5, my - 1.6], 1.7, '#5a2430'); } else if (mood === 'shock') { g.fillStyle = '#4a1c28'; g.beginPath(); g.ellipse(50, my + 0.8, 3, 3.8, 0, 0, 7); g.fill(); } else if (mood === 'sad') curve(g, [44, my + 1.4], [50, my - 1.8], [56, my + 1.4], 1.6, '#5a2430'); else if (mood === 'angry') { poly(g, [[43.5, my - 1], [56.5, my - 1.6], [55, my + 2.4], [45, my + 2.4]], '#f4ead8', 1.1); line(g, [[44, my + 0.5], [56, my + 0.3]], 0.7); } else curve(g, [44, my], [50, my + (mood === 'grim' ? -1 : 1.2)], [56, my - 0.4], 1.7, '#5a2430');
+  if (face_ === 1) { g.fillStyle = '#4a1c28'; g.beginPath(); g.ellipse(50, my + 0.6, mood === 'smile' ? 5 : 3.8, mood === 'shock' || mood === 'angry' ? 4.2 : 2.8, 0, 0, 7); g.fill(); g.fillStyle = '#c86a70'; g.beginPath(); g.ellipse(50, my + 2, 2.6, 1.1, 0, 0, 7); g.fill(); } else if (mood === 'smile') { curve(g, [43, my - 1], [50, my + 4.4], [57.5, my - 1.6], 1.7, '#5a2430'); } else if (mood === 'shock') { g.fillStyle = '#4a1c28'; g.beginPath(); g.ellipse(50, my + 0.8, 3, 3.8, 0, 0, 7); g.fill(); } else if (mood === 'sad') curve(g, [44, my + 1.4], [50, my - 1.8], [56, my + 1.4], 1.6, '#5a2430'); else if (mood === 'angry') { poly(g, [[43.5, my - 1], [56.5, my - 1.6], [55, my + 2.4], [45, my + 2.4]], '#f4ead8', 1.1); line(g, [[44, my + 0.5], [56, my + 0.3]], 0.7); } else curve(g, [44, my], [50, my + (mood === 'grim' ? -1 : 1.2)], [56, my - 0.4], 1.7, '#5a2430');
   if (f && mood !== 'angry' && mood !== 'shock') curve(g, [47, my + 2.8], [50, my + 4], [53, my + 2.6], 1, mix(skin, '#c04858', 0.5));
   if (L.scar) { line(g, [[36, 40], [39, 48], [38, 60]], 1.5, mix(skin, '#8a2a3a', 0.55)); line(g, [[36.5, 45], [40, 44.6]], 0.9, mix(skin, '#8a2a3a', 0.55)); }
   if (old) { curve(g, [40, 60], [39, 65], [41, 69], 0.8, shade(sh, -0.1)); curve(g, [60, 60], [61, 65], [59, 69], 0.8, shade(sh, -0.15)); curve(g, [40, 31], [50, 29], [60, 31], 0.8, sh); }
