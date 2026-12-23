@@ -34,7 +34,7 @@ export function pieceGeo(id: PieceId, seed = 0): THREE.BufferGeometry {
 }
 export function mobileTop(): THREE.BufferGeometry { const g = new Geo(); for (let i = 0; i < 4; i++) { const a = i * 1.57; g.look({ col: C.oak, mat: 'wood' }).limb(0, 0, 0, Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3, 0.05); g.look({ col: C.cream }).limb(Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3, Math.cos(a) * 1.3, -0.9 - (i % 2) * 0.3, Math.sin(a) * 1.3, 0.02, 0.02, 4); g.look({ col: TOYS[i], mat: 'knit', x: Math.cos(a) * 1.3, y: -1.15 - (i % 2) * 0.3, z: Math.sin(a) * 1.3 }).ball(0.6, 0.5, 0.6, 10); } return g.make(); }
 
-export function looseGeo(k: Res | 'sock' | 'star' | 'bundle'): THREE.BufferGeometry {
+export function looseGeo(k: Res | 'sock' | 'star' | 'bundle' | 'note'): THREE.BufferGeometry {
   const g = new Geo(), q = rng(8);
   if (k === 'fluff') { g.look({ col: 0xd9d2e6, mat: 'fabric', y: 0.42 }).ball(0.7, 0.62, 0.7, 10); for (let i = 0; i < 12; i++) { const a = q() * 6.28, u = q() * 1.6 - 0.6; g.look({ col: i % 2 ? 0xeee9f5 : 0xc4bbd6, mat: 'fabric' }).limb(Math.cos(a) * 0.2, 0.42 + u * 0.15, Math.sin(a) * 0.2, Math.cos(a) * 0.5, 0.42 + u * 0.36, Math.sin(a) * 0.42, 0.16, 0.1, 6); } }
   if (k === 'strand') for (let i = 0; i < 9; i++) { const t = i / 8, t2 = (i + 1) / 8, f = (s: number): [number, number, number] => [Math.cos(s * 7) * (0.25 + s * 0.25), 0.12 + Math.sin(s * 11) * 0.08, Math.sin(s * 7) * (0.25 + s * 0.25)]; const a = f(t), b = f(t2); g.look({ col: C.red, mat: 'fabric' }).limb(...a, ...b, 0.085, 0.085, 6); }
@@ -46,6 +46,7 @@ export function looseGeo(k: Res | 'sock' | 'star' | 'bundle'): THREE.BufferGeome
   if (k === 'loop') g.look({ col: 0xe9b04c, mat: 'foam', y: 0.22 }).ring(0.4, 0.2, 16, 8);
   if (k === 'sock') { g.look({ col: 0xffffff, col2: C.red, mat: 'knit' }).limb(0, 1.5, -0.2, 0, 0.55, -0.15, 0.36, 0.36, 12).limb(0, 0.42, -0.1, 0, 0.36, 0.65, 0.38, 0.33, 12).look({ col: C.red, mat: 'knit', y: 1.62, z: -0.21 }).ring(0.33, 0.12, 16, 6).look({ col: C.red, mat: 'knit', y: 0.36, z: 0.8 }).ball(0.62, 0.62, 0.5, 10); }
   if (k === 'star') { g.look({ col: 0xffd75e }); starGeo(g, 1.25, 0.34); }
+  if (k === 'note') g.look({ col: 0xffffff, y: 0.7, x: -0.3, rz: 0.35 }).ball(1.1, 0.8, 0.7, 14).look({ col: 0xffffff }).limb(0.18, 0.75, 0, 0.18, 2.7, 0, 0.13).limb(0.18, 2.7, 0, 0.95, 2.05, 0, 0.17, 0.07);
   if (k === 'bundle') { g.look({ col: C.red, col2: C.cream, mat: 'check', y: 0.7 }).ball(1.7, 1.4, 1.7, 14).look({ col: C.red, mat: 'fabric', y: 1.45 }).ball(0.4); for (const s of [-1, 1]) g.look({ col: C.red, mat: 'fabric', x: s * 0.35, y: 1.65, rz: -s * 0.7 }).ball(0.3, 0.8, 0.2, 8); }
   return g.make();
 }

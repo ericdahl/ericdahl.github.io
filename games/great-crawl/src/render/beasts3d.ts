@@ -32,7 +32,7 @@ export class Bunny {
   constructor(public k: Foe['k'], public white: boolean, private stmat: THREE.Material) {
     this.b = node(this.root); const [g, e] = dustParts(k, white), m = new THREE.Mesh(g, this.mat); m.castShadow = m.receiveShadow = true; this.b.add(m);
     if (e) for (const s of [-1, 1]) { const q = new THREE.Mesh(e, this.mat); q.position.set(s * 0.3, 1.42, -0.12); q.castShadow = true; this.b.add(q); this.ears.push(q); }
-    this.stars = node(this.root); for (let i = 0; i < 3; i++) { const s = mesh((q) => { starGeo(q, 0.24, 0.07); }, this.stmat, this.stars, Math.cos(i * 2.09) * 0.8, 0, Math.sin(i * 2.09) * 0.8); s.castShadow = false; }
+    this.stars = node(this.root); this.stars.visible = false; for (let i = 0; i < 3; i++) { const s = mesh((q) => { starGeo(q, 0.24, 0.07); }, this.stmat, this.stars, Math.cos(i * 2.09) * 0.8, 0, Math.sin(i * 2.09) * 0.8); s.castShadow = false; }
   }
   private hairy = false; fluff(on: boolean): void { if (on && !this.hairy && this.k !== 'fizz') { this.hairy = true; coat(this.b, 6, 0.2, 9); } setFur(this.b, on); }
   update(f: Foe, t: number): void {

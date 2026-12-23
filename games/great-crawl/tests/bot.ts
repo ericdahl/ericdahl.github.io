@@ -48,3 +48,6 @@ export class Bot {
   inRoom(x: number, z: number, id: string): boolean { const R = { nursery: [0, 0, 120, 110], hall: [0, 113, 340, 147], living: [0, 150, 185, 290], kitchen: [188, 150, 340, 290], laundry: [218, 0, 340, 110], bath: [123, 90, 215, 110] }[id]!; return x > R[0] && z > R[1] && x < R[2] && z < R[3]; }
   put(id: PieceId, yaw: number, rot = 0): boolean { this.g.p.yaw = yaw; return !!build(this.g, id, rot, yaw); }
 }
+
+/** What closing the page and coming back does. */
+export const reload = (b: Bot): Bot => { const c = new Bot({}, new Game(JSON.parse(JSON.stringify(b.g.s)), true)); c.near2 = false; return c; };

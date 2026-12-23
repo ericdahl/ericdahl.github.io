@@ -5,7 +5,7 @@ import { looseGeo, pieceGeo, shotGeo, cookieGeo } from '../render/things';
 import { plush, U } from '../render/mats';
 import { Geo } from '../render/geo';
 import { canvas } from '../render/textures';
-import { Gus3D, duck, flop, moss, six, starGeo } from '../render/beasts3d';
+import { Bunny, Gus3D, duck, flop, moss, six, starGeo } from '../render/beasts3d';
 import type { Who } from '../sim/story';
 
 /** Pictures of every item, taken of the real shapes at start-up. */
@@ -32,7 +32,7 @@ export class Icons {
   /** Everyone's face, for when they talk. Drawn once, the first time it is wanted. */
   faces(r: THREE.WebGLRenderer): void {
     if (this.mugs.size) return; const C = 184, t = new THREE.WebGLRenderTarget(C, C, { samples: 4 }), s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100), sun = new THREE.DirectionalLight(0xfff0d8, 2.4), px = new Uint8Array(C * C * 4), sunny = U.sunny.value.clone(); U.sunny.value.setRGB(0, 0, 0); sun.position.set(-3, 6, 6); s.add(sun, new THREE.HemisphereLight(0xffffff, 0xe6cdb0, 2.2)); const tm = r.toneMapping, a = r.getClearAlpha(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0, 0);
-    const gus = new Gus3D(), L: [string, THREE.Object3D, number, number, number, number][] = [['moss', moss(), 1.75, 2.1, 0.45, 5.4], ['flop', flop(), 2.4, 0.1, 0.3, 5.6], ['six', six(), 1.45, 0.8, 0.45, 5.2], ['squeak', duck(), 4.7, 1.8, 0.45, 13], ['gus', gus.root, 1.7, 5, 0.25, 11]];
+    const gus = new Gus3D(), old = new Bunny('dust', false, plush()), L: [string, THREE.Object3D, number, number, number, number][] = [['moss', moss(), 1.75, 2.1, 0.45, 5.4], ['flop', flop(), 2.4, 0.1, 0.3, 5.6], ['six', six(), 1.45, 0.8, 0.45, 5.2], ['squeak', duck(), 4.7, 1.8, 0.45, 13], ['dust', old.root, 0.95, 0.2, 0.3, 5.2], ['gus', gus.root, 1.7, 5, 0.25, 11]];
     for (const [id, o, y, z, side, far] of L) { o.position.set(0, 40, 0); s.add(o); cam.position.set(Math.sin(side) * far, 40 + y + far * 0.13, z + Math.cos(side) * far); cam.lookAt(0, 40 + y, z); r.setRenderTarget(t); r.clear(); r.render(s, cam); r.readRenderTargetPixels(t, 0, 0, C, C, px); s.remove(o); const [cv, g2] = canvas(C, C, false); g2.putImageData(this.flip(g2, px, C), 0, 0); this.mugs.set(id, cv); }
     r.setRenderTarget(null); r.toneMapping = tm; r.setClearAlpha(a); r.shadowMap.autoUpdate = sh; U.sunny.value.copy(sunny); t.dispose();
   }

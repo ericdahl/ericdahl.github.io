@@ -104,6 +104,7 @@ export class Sound implements Ears {
       case 'ui': T(860, 0.05, 0.1, { type: 'triangle' }); N(0.012, 0.06, 3000); break;
       case 'buy': T(1300, 0.08, 0.14); T(1750, 0.2, 0.14, {}, 0.07); break;
       // Good news
+      case 'chime': { const f = F([72, 74, 76, 79, 81, 84][(o.n ?? 0) % 6]); this.tone(f, t, 1.1, 0.24 * v, { type: 'triangle', pan }); this.tone(f * 2, t, 0.7, 0.08 * v, { pan }); this.tone(f * 5.4, t, 0.07, 0.04 * v, { pan }); break; }
       case 'star': chime([72, 76, 79, 84, 88, 91], 0.1, 0.9, 0.18, true); V(430, 720, 0.4, 0.16, 'ee', 'ah', { wob: 6 }, 0.45); break;
       case 'step': chime([79, 84], 0.12, 0.5, 0.13); break; case 'level': chime([67, 72, 76, 79, 84], 0.06, 0.55, 0.14, true); break;
       case 'first': chime([84, 88, 91], 0.09, 0.45, 0.1); break; case 'sock': case 'bundle': case 'pet': chime([76, 81, 88], 0.09, 0.55, 0.14, true); break;
@@ -132,12 +133,12 @@ export class Sound implements Ears {
       case 'splash': N(0.7, 0.4, 1400, { to: 400, q: 0.5 }); for (let i = 0; i < 5; i++) T(500 + ((u * 7 + i * 0.37) % 1) * 700, 0.08, 0.1, { to: 1500 }, 0.12 + i * 0.09); break; case 'wake2': N(0.3, 0.06, 900, { q: 0.6, a: 0.06 }); break; case 'pop': T(420, 0.09, 0.4, { to: 1700 }); N(0.1, 0.2, 3000); break; case 'dim': T(700, 0.4, 0.16, { to: 260, type: 'triangle' }); break;
     }
   }
-  /** One syllable from whoever is talking: 1 turtle, 2 rabbit, 3 ant, 4 duck, 5 vacuum, 6 draught snake. */
+  /** One syllable from whoever is talking: 1 turtle, 2 rabbit, 3 ant, 4 duck, 5 vacuum, 6 draught snake, 7 old dust. */
   private speak(who: number, t: number, u: number): void {
     const V: Vowel[] = ['ah', 'oh', 'eh', 'oo', 'ee'], a = V[Math.floor(u * 5) % 5], b = V[Math.floor(u * 23) % 5];
     if (who === 1) this.vox(150 + u * 30, 138 + u * 24, t, 0.1, 0.17, a === 'ee' ? 'oh' : a, 'oh', { big: 1.35 }); else if (who === 2) this.vox(330 + u * 70, 300 + u * 90, t, 0.08, 0.12, a, b);
     else if (who === 3) { this.tone(640 + u * 260, t, 0.035, 0.05, { type: 'square' }); this.hiss(t, 0.02, 0.06, 4200, { q: 3 }); } else if (who === 4) this.vox(290 + u * 60, 250, t, 0.09, 0.17, 'eh', 'ah', { big: 1.15 });
-    else if (who === 5) this.tone([660, 880, 990, 770][Math.floor(u * 4) % 4], t, 0.06, 0.05, { type: 'square' }); else if (who === 6) this.hiss(t, 0.09, 0.09, 3400 + u * 1400, { q: 1.2, a: 0.02 }); else this.tone(300 + u * 60, t, 0.05, 0.05, { type: 'triangle' });
+    else if (who === 5) this.tone([660, 880, 990, 770][Math.floor(u * 4) % 4], t, 0.06, 0.05, { type: 'square' }); else if (who === 7) this.vox(96 + u * 16, 84 + u * 12, t, 0.13, 0.24, a === 'ee' ? 'ah' : a, 'oh', { big: 1.6, air: 0.35 }); else if (who === 6) this.hiss(t, 0.09, 0.09, 3400 + u * 1400, { q: 1.2, a: 0.02 }); else this.tone(300 + u * 60, t, 0.05, 0.05, { type: 'triangle' });
   }
   music(id: string): void { this.want = id; }
   update(o: Air): void {

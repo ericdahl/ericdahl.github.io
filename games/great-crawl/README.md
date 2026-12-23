@@ -42,6 +42,7 @@ npm run build
 ```
 
 - `src/sim`: the rules, with no drawing. `house.ts` lays out every room as a list of parts that are both drawn and bumped into. `game.ts` is Alex and the world, `beasts.ts` the bunnies, cat and vacuum, `fort.ts` building, `story.ts` the steps and the talking, `data.ts` recipes, pieces and milestones.
+- `src/sim/extra.ts`: wishes, hide and seek, the grand tour, the lullaby, and what the card says. `npx vitest run --config tools/reach/vitest.config.ts` crawls everywhere with the real rules and lists what cannot be reached or left; run it after moving furniture.
 - `src/render`: shapes, one felt-like material, the rug, the figures, light, and the macro-lens blur.
 - `src/ui`, `src/audio`, `src/controls.ts`, `src/app.ts`: menus, the music box, input, and what ties it together.
 - `tests/bot.ts` and `tests/play.ts`: the test player. It presses the same buttons a person has.
@@ -60,7 +61,8 @@ node tools/shots/boot.mjs     # the page's own start-up, with keys, mouse, gamep
 - [x] Six rooms, eight things to gather, ten recipes, eighteen fort pieces, ten milestones to grow
 - [x] Story from the first crawl to the first step, with the long night and an ending
 - [x] Marble the cat, Gus the vacuum, three kinds of dust bunny, Grandfather Dust, a bunny to tame
-- [x] 24 odd socks, 8 outfits, 24 firsts, map, photo mode, riding Gus
+- [x] 24 odd socks, 8 outfits, 28 firsts, map, photo mode, riding Gus
+- [x] Daily wishes, hide and seek, the grand tour, the lost lullaby
 - [x] Music, sounds, saving, keyboard, mouse, gamepad and touch
 - [ ] Played in a real browser with a graphics card, and on real phones
 - [ ] Played by a person from start to finish, and rebalanced on what they find
