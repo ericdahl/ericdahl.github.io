@@ -5,9 +5,10 @@ import { snapshot } from './wake';
 
 export interface Frame { at: [string, number, number]; f: Flags; t: string }
 export class Reel implements Scene {
-  i = 0; done = false; private t = 0; private pic: HTMLCanvasElement | null = null; private old: HTMLCanvasElement | null = null;
+  i = 0; done = false; private t = 0; private pic: HTMLCanvasElement | null = null; private size = ''; private old: HTMLCanvasElement | null = null;
   constructor(private a: App, private frames: Frame[]) {}
   update(dt: number) {
+    const sz = `${this.a.W}x${this.a.H}`; if (sz !== this.size) { this.size = sz; this.pic = this.old = null; }
     if (!this.pic) { const q = this.frames[this.i]!; this.pic = snapshot(q.at, q.f, this.a.W + 40, this.a.H - 52); return; }
     const k = this.a.inp; this.t += dt; if (k.hit.has('ok') || k.tap || k.hit.has('back') || (k.held.has('fast') && this.t > 0.6)) { if (this.t < 0.5) return; this.a.snd.play('turn'); if (this.i + 1 >= this.frames.length) this.done = true; else { this.old = this.pic; this.pic = null; this.i++; this.t = 0; } }
   }

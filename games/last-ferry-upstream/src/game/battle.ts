@@ -24,22 +24,31 @@ function beast(look: string, dim?: string) { const k = `m${look}${dim ?? ''}`; l
 
 export interface BattleIn { theme: string; back: string; group: string; music?: string; noFlee?: boolean; lesson?: boolean; cut?: number; helpers?: string[] }
 export class Battle implements Scene {
-  f!: Fight; bodies: Body[] = []; bits: Bit[] = []; nums: Num[] = []; bg: HTMLCanvasElement; hz = 96; result = ''; private t = 0;
+  f!: Fight; bodies: Body[] = []; bits: Bit[] = []; nums: Num[] = []; bg: HTMLCanvasElement; hz = 96; private size = ''; result = ''; private t = 0;
   private mode: 'none' | 'root' | 'skill' | 'item' | 'target' = 'none'; private root!: List; private sub!: List; private ids: string[] = []; private act: Act | null = null; private pair?: Unit; private item = ''; private pick = 0; private choice: { act?: Act; item?: string; tg?: Unit; pair?: Unit; flee?: boolean } | null = null;
   private who: Unit | null = null; private banner = ''; private bannerT = 0; private lineT = ''; private lineAt = 0; private ring: { x: number; y: number; at: number; len: number; done: boolean; guard: boolean } | null = null; private pos = new Map<string, number>(); private spoils: string[] | null = null; private wash = 0; private washCol = '#fff'; auto = false; private hint = '';
-  constructor(private a: App, private st: State, private cfg: BattleIn) { this.bg = backdrop(cfg.theme, cfg.back, a.W, a.H, this.hz, cfg.group.length); this.setup(st.diff); }
+  constructor(private a: App, private st: State, private cfg: BattleIn) { this.size = `${a.W}x${a.H}`; this.bg = backdrop(cfg.theme, cfg.back, a.W, a.H, this.hz, cfg.group.length); this.setup(st.diff); }
   private setup(diff: number) {
     const s = this.st; this.f = new Fight(s.party.map((id) => ({ id, hp: Math.max(1, s.heroes[id].hp), br: s.heroes[id].br, worn: s.heroes[id].worn })), GROUPS[this.cfg.group]!, s.lv, diff, Math.floor(this.a.t * 1000) ^ (s.wins * 7919));
     if (this.cfg.cut) for (const u of this.f.live(1)) { u.hp = Math.round(u.hp * (1 - this.cfg.cut)); }
-    const W = this.a.W, H = this.a.H, foes = this.f.units.filter((u) => u.side), big = foes.some((u) => u.def?.boss);
     this.bodies = this.f.units.map((u) => {
-      const i = u.side ? foes.indexOf(u) : s.party.indexOf(u.hero!), n = u.side ? foes.length : s.party.length;
-      const y0 = this.hz + 34, low = H - 88;
-      const y = u.side ? (big ? H - 82 : y0 + 4 + (n > 1 ? i / (n - 1) : 0.5) * (H - 90 - y0)) : y0 + (n > 1 ? i / (n - 1) : 0.5) * (low - y0);
-      const x = u.side ? (big ? W * 0.73 : W * 0.72 + (i % 2 ? 58 : -18) - (n === 1 ? 10 : 0)) : W * 0.3 - (i % 2 ? 46 : 0) - i * 10;
-      return { u, x: u.side ? x + W * 0.5 : x - W * 0.4, y, hx: x, hy: y, pose: 'idle', flash: 0, col: '#fff', fade: 1, lift: 0, shiver: 0, show: u.hp };
+      const [x, y] = this.stand(u); return { u, x: u.side ? x + this.a.W * 0.5 : x - this.a.W * 0.4, y, hx: x, hy: y, pose: 'idle', flash: 0, col: '#fff', fade: 1, lift: 0, shiver: 0, show: u.hp };
     });
     this.pos.clear(); this.result = ''; this.spoils = null;
+  }
+  /** Where somebody stands. */
+  private stand(u: Unit): [number, number] {
+    const s = this.st, W = this.a.W, H = this.a.H, foes = this.f.units.filter((q) => q.side), big = foes.some((q) => q.def?.boss);
+    const i = u.side ? foes.indexOf(u) : s.party.indexOf(u.hero!), n = u.side ? foes.length : s.party.length;
+    const y0 = this.hz + 34, low = H - 88;
+    const y = u.side ? (big ? H - 82 : y0 + 4 + (n > 1 ? i / (n - 1) : 0.5) * (H - 90 - y0)) : y0 + (n > 1 ? i / (n - 1) : 0.5) * (low - y0);
+    const x = u.side ? (big ? W * 0.73 : W * 0.72 + (i % 2 ? 58 : -18) - (n === 1 ? 10 : 0)) : W * 0.3 - (i % 2 ? 46 : 0) - i * 10;
+    return [x, y];
+  }
+  /** The window changed shape: a new view, and everybody in their place in it. */
+  private refit() {
+    this.size = `${this.a.W}x${this.a.H}`; this.bg = backdrop(this.cfg.theme, this.cfg.back, this.a.W, this.a.H, this.hz, this.cfg.group.length);
+    for (const b of this.bodies) { const [x, y] = this.stand(b.u); b.x = b.hx = x; b.y = b.hy = y; (b as unknown as { mv: object }).mv = {}; }
   }
   body(u: Unit) { return this.bodies.find((b) => b.u === u || b.u.key === u.key)!; }
 
@@ -192,6 +201,7 @@ export class Battle implements Scene {
   private aims() { const t = this.act ? this.act.tgt : ITEMS[this.item]!.tgt; return t === 'foe' ? this.f.live(1) : t === 'fallen' ? this.f.units.filter((q) => !q.side && q.hp <= 0) : this.f.live(0); }
 
   update(dt: number) {
+    if (this.size !== `${this.a.W}x${this.a.H}`) this.refit();
     this.t += dt; const k = this.a.inp; this.a.hurry = k.held.has('fast');
     if (this.press && (k.hit.has('ok') || k.press)) this.press();
     if (k.hit.has('next')) { this.auto = !this.auto; if (this.auto && this.mode !== 'none' && this.who?.hero && !this.asking) this.choice = autoPlay(this.f, this.who, this.st.items); }

@@ -21,6 +21,7 @@ const PAD: [number, Parameters<typeof app.inp.tapKey>[0]][] = [[0, 'ok'], [1, 'b
 function pad() { const p = navigator.getGamepads?.().find((q) => q?.connected); if (!p) return; const now = new Set<string>(); for (const [i, k] of PAD) if (p.buttons[i]?.pressed) now.add(k); if ((p.axes[0] ?? 0) < -0.5) now.add('left'); if ((p.axes[0] ?? 0) > 0.5) now.add('right'); if ((p.axes[1] ?? 0) < -0.5) now.add('up'); if ((p.axes[1] ?? 0) > 0.5) now.add('down'); for (const k of now) if (!was.has(k)) { band.wake(); app.inp.tapKey(k as 'ok'); app.inp.held.add(k as 'ok'); } for (const k of was) if (!now.has(k)) app.inp.held.delete(k as 'ok'); was.clear(); now.forEach((k) => was.add(k)); }
 
 let then = performance.now();
-function frame(now: number) { const dt = Math.min(0.05, (now - then) / 1000); then = now; pad(); app.update(dt); app.draw(); requestAnimationFrame(frame); }
+const upright = window.matchMedia?.('(orientation: portrait) and (max-width: 640px)'); // style.css asks for a turn: wait for it
+function frame(now: number) { const dt = Math.min(0.05, (now - then) / 1000); then = now; if (!upright?.matches) { pad(); app.update(dt); app.draw(); } requestAnimationFrame(frame); }
 const fonts = document.fonts ? Promise.race([Promise.all([document.fonts.load('400 12px "Jersey 15"')]), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
 void fonts.catch(() => undefined).then(() => { document.getElementById('cover')?.remove(); void new Game(app).start(); requestAnimationFrame(frame); });

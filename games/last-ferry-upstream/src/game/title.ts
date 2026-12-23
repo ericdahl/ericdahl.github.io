@@ -13,11 +13,12 @@ import { air } from './view';
 
 const AGES: [string, EraId, string][] = [['reed', 'reed', 'motes'], ['bell', 'bell', 'leaves'], ['mill', 'mill', 'soot'], ['quiet', 'quiet', 'ash'], ['quiet2', 'quiet', 'motes']];
 export class Title implements Scene {
-  pick: { kind: 'new'; diff: number } | { kind: 'load'; s: State } | null = null; private t = 0; private pics: HTMLCanvasElement[] = []; private list!: List; private mode: 'main' | 'diff' | 'load' | 'how' = 'main'; private slots: State[] = []; private boat = prop('ferry', {}, 'bell'); private girl = person({ ...CAST.teal, tool: 'pole' }, 2, { raise: 0.4, swing: -0.25 }, 1).canvas(); private marl = person(CAST.marl, 2).canvas();
+  pick: { kind: 'new'; diff: number } | { kind: 'load'; s: State } | null = null; private t = 0; private pics: HTMLCanvasElement[] = []; private size = ''; private list!: List; private mode: 'main' | 'diff' | 'load' | 'how' = 'main'; private slots: State[] = []; private boat = prop('ferry', {}, 'bell'); private girl = person({ ...CAST.teal, tool: 'pole' }, 2, { raise: 0.4, swing: -0.25 }, 1).canvas(); private marl = person(CAST.marl, 2).canvas();
   constructor(private a: App) { this.main(); a.snd.music('title'); }
   private main() { this.mode = 'main'; const auto = load('auto'), any = auto || [1, 2, 3].some((i) => load(`slot${i}`)); this.list = new List([...(auto ? [{ label: 'Carry on', right: '' }] : []), { label: 'New journey' }, { label: 'Load', off: !any }, { label: 'How to play' }]); }
   update(dt: number) {
-    this.t += dt; if (this.pics.length < AGES.length) this.pics.push(this.paint(this.pics.length)); const k = this.a.inp;
+    this.t += dt; const sz = `${this.a.W}x${this.a.H}`; if (sz !== this.size) { this.size = sz; this.pics = []; } // turned or resized: paint again
+    if (this.pics.length < AGES.length) this.pics.push(this.paint(this.pics.length)); const k = this.a.inp;
     if (this.mode === 'how') { if (k.hit.has('ok') || k.hit.has('back') || k.tap) { this.a.snd.play('back'); this.main(); } return; }
     if (k.hit.has('back') && this.mode !== 'main') { this.a.snd.play('back'); this.main(); return; }
     const r = this.list.update(this.a); if (r === null) return; const l = this.list.rows[r]!.label;
