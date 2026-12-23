@@ -6,7 +6,7 @@ import { LAYER } from './geo';
 type Ctx = CanvasRenderingContext2D;
 let maker = (w: number, h: number): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const setCanvasMaker = (f: typeof maker): void => { maker = f; };
-export const canvas = (w: number, h: number): [HTMLCanvasElement, Ctx] => { const c = maker(w, h); return [c, c.getContext('2d', { willReadFrequently: true })!]; };
+export const canvas = (w: number, h: number, read = true): [HTMLCanvasElement, Ctx] => { const c = maker(w, h); return [c, c.getContext('2d', { willReadFrequently: read })!]; };
 export const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 
 const S = 256;

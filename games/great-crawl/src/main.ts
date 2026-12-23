@@ -21,8 +21,19 @@ async function start(): Promise<void> {
   const shelf = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private window */ } }, del: (k: string) => { try { localStorage.removeItem(k); } catch { /* same */ } } };
   const coarse = matchMedia('(pointer: coarse)').matches, month = q.get('month') ? +q.get('month')! - 1 : new Date().getMonth();
   const app = new App(r, shell, shelf, month === 11, coarse || (navigator.hardwareConcurrency ?? 8) < 4), c = app.controls, u = app.gui; c.touch = coarse; if (q.get('quality')) { app.set.quality = q.get('quality') as 'low'; app.apply(); }
+  app.reduce = app.stage.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Buzzing, on a phone or in a gamepad, and filling the whole screen where the browser lets a page do that
+  type Shaker = { playEffect?(k: string, o: object): Promise<unknown> }; const doc = document.documentElement, can = !!document.fullscreenEnabled && !!doc.requestFullscreen;
+  app.shell = {
+    buzz: (ms, k) => { try { if (c.gamepad) { const p = [...(navigator.getGamepads?.() ?? [])].find((x) => x && x.connected) as unknown as { vibrationActuator?: Shaker } | undefined; void p?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms * 1.6, strongMagnitude: k, weakMagnitude: Math.min(1, k * 0.7) })?.catch(() => undefined); } else if (c.touch) navigator.vibrate?.(Math.round(ms * (0.4 + k * 0.6))); } catch { /* nothing to shake */ } },
+    full: can ? () => { if (document.fullscreenElement) void document.exitFullscreen(); else void doc.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?(o: string): Promise<void> }).lock?.('landscape')).catch(() => undefined); } : null, isFull: () => !!document.fullscreenElement,
+  };
 
-  const resize = () => { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); hud.width = Math.round(w * d); hud.height = Math.round(h * d); app.resize(w, h, d); }; resize(); addEventListener('resize', resize);
+  const notch = document.createElement('div'); notch.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body?.appendChild(notch);
+  const inset = () => { const q = getComputedStyle?.(notch), n = (v?: string) => parseFloat(v ?? '') || 0; if (q) u.safe = { l: n(q.paddingLeft), t: n(q.paddingTop) * (innerHeight > innerWidth ? 1 : 0.5), r: n(q.paddingRight), b: n(q.paddingBottom) * 0.6 }; };
+  const resize = () => { inset(); const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); hud.width = Math.round(w * d); hud.height = Math.round(h * d); app.resize(w, h, d); }; resize(); addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 300));
+  // A phone can take the graphics away at any time. Keep the save, wait, and carry on when they come back
+  view.addEventListener('webglcontextlost', (e) => { e.preventDefault(); app.save(); if (app.mode === 'play' && !app.game.talk) app.go('pause'); }); view.addEventListener('webglcontextrestored', () => { app.stage.quality(app.stage.q); resize(); });
 
   // Mouse and fingers
   const locked = () => document.pointerLockElement === hud, playing = () => app.mode === 'play' && !app.game.talk, looking = () => playing() || app.mode === 'photo';
@@ -35,7 +46,7 @@ async function start(): Promise<void> {
     else { u.p.touch = true; c.touch = true; if (looking()) { if (app.mode === 'photo' && e.clientY > innerHeight - 90) { u.p.down = u.p.pressed = true; return; } c.fingerDown(e.pointerId, e.clientX, e.clientY, app.mode === 'photo' ? 0 : innerWidth); const f = c.fingers.get(e.pointerId); if (f?.kind !== 'btn') u.p.down = u.p.pressed = true; } else u.p.down = u.p.pressed = true; }
   });
   hud.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { if (locked() || (looking() && e.buttons)) c.mouseLook(e.movementX, e.movementY); if (!locked()) at(e); } else { const b = u.p.down; if (b) at(e); c.fingerMove(e.pointerId, e.clientX, e.clientY); } });
-  const up = (e: PointerEvent) => { if (e.pointerType === 'mouse') c.mouseBtn(e.button, false); else c.fingerUp(e.pointerId); if (u.p.down) { u.p.down = false; u.p.released = true; } };
+  const up = (e: PointerEvent) => { wake(); /* phones only let sound start as the finger lifts */ if (e.pointerType === 'mouse') c.mouseBtn(e.button, false); else c.fingerUp(e.pointerId); if (u.p.down) { u.p.down = false; u.p.released = true; } };
   hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up); hud.addEventListener('contextmenu', (e) => e.preventDefault());
   hud.addEventListener('wheel', (e) => { e.preventDefault(); c.zoom(e.deltaY / 100); }, { passive: false });
   addEventListener('keydown', (e) => { if (e.metaKey || e.altKey) return; wake(); if (e.code !== 'Escape' || !locked()) { if (c.key(e.code, true) && !(e.ctrlKey && e.code !== 'ControlLeft')) e.preventDefault(); } u.p.touch = false; if (!e.repeat) c.touch = c.touch && coarse; });
@@ -43,7 +54,7 @@ async function start(): Promise<void> {
   // Leaving pointer lock with Escape is how the browser says "pause"
   let was = false; document.addEventListener('pointerlockchange', () => { const l = locked(); if (was && !l && app.mode === 'play' && !app.game.talk) { app.save(); app.go('pause'); } was = l; });
   let hold = false; // the mouse goes back to looking when a menu closes
-  app.onmode = () => { if (app.mode !== 'play' && app.mode !== 'photo' && locked()) { hold = true; document.exitPointerLock(); } else if (app.mode === 'play' && hold && !c.touch && !c.gamepad) { hold = false; try { void Promise.resolve(hud.requestPointerLock?.()).catch(() => undefined); } catch { /* a click will do it */ } } hud.style.cursor = app.mode === 'play' ? 'default' : ''; }; document.addEventListener('visibilitychange', () => { if (document.hidden) { app.save(); if (app.mode === 'play' && !app.game.talk) app.go('pause'); c.drop(); } });
+  app.onmode = () => { if (app.mode !== 'play' && app.mode !== 'photo' && locked()) { hold = true; document.exitPointerLock(); } else if (app.mode === 'play' && hold && !c.touch && !c.gamepad) { hold = false; try { void Promise.resolve(hud.requestPointerLock?.()).catch(() => undefined); } catch { /* a click will do it */ } } hud.style.cursor = app.mode === 'play' ? 'default' : ''; }; document.addEventListener('visibilitychange', () => { if (!document.hidden) ears.wake(); else { ears.sleep?.(); app.save(); if (app.mode === 'play' && !app.game.talk) app.go('pause'); c.drop(); } });
   app.onphoto = () => { app.stage.render(); view.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `alexs-great-crawl-day-${app.game.s.day}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); };
 
   let last = performance.now(), broke = 0; const frame = (t: number) => {

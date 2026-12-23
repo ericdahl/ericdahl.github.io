@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CEIL, ROOMS, type Decal, type House, type Part } from '../sim/house';
 import { Geo } from './geo';
-import { plush, U } from './mats';
+import { DROP, plush, U } from './mats';
 import { canvas, floorMap, picture } from './textures';
 
 export function addPart(g: Geo, p: Part): void {
@@ -84,15 +84,19 @@ export class House3D {
     const ce = new Geo(); ce.look({ col: 0xfaf3e4, mat: 'plain' }); const q = [ce.v(-2, CEIL, -2, 0, -1, 0, 0, 0), ce.v(342, CEIL, -2, 0, -1, 0, 1, 0), ce.v(342, CEIL, 292, 0, -1, 0, 1, 1), ce.v(-2, CEIL, 292, 0, -1, 0, 0, 1)]; ce.quad(q[0], q[1], q[2], q[3]); this.group.add(new THREE.Mesh(ce.make(), plush()));
     // Windows: the sky outside, and light coming in
     for (const w of h.windows) {
-      const sky = new THREE.Mesh(new THREE.PlaneGeometry(w.w, w.h), new THREE.ShaderMaterial({ uniforms: { day: this.day, time: U.time }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform float day, time; varying vec2 u; void main(){ vec3 d = mix(vec3(1.,.96,.82), vec3(.62,.84,1.), u.y), n = mix(vec3(.10,.13,.30), vec3(.03,.05,.16), u.y), k = mix(vec3(1.,.62,.36), vec3(.55,.42,.62), u.y); vec3 c = day > .5 ? mix(k,d,(day-.5)*2.) : mix(n,k,day*2.); c *= mix(1., 1.9, day); vec2 g = fract(u*9.)-.5; float s = step(.965, fract(sin(dot(floor(u*9.),vec2(12.9,78.2)))*43758.5)); c += s*smoothstep(.10,.0,length(g))*(1.-day)*(.7+.3*sin(time*2.+u.x*40.)); gl_FragColor = vec4(c,1.);
+      const sky = new THREE.Mesh(new THREE.PlaneGeometry(w.w, w.h), new THREE.ShaderMaterial({ uniforms: { day: this.day, time: U.time, snow: { value: h.festive ? 1 : 0 }, wide: { value: w.w / w.h } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform float day, time, snow, wide; varying vec2 u; void main(){ vec3 d = mix(vec3(1.,.96,.82), vec3(.62,.84,1.), u.y), n = mix(vec3(.10,.13,.30), vec3(.03,.05,.16), u.y), k = mix(vec3(1.,.62,.36), vec3(.55,.42,.62), u.y); vec3 c = day > .5 ? mix(k,d,(day-.5)*2.) : mix(n,k,day*2.); c *= mix(1., 1.9, day); vec2 g = fract(u*9.)-.5; float s = step(.965, fract(sin(dot(floor(u*9.),vec2(12.9,78.2)))*43758.5)); c += s*smoothstep(.10,.0,length(g))*(1.-day)*(.7+.3*sin(time*2.+u.x*40.));
+          // A garden a long way off, and snow in December
+          float hill = .16 + .05*sin(u.x*7.) + .03*sin(u.x*17.+2.), tree = .05*abs(sin(u.x*31.))*step(.5, fract(u.x*2.3+.2)); vec3 land = mix(mix(vec3(.05,.08,.13), vec3(.30,.22,.24), min(1.,day*2.)), mix(vec3(.55,.70,.42), vec3(.86,.90,.96), snow), max(0.,day*2.-1.)); c = mix(c, land*mix(1.,1.5,day), smoothstep(.012,-.012,u.y-hill-tree));
+          if (snow > .5) for (int i = 0; i < 4; i++) { float k = float(i), z = 9. + k*6.; vec2 p = vec2(u.x*wide, u.y)*z + vec2(sin(time*.4+k)*.8 + k*3.1, time*(1.1+k*.35)); vec2 cell = floor(p); float r = fract(sin(dot(cell, vec2(41.3,289.1)))*43758.5); vec2 o = fract(p)-.5-(vec2(r, fract(r*57.))-.5)*.6; c += (1.-c*.35)*step(.45,r)*smoothstep(.13,.03,length(o))*mix(.35,.9,day); c = mix(c, vec3(.92,.95,1.)*mix(.3,1.5,day), smoothstep(.05,.0,u.y-.02-.015*sin(u.x*20.))*.8); }
+          gl_FragColor = vec4(c,1.);
 #include <colorspace_fragment>
 
         }` }));
       sky.position.set(w.x - w.nx * 0.9, w.y + w.h / 2, w.z - w.nz * 0.9); sky.rotation.y = Math.atan2(w.nx, w.nz); this.group.add(sky);
-      const L = 90, bg = new THREE.BufferGeometry(), sd: [number, number, number] = [w.nz, 0, -w.nx], pos: number[] = [], uv: number[] = [], ix: number[] = [], drop = -0.62; // a slanting box of light
-      for (let i = 0; i < 6; i++) { const t = (i / 5 - 0.5) * w.w, b = pos.length / 3; for (const [far, up] of [[0, 0], [0, 1], [1, 1], [1, 0]]) { pos.push(w.x + sd[0] * t * (1 + far * 0.25) + w.nx * far * L, w.y + up * w.h + far * L * drop, w.z + sd[2] * t * (1 + far * 0.25) + w.nz * far * L); uv.push(far, up); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-      bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(ix);
-      const bm = new THREE.Mesh(bg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { day: this.day, sun: this.sun }, vertexShader: 'varying vec2 u; varying vec3 w; void main(){ u = uv; w = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform float day; uniform vec3 sun; varying vec2 u; varying vec3 w; void main(){ float a = (1.-u.x)*smoothstep(0.,.12,u.x)*smoothstep(0.,.15,u.y)*smoothstep(1.,.85,u.y); a *= smoothstep(0.,6.,w.y); gl_FragColor = vec4(mix(vec3(.25,.35,.7), sun, day)*a*mix(.035,.055,day), 1.); }` })); bm.renderOrder = 6; bm.frustumCulled = false; this.beams.add(bm);
+      const L = 90, bg = new THREE.BufferGeometry(), sd: [number, number, number] = [w.nz, 0, -w.nx], pos: number[] = [], uv: number[] = [], ix: number[] = [], ln: number[] = [], drop = -DROP; // a slanting box of light, which swings with the hour
+      for (let i = 0; i < 6; i++) { const t = (i / 5 - 0.5) * w.w, b = pos.length / 3; for (const [far, up] of [[0, 0], [0, 1], [1, 1], [1, 0]]) { pos.push(w.x + sd[0] * t + w.nx * far * L, w.y + up * w.h + far * L * drop, w.z + sd[2] * t + w.nz * far * L); ln.push(sd[0] * far * L, 0, sd[2] * far * L); uv.push(far, up); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+      bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setAttribute('sway', new THREE.Float32BufferAttribute(ln, 3)); bg.setIndex(ix);
+      const bm = new THREE.Mesh(bg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { day: this.day, sun: this.sun, lean: U.lean, time: U.time }, vertexShader: 'attribute vec3 sway; uniform float lean; varying vec2 u; varying vec3 w; void main(){ u = uv; w = position + sway*lean; gl_Position = projectionMatrix*viewMatrix*vec4(w,1.); }', fragmentShader: `uniform float day, time; uniform vec3 sun; varying vec2 u; varying vec3 w; void main(){ float a = (.8+.2*sin(w.x*.21+w.z*.17+w.y*.3+time*.25))* (1.-u.x)*smoothstep(0.,.12,u.x)*smoothstep(0.,.15,u.y)*smoothstep(1.,.85,u.y); a *= smoothstep(0.,6.,w.y); gl_FragColor = vec4(mix(vec3(.25,.35,.7), sun, day)*a*mix(.035,.055,day), 1.); }` })); bm.renderOrder = 6; bm.frustumCulled = false; this.beams.add(bm);
     }
     this.group.add(this.beams); void this.patches;
   }

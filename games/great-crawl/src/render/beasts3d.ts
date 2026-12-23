@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Geo } from './geo';
-import { plush } from './mats';
+import { furry, plush, setFur, type Plush } from './mats';
 import { mesh, node } from './figure';
-import { clamp, damp, lerp, rng } from '../sim/util';
+import { clamp, damp, lerp, rng, turn } from '../sim/util';
 import type { Cat, Foe, Gus } from '../sim/beasts';
 
 const DARK = 0x2a1f1c;
@@ -15,6 +15,8 @@ function fluffBall(g: Geo, r: number, cols: number[], seed: number, spikes: numb
   for (let i = 0; i < spikes; i++) { const u = q() * 2 - 1, a = q() * 6.283, s = Math.sqrt(1 - u * u), x = s * Math.cos(a), y = u, z = s * Math.sin(a), l = r * (0.16 + q() * 0.2); if (z > 0.62 && Math.abs(x) < 0.6 && y > -0.35 && y < 0.6) continue; g.look({ col: cols[i % cols.length], mat: 'fabric' }).limb(x * r * 0.72, r + y * r * 0.7, z * r * 0.72, x * (r * 0.8 + l), r + y * (r * 0.76 + l), z * (r * 0.8 + l), r * 0.3, r * 0.17, 6); }
 }
 const GREY = [0xaaa4b8, 0xbcb6c8, 0x9a93aa, 0xcac5d4], PALE = [0xfaf6ee, 0xffffff, 0xf0ece6, 0xfdf3e4];
+/** Fur on every cloth part of an animal. */
+export function coat(o: THREE.Object3D, n: number, len: number, dens: number): void { const L: THREE.Mesh[] = []; o.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && m.castShadow && m.name !== 'fur' && (m.material as Plush).u) L.push(m); }); for (const m of L) furry(m, m.material as Plush, n, len, dens); }
 const cache = new Map<string, THREE.BufferGeometry[]>();
 function dustParts(k: Foe['k'], white: boolean): THREE.BufferGeometry[] {
   const id = k + white; if (cache.has(id)) return cache.get(id)!; const C = white ? PALE : k === 'fizz' ? [0xffe58a, 0xfff3bf, 0xffd24d, 0xfff9dd] : k === 'dust' ? [0x777089, 0x89829b, 0x655e78, 0x9790a8] : k === 'lop' ? [0x9087a8, 0xa39bb8, 0x7d7495, 0xb3acc6] : GREY, r = 0.85;
@@ -30,8 +32,9 @@ export class Bunny {
   constructor(public k: Foe['k'], public white: boolean, private stmat: THREE.Material) {
     this.b = node(this.root); const [g, e] = dustParts(k, white), m = new THREE.Mesh(g, this.mat); m.castShadow = m.receiveShadow = true; this.b.add(m);
     if (e) for (const s of [-1, 1]) { const q = new THREE.Mesh(e, this.mat); q.position.set(s * 0.3, 1.42, -0.12); q.castShadow = true; this.b.add(q); this.ears.push(q); }
-    this.stars = node(this.root); for (let i = 0; i < 3; i++) { const s = mesh((q) => { starGeo(q, 0.24, 0.07); }, this.stmat, this.stars, Math.cos(i * 2.09) * 0.8, 0, Math.sin(i * 2.09) * 0.8); s.castShadow = false; }
+    this.stars = node(this.root); this.stars.visible = false; for (let i = 0; i < 3; i++) { const s = mesh((q) => { starGeo(q, 0.24, 0.07); }, this.stmat, this.stars, Math.cos(i * 2.09) * 0.8, 0, Math.sin(i * 2.09) * 0.8); s.castShadow = false; }
   }
+  private hairy = false; fluff(on: boolean): void { if (on && !this.hairy && this.k !== 'fizz') { this.hairy = true; coat(this.b, 6, 0.2, 9); } setFur(this.b, on); }
   update(f: Foe, t: number): void {
     const s = f.size, q = f.squash, st = 1 + clamp(f.vy * 0.018, -0.2, 0.25) * (f.grounded ? 0 : 1) - q * 0.32, puff = f.k === 'dust' && f.side === 1 ? 1.15 : 1; this.root.position.set(f.x, f.y, f.z); this.root.rotation.y = f.yaw; this.b.scale.set((s * puff) / Math.sqrt(st), s * st * puff, (s * puff) / Math.sqrt(st));
     this.b.rotation.x = f.k === 'dust' && f.side === 2 ? (t * 6) % 6.283 : f.st === 'dizzy' ? 0.1 : f.grounded ? 0 : clamp(-f.vy * 0.03, -0.3, 0.3); this.b.position.y = f.k === 'dust' && f.side === 2 ? s * 0.1 : 0; this.b.rotation.z = f.st === 'dizzy' || f.st === 'puffed' ? Math.sin(t * 6) * 0.16 : 0;
@@ -43,44 +46,50 @@ export class Bunny {
 
 /** Marble, a big round tabby. */
 export class Cat3D {
-  root = new THREE.Group(); private body: THREE.Group; private head: THREE.Group; private legs: THREE.Group[] = []; private shins: THREE.Group[] = []; private tail: THREE.Group[] = []; private ears: THREE.Mesh[] = []; private open: THREE.Mesh; private shut: THREE.Mesh; private lids: THREE.Mesh; star: THREE.Mesh; private paw = 0; private lie = 1; private crouch = 0;
+  root = new THREE.Group(); private body: THREE.Group; private head: THREE.Group; private legs: THREE.Group[] = []; private shins: THREE.Group[] = []; private tail: THREE.Group[] = []; private ears: THREE.Mesh[] = []; private open: THREE.Mesh; private pupil: THREE.Mesh[] = []; private shut: THREE.Mesh; star: THREE.Mesh; private blink = 3; private gaze = 0; private nod = 0; private big = 1; private lie = 1; private crouch = 0;
   constructor(starMat: THREE.Material) {
     const m = plush(), A = 0xb9a08c, B = 0x7d6454, C = 0xfaf1e4; this.body = node(this.root);
     const stripe = (g: Geo, from: number, k = 1.5) => g.paint((x, y, z, c) => { const s = Math.sin(z * k + Math.sin(y * 0.9) * 0.8 + Math.abs(x) * 0.5); if (s > 0.45 && y > -0.8) { const q = new THREE.Color(B); for (let i = 0; i < 3; i++) c[i] = [q.r, q.g, q.b][i]; } }, from);
     mesh((g) => { g.look({ col: A, mat: 'fabric', z: -2.4, y: 0 }).ball(5.2, 5, 6.4, 24); g.look({ col: A, mat: 'fabric', z: 1.8, y: 0.1 }).ball(4.4, 4.4, 5.6, 24); g.look({ col: A, mat: 'fabric', z: -0.3 }).ball(4.7, 4.5, 6, 20); stripe(g, 0); g.look({ col: C, mat: 'fabric', z: 3, y: -0.5 }).ball(3.5, 3.6, 3.8, 18); g.look({ col: C, mat: 'fabric', z: -0.5, y: -0.9 }).ball(3.8, 3.4, 7, 18); }, m, this.body);
     this.head = node(this.body, 0, 1.7, 4.8);
     mesh((g) => { g.look({ col: A, mat: 'fabric', z: 0.4 }).ball(4.3, 3.7, 3.7, 24); g.paint((x, y, z, c) => { if ((y > 0.7 && Math.sin(x * 4) > 0.35 && z < 1.9) || (Math.abs(x) > 1.4 && Math.sin(y * 4.5) > 0.4)) { const q = new THREE.Color(B); c[0] = q.r; c[1] = q.g; c[2] = q.b; } }); for (const s of [-1, 1]) g.look({ col: C, mat: 'fabric', x: s * 0.5, y: -0.55, z: 1.95 }).ball(1.3, 1, 1.1, 14); g.look({ col: C, mat: 'fabric', y: -1.05, z: 1.6 }).ball(1.2, 0.8, 1.1, 12); g.look({ col: 0xe08f8f, y: -0.18, z: 2.46 }).ball(0.5, 0.34, 0.3, 10); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) g.look({ col: 0xffffff }).limb(s * 0.8, -0.5 - i * 0.14, 2.2, s * 3, -0.2 - i * 0.42, 1.8, 0.035, 0.01, 4); }, m, this.head);
-    this.open = mesh((g) => { for (const s of [-1, 1]) { g.look({ col: 0xc6d65a, mat: 'glow', x: s * 0.95, y: 0.42, z: 1.86, ry: s * 0.42 }).ball(1, 1.02, 0.4, 16); g.look({ col: DARK, x: s * 0.98, y: 0.42, z: 2.04, ry: s * 0.42 }).ball(0.42, 0.86, 0.16, 12); g.look({ col: 0xffffff, mat: 'glow', x: s * 0.98 + 0.14, y: 0.66, z: 2.1 }).ball(0.18, 0.2, 0.1, 6); } }, m, this.head);
-    this.shut = mesh((g) => { for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const t = (i / 6 - 0.5) * 2; g.look({ col: DARK, x: s * 0.95 + t * 0.42, y: 0.34 - (1 - t * t) * 0.16, z: 2.02 - Math.abs(s * 0.95 + t * 0.42) * 0.14 }).ball(0.17, 0.12, 0.14, 6); } }, m, this.head); this.lids = this.shut;
+    this.open = mesh((g) => { for (const s of [-1, 1]) { g.look({ col: 0xc6d65a, mat: 'glow', x: s * 0.95, y: 0.42, z: 1.86, ry: s * 0.42 }).ball(1, 1.02, 0.4, 16); g.look({ col: 0xffffff, mat: 'glow', x: s * 0.98 + 0.14, y: 0.66, z: 2.1 }).ball(0.18, 0.2, 0.1, 6); } }, m, this.head);
+    for (const s of [-1, 1]) { const q = mesh((g) => { g.look({ col: DARK }).ball(0.4, 0.86, 0.16, 12); }, m, this.open, s * 0.99, 0.42, 2.035); q.rotation.y = s * 0.42; q.castShadow = false; this.pupil.push(q); }
+    this.shut = mesh((g) => { for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const t = (i / 6 - 0.5) * 2; g.look({ col: DARK, x: s * 0.95 + t * 0.42, y: 0.34 - (1 - t * t) * 0.16, z: 2.02 - Math.abs(s * 0.95 + t * 0.42) * 0.14 }).ball(0.17, 0.12, 0.14, 6); } }, m, this.head); this.head.rotation.order = 'YXZ';
     for (const s of [-1, 1]) this.ears.push(mesh((g) => { g.look({ col: A, mat: 'fabric', sz: 0.5 }).cone(0.95, 1.8, 0, 10); g.look({ col: 0xe7b3ab, mat: 'fabric', z: 0.24, y: 0.1, sz: 0.4 }).cone(0.6, 1.2, 0, 8); }, m, this.head, s * 1.35, 1.35, 0.2));
     for (const [x, z] of [[-1.35, 3], [1.35, 3], [-1.45, -3.4], [1.45, -3.4]]) { const l = node(this.body, x, -1.2, z); mesh((g) => { g.look({ col: A, mat: 'fabric' }).limb(0, 0.4, 0, 0, -1.5, 0, z < 0 ? 1.15 : 0.85, 0.62, 12); stripe(g, 0, 3); }, m, l); const k = node(l, 0, -1.5, 0); mesh((g) => { g.look({ col: A, mat: 'fabric' }).limb(0, 0, 0, 0, -1.35, 0, 0.62, 0.52, 10); g.look({ col: C, mat: 'fabric', y: -1.6, z: 0.3 }).ball(1.3, 0.85, 1.6, 12); }, m, k); this.legs.push(l); this.shins.push(k); }
     let par: THREE.Object3D = this.body; for (let i = 0; i < 7; i++) { const n = node(par, 0, i ? 0 : 0.7, i ? -1.15 : -5.2); mesh((g) => g.look({ col: i % 2 ? B : A, mat: 'fabric' }).limb(0, 0, 0, 0, 0, -1.15, 0.52 - i * 0.02, 0.5 - i * 0.02, 10), m, n); this.tail.push(n); par = n; }
     mesh((g) => { g.look({ col: 0xe8745c, mat: 'fabric', rx: 0.5 }).ring(1.72, 0.22, 24, 8); g.look({ col: 0xf3c94b, mat: 'metal', y: -1.35, z: 1.4 }).ball(0.6, 0.6, 0.6, 10); }, m, this.body, 0, 0.75, 3.9); this.star = mesh((g) => { starGeo(g, 1.15, 0.3); }, starMat, this.body, 0, -1.05, 6.1); this.star.castShadow = false;
   }
-  update(c: Cat, t: number, dt: number, hasStar: boolean): void {
+  private hairy = false; fluff(on: boolean): void { if (on && !this.hairy) { this.hairy = true; coat(this.body, 9, 0.34, 6.5); } setFur(this.body, on); }
+  update(c: Cat, t: number, dt: number, hasStar: boolean, me: { x: number; y: number; z: number }): void {
     const down = c.st === 'sleep' || c.st === 'stir' || c.st === 'swat', cr = c.st === 'stalk' || c.st === 'wiggle' ? 1 : 0; this.lie = damp(this.lie, down ? 1 : 0, 5, dt); this.crouch = damp(this.crouch, cr, 6, dt);
     const sit = c.st === 'sit' || c.st === 'sulk' ? 1 : 0, y = lerp(5.4, 2.7, this.lie) - this.crouch * 1.7; this.root.position.set(c.x, c.y * (down ? 0.45 : 1), c.z); this.root.rotation.y = c.yaw; const br = Math.sin(t * (down ? 1.6 : 3)) * 0.05;
     this.body.position.y = damp(this.body.position.y || y, y - sit * 0.6, 8, dt); this.body.rotation.x = damp(this.body.rotation.x, -sit * 0.42 + (c.st === 'pounce' ? -0.25 : 0), 8, dt); this.body.rotation.z = c.st === 'wiggle' ? Math.sin(t * 22) * 0.07 : 0; this.body.scale.set(1 + br, 1 + br, 1);
     const w = Math.min(1, c.spd / 6) * (c.st === 'pounce' ? 0 : 1); this.legs.forEach((l, i) => { const f = c.phase * 1.35 + [0, Math.PI, Math.PI * 0.9, Math.PI * 1.9][i], a = Math.sin(f) * 0.55 * w, fr = i < 2; l.rotation.x = lerp(a, fr ? -1.35 : -1.2, this.lie) + (c.st === 'pounce' ? (fr ? -1.1 : 0.9) : 0) + this.crouch * (fr ? -0.5 : -0.8) + (sit && !fr ? -0.9 : sit ? 0.4 : 0); this.shins[i].rotation.x = lerp(Math.max(0, Math.cos(f)) * 0.7 * w, fr ? 1.2 : 1.6, this.lie * (fr ? 0.2 : 1)) + this.crouch * (fr ? 0.9 : 1.5) + (sit && !fr ? 1.4 : 0); });
     if (c.st === 'swat') this.legs[1].rotation.x = -1.9 + Math.sin(t * 18) * 0.5;
     this.head.position.y = lerp(1.7, 0.1, this.lie) - this.crouch * 0.5; this.head.rotation.x = lerp(sit * 0.42 + 0.08, 0.12, this.lie); this.head.rotation.z = down ? 0.16 * (c.st === 'stir' && c.t < 1.3 ? 0 : 1) : 0;
+    // She watches him. The more she is interested, the rounder her eyes
+    const dx = me.x - c.x, dz = me.z - c.z, far = Math.hypot(dx, dz), side = turn(0, Math.atan2(dx, dz) - c.yaw, 9), awake = c.st !== 'sleep' && c.st !== 'stir', watch = awake && far < 70 && Math.abs(side) < 1.9 && c.st !== 'pounce'; this.gaze = damp(this.gaze, watch ? clamp(side * 0.75, -1.05, 1.05) : awake && c.st !== 'walk' ? Math.sin(t * 0.5) * 0.4 : 0, 5, dt); this.nod = damp(this.nod, watch ? clamp(Math.atan2(c.y + 6 - me.y, Math.max(4, far)) * 0.7, -0.3, 0.5) : 0, 5, dt); this.head.rotation.y = this.gaze; this.head.rotation.x += this.nod; this.big = damp(this.big, 1 + c.see * 0.9 + (cr || c.st === 'play' ? 0.9 : 0), 5, dt); for (const q of this.pupil) q.scale.x = this.big; this.blink -= dt; if (this.blink < -0.13) this.blink = 2.5 + ((t * 3.7) % 3.5);
     const flick = c.st === 'stir' ? Math.sin(t * 34) * 0.35 : 0; this.ears[0].rotation.set(0, 0, 0.32 + flick); this.ears[1].rotation.set(0, 0, -0.32 + flick * 0.4); if (cr || c.st === 'pounce') { this.ears[0].rotation.x = this.ears[1].rotation.x = -0.35; }
-    const eyes = !(c.st === 'sleep' || (c.st === 'stir' && c.t >= 1.3)); this.open.visible = eyes; this.shut.visible = !eyes; this.open.scale.y = c.st === 'stir' ? clamp((1.35 - c.t) * 6, 0.1, 0.75) : 1; void this.lids; void this.paw;
+    const eyes = !(c.st === 'sleep' || (c.st === 'stir' && c.t >= 1.3)); this.open.visible = eyes; this.shut.visible = !eyes; this.open.scale.y = c.st === 'stir' ? clamp((1.35 - c.t) * 6, 0.1, 0.75) : this.blink < 0 && !cr ? 0.12 : 1; this.open.position.y = 0.42 * (1 - this.open.scale.y);
     this.tail.forEach((n, i) => { n.rotation.y = down ? 0.42 : Math.sin(t * (cr ? 6 : 1.7) - i * 0.55) * (cr ? 0.28 : 0.16); n.rotation.x = down ? (i ? 0 : -0.35) : i === 0 ? 0.75 : cr ? -0.05 : 0.12; }); this.star.visible = hasStar; this.star.rotation.y = Math.sin(t * 2) * 0.4;
   }
 }
 
 export class Gus3D {
-  root = new THREE.Group(); private eyes: THREE.Mesh; private btn: THREE.Mesh; private brush: THREE.Mesh[] = []; mat = plush(); private em = plush();
+  root = new THREE.Group(); private eyes: THREE.Mesh[] = []; private glad: THREE.Mesh; private lamp: THREE.Mesh; private btn: THREE.Mesh; private brush: THREE.Mesh[] = []; mat = plush(); private em = plush();
   constructor() {
     const m = this.mat; mesh((g) => { g.look({ col: 0x3f3b52 }).lathe([[0, 0.35], [5.6, 0.35], [6.2, 0.7], [6.4, 1.2], [6.4, 1.6], [6.1, 2.1], [5.6, 2.3], [5.6, 2.3], [3.4, 2.42], [0, 2.46]], 40); g.look({ col: 0x7ee0c0, mat: 'metal', y: 2.28 }).ring(5.5, 0.16, 40, 6); g.look({ col: 0x55506e, mat: 'metal', y: 2.36 }).cyl(3.1, 0.14, 0.05, 30); g.look({ col: 0x2b2839, y: 1.2, z: 5.2 }).box(6.4, 1, 1.6, 0.4); g.look({ col: 0xf3b843, y: 0.5, z: 0.1, sx: 1.02, sz: 1.02 }).ring(6.2, 0.26, 40, 6, Math.PI); for (const x of [-4, 4]) g.look({ col: 0x24222e, mat: 'plain', x, y: 0.7, z: -0.5, rz: Math.PI / 2 }).cyl(0.7, 0.8, 0.2); }, m, this.root);
-    this.eyes = mesh((g) => { for (const s of [-1, 1]) g.look({ col: 0xaef7dd, mat: 'glow', x: s * 1.15, y: 1.75, z: 6.02 }).ball(0.85, 0.6, 0.2, 12); }, this.em, this.root); this.eyes.castShadow = false;
+    for (const s of [-1, 1]) { const e = mesh((g) => { g.look({ col: 0xaef7dd, mat: 'glow' }).ball(0.95, 0.62, 0.2, 14, 0.7); }, this.em, this.root, s * 1.15, 1.75, 6.02); e.castShadow = false; this.eyes.push(e); }
+    this.glad = mesh((g) => { for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const a = (i / 5) * Math.PI, b = ((i + 1) / 5) * Math.PI; if (i < 5) g.look({ col: 0xaef7dd, mat: 'glow' }).limb(s * 1.15 + Math.cos(a) * 0.42, 1.6 + Math.sin(a) * 0.36, 6.05, s * 1.15 + Math.cos(b) * 0.42, 1.6 + Math.sin(b) * 0.36, 6.05, 0.1, 0.1, 6); } }, this.em, this.root); this.glad.castShadow = false;
+    this.lamp = mesh((g) => { g.look({ col: 0x9ff0d2, mat: 'glow', y: 2.42 }).ring(2.35, 0.07, 36, 5); }, this.em, this.root); this.lamp.castShadow = false;
     this.btn = mesh((g) => { g.look({ col: 0xe8745c, mat: 'glow' }).cyl(1.5, 0.42, 0.16, 20); }, this.em, this.root, 0, 2.44, 0);
     for (const s of [-1, 1]) this.brush.push(mesh((g) => { for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283; g.look({ col: 0xf6efdf, mat: 'fabric' }).limb(0, 0, 0, Math.cos(a) * 1.9, -0.15, Math.sin(a) * 1.9, 0.12, 0.05, 5); } g.look({ col: 0xe8745c }).ball(0.6, 0.4, 0.6); }, m, this.root, s * 4.3, 0.4, 4.3));
   }
   update(u: Gus, t: number, dt: number): void {
     this.root.visible = u.st !== 'off'; const buzz = u.st === 'aim' || u.st === 'jammed' ? 0.12 : 0.03, happy = u.st === 'parked' || u.st === 'cavalry'; this.root.position.set(u.x + Math.sin(t * 60) * buzz, (u.st === 'jammed' ? Math.abs(Math.sin(t * 17)) * 0.12 : 0), u.z + Math.cos(t * 53) * buzz); this.root.rotation.set(0, u.yaw, 0); this.brush.forEach((b, i) => { b.rotation.y += dt * (i ? -1 : 1) * (u.st === 'jammed' || (u.st === 'parked' && !u.ride) ? 0.6 : 14); });
-    const angry = !happy && u.st !== 'patrol' && u.st !== 'jammed'; this.em.u.wear.value.setHex(angry ? 0xff7a6a : u.st === 'jammed' ? 0xffd25a : 0xffffff); this.eyes.scale.y = u.st === 'jammed' ? 0.3 : (t % 4 < 0.12 ? 0.1 : 1); this.btn.position.y = 2.44 + (u.st === 'jammed' ? Math.sin(t * 8) * 0.12 + 0.1 : 0);
+    const angry = !happy && u.st !== 'patrol' && u.st !== 'jammed'; this.em.u.wear.value.setHex(angry ? 0xff7a6a : u.st === 'jammed' ? 0xffd25a : 0xffffff); const wink = u.st === 'jammed' ? 0.3 : t % 4 < 0.12 ? 0.1 : 1; this.glad.visible = happy; this.eyes.forEach((e, i) => { e.visible = !happy; e.scale.y = wink; e.rotation.z = (i ? 1 : -1) * (angry ? 0.42 : u.st === 'jammed' ? -0.3 : 0); }); const pulse = 1 + 0.02 * Math.sin(t * (angry ? 14 : 3)); this.lamp.scale.set(pulse, 1, pulse); this.btn.position.y = 2.44 + (u.st === 'jammed' ? Math.sin(t * 8) * 0.12 + 0.1 : 0);
   }
 }
 

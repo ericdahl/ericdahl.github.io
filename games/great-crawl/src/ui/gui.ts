@@ -6,12 +6,14 @@ interface Spot { id: string; x: number; y: number; w: number; h: number; off: bo
 
 /** A very small interface kit, drawn afresh each frame. Sizes are in points; `s` turns them into pixels. */
 export class Gui {
-  g!: Ctx; W = 1; H = 1; s = 1; t = 0;
+  g!: Ctx; W = 1; H = 1; s = 1; t = 0; /** Room to leave for notches and rounded corners, in pixels. */ safe = { l: 0, t: 0, r: 0, b: 0 }; ox = 0; oy = 0;
   p = { x: -99, y: -99, down: false, pressed: false, released: false, touch: false }; hot = ''; private held = ''; focus = ''; keys = false; private spots: Spot[] = []; private last: Spot[] = []; go = false; hits: string[] = [];
   icon: (id: string, x: number, y: number, size: number) => void = () => {}; onpress: () => void = () => {}; words: { s: string; x: number; y: number }[] = []; private seen: { s: string; x: number; y: number }[] = [];
-  begin(g: Ctx, w: number, h: number, dt: number): void { this.g = g; this.s = Math.max(0.7, Math.min(1.5, Math.min(w / 1180, h / 680))); if (h > w) this.s = Math.max(0.6, Math.min(1.3, w / 620)); this.W = w / this.s; this.H = h / this.s; this.t += dt; this.last = this.spots; this.spots = []; this.words = this.seen; this.seen = []; this.hot = ''; g.save(); g.scale(this.s, this.s); }
+  begin(g: Ctx, w: number, h: number, dt: number): void { const q = this.safe, tall = h > w; this.ox = q.l; this.oy = q.t; w -= q.l + q.r; h -= q.t + q.b; this.g = g; this.s = tall ? Math.max(0.6, Math.min(1.3, w / 540)) : Math.min(Math.max(0.7, Math.min(1.5, Math.min(w / 1180, h / 680))), Math.max(0.5, h / 505)); this.W = w / this.s; this.H = h / this.s; this.t += dt; this.last = this.spots; this.spots = []; this.words = this.seen; this.seen = []; this.hot = ''; g.save(); g.translate(this.ox, this.oy); g.scale(this.s, this.s); }
+  /** From pixels on the screen to points in here. */
+  at(x: number, y: number): { x: number; y: number } { return { x: (x - this.ox) / this.s, y: (y - this.oy) / this.s }; }
   end(): void { this.g.restore(); if (this.p.released) this.held = ''; this.p.pressed = this.p.released = false; this.go = false; if (this.focus && !this.spots.some((q) => q.id === this.focus)) this.focus = ''; if (this.keys && !this.focus && this.spots.length) this.focus = this.spots.find((q) => !q.off)?.id ?? ''; }
-  get mx(): number { return this.p.x / this.s; } get my(): number { return this.p.y / this.s; }
+  get mx(): number { return (this.p.x - this.ox) / this.s; } get my(): number { return (this.p.y - this.oy) / this.s; }
   over(x: number, y: number, w: number, h: number): boolean { return this.mx >= x && this.mx <= x + w && this.my >= y && this.my <= y + h; }
   /** Step the highlight to the nearest thing in a direction. */
   move(dx: number, dy: number): void { this.keys = true; const L = this.last.filter((q) => !q.off), a = L.find((q) => q.id === this.focus); if (!a) { this.focus = L[0]?.id ?? ''; return; } let b = '', bd = 1e9; const ax = a.x + a.w / 2, ay = a.y + a.h / 2; for (const q of L) { if (q === a) continue; const x = q.x + q.w / 2 - ax, y = q.y + q.h / 2 - ay, f = x * dx + y * dy, o = Math.abs(x * dy) + Math.abs(y * dx); if (f < 4) continue; const d = f + o * 2.4; if (d < bd) { bd = d; b = q.id; } } if (b) this.focus = b; }
@@ -25,7 +27,9 @@ export class Gui {
   box(x: number, y: number, w: number, h: number, r: number, col: string, edge?: string, ew = 3): void { const g = this.g; g.beginPath(); g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); g.fillStyle = col; g.fill(); if (edge) { g.lineWidth = ew; g.strokeStyle = edge; g.stroke(); } }
   /** Cream paper with a stitched edge. */
   panel(x: number, y: number, w: number, h: number, r = 26): void { const g = this.g; g.save(); g.shadowColor = 'rgba(60,30,10,.35)'; g.shadowBlur = 24 * this.s; g.shadowOffsetY = 8 * this.s; this.box(x, y, w, h, r, PAPER); g.restore(); g.save(); g.setLineDash([9, 7]); g.lineWidth = 2.5; g.strokeStyle = '#e3c9a2'; g.beginPath(); g.roundRect(x + 9, y + 9, w - 18, h - 18, r - 7); g.stroke(); g.restore(); }
-  dim(a = 0.45): void { this.g.fillStyle = `rgba(48,28,30,${a})`; this.g.fillRect(-2, -2, this.W + 4, this.H + 4); }
+  dim(a = 0.45): void { this.g.fillStyle = `rgba(48,28,30,${a})`; this.g.fillRect(-300, -300, this.W + 600, this.H + 600); }
+  /** Colour creeping in from the edges. */
+  edge(col: string, a: number): void { if (a < 0.01) return; const g = this.g, x = this.W / 2, y = this.H / 2, R = Math.hypot(x, y) * 1.12, q = g.createRadialGradient(x, y, R * 0.55, x, y, R); q.addColorStop(0, `rgba(${col},0)`); q.addColorStop(1, `rgba(${col},${a})`); g.fillStyle = q; g.fillRect(-300, -300, this.W + 600, this.H + 600); }
   bar(x: number, y: number, w: number, h: number, v: number, col: string, back = 'rgba(74,50,38,.28)'): void { this.box(x, y, w, h, h / 2, back); if (v > 0.01) this.box(x + 2, y + 2, Math.max(h - 4, (w - 4) * Math.min(1, v)), h - 4, h / 2, col); }
 
   /** True on the frame it is pressed. */
