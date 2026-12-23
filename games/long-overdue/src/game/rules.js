@@ -3,7 +3,7 @@ import { HEROES, SKILLS, GEAR, FOE, ITEMS, STATUS } from './data.js';
 
 export const START = () => ({
   v: 1, room: 'hall', mark: 'S', lv: 1, xp: 0, up: { hp: 0, pow: 0, ink: 0 }, team: ['wren'], hp: { wren: 32 }, ink: 10, pennies: 12, items: { tea: 3 },
-  gear: { wren: ['stamp1', 'cov1', null] }, bag: [], flags: {}, met: {}, time: 0, gauge: 0, opts: { help: 1, rings: 1, music: 0.7, sound: 0.8, shake: 1, fast: 0 },
+  gear: { wren: ['stamp1', 'cov1', null] }, bag: [], flags: {}, met: {}, time: 0, gauge: 0, duo: {}, opts: { help: 1, rings: 1, music: 0.7, sound: 0.8, shake: 1, fast: 0 },
 });
 const FIRST = { wren: 'stamp1', nibs: 'dust1', crumb: 'pin1', marrow: 'bone1', tilda: 'hook1' };
 export function join(s, who) {
@@ -12,7 +12,7 @@ export function join(s, who) {
 }
 export const inkMax = s => 10 + Math.floor(s.lv * 1.5) + s.up.ink * 5;
 export function stats(s, who) {
-  const h = HEROES[who], L = s.lv - 1, o = { hp: h.hp[0] + 6 + h.hp[1] * L + s.up.hp * 7, pow: h.pow[0] + h.pow[1] * L + s.up.pow * 2, def: h.def[0] + h.def[1] * L, wit: h.wit[0] + h.wit[1] * L + s.up.pow * 2, spd: h.spd, ease: 0, see: 0, counter: 0, inky: 0, crit: 0, first: 0, rich: 0, calm: 0, luck: 0 };
+  const h = HEROES[who], L = s.lv - 1, o = { hp: h.hp[0] + 6 + h.hp[1] * L + s.up.hp * 7, pow: h.pow[0] + h.pow[1] * L + s.up.pow * 2, def: h.def[0] + h.def[1] * L, wit: h.wit[0] + h.wit[1] * L + s.up.pow * 2, spd: h.spd, ease: 0, see: 0, counter: 0, inky: 0, crit: 0, first: 0, rich: 0, calm: 0, luck: 0, glow: 0, pal: 0, drip: 0 };
   for (const g of s.gear[who] ?? []) if (g) for (const k in GEAR[g]) if (k in o) o[k] += GEAR[g][k];
   for (const k of ['hp', 'pow', 'def', 'wit']) o[k] = Math.round(o[k]);
   return o;

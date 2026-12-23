@@ -1,6 +1,7 @@
 // Everything that picks a fight. draw(g, q): q.t loops 0..1, q.act 0..1 is how far into a wind-up, q.hurt.
 import { mix } from '../core/raster.js';
 import { cast, pose, openBook, tools } from './people.js';
+import { NIGHT } from './night.js';
 const { sin, cos, PI, abs, max } = Math, TAU = PI * 2;
 const INK = 0x241d2e, WHITE = 0xfffaf0, PAPER = 0xf8efd8, RED = 0xc8443a, STEEL = 0xc8d2dc, GOLD = 0xe0b04a;
 
@@ -19,6 +20,7 @@ const feet = (g, q, y, r, c, x = 0) => { for (const s of [-1, 1]) g.ball([x + 0.
 const lines = (l, n = 6, a = 0.62) => ((l[2] * n % 1) + 1) % 1 < 0.3 && abs(l[1]) < 0.75 ? a : 1;
 
 export const FOES = {
+  ...NIGHT,
   // ---- the stacks
   mite(g, q) { const c = 0xd8c4a0; for (let i = 0; i < 3; i++) for (const s of [-1, 1]) g.limb([0.12 - i * 0.14, s * 0.16, 0.2], [0.2 - i * 0.2 + sin(q.t * TAU + i * 2) * 0.03, s * 0.36, 0.02], 0.03, 0.02, 0x7a5a48); g.ball([-0.1, 0, 0.26], [0.3, 0.24, 0.2], c, { tex: l => ((l[0] * 3 % 1) + 1) % 1 < 0.18 ? 0.8 : 1 }); g.ball([0.18, 0, 0.32], [0.18, 0.19, 0.17], mix(c, WHITE, 0.3)); eyes(g, 0.31, 0.09, 0.36, 0.8, 'mean'); mouth(g, 0.34, 0.22, 0.06, 0.02 + q.act * 0.04, 1); for (const s of [-1, 1]) g.limb([0.2, s * 0.08, 0.46], [0.34, s * 0.18, 0.66 + sin(q.t * TAU) * 0.03], 0.018, 0.01, 0x7a5a48); },
   jacket(g, q) { const c = 0x7a5a9a, f = sin(q.t * TAU) * 0.08 + q.act * 0.5; g.at(0, 0, 0.12 + abs(sin(q.t * TAU)) * 0.05, 0, 0, 0, () => { for (const s of [-1, 1]) g.at(-0.06, 0, 0, 0, 0, s * (0.55 + f), () => { g.box([0, s * 0.3, 0.42], [0.025, 0.3, 0.4], c, { bev: 0.02 }); g.box([0.03, s * 0.31, 0.42], [0.012, 0.27, 0.36], 0xe8dcc4); g.box([0.02, s * 0.56, 0.42], [0.03, 0.04, 0.4], mix(c, 0, 0.2)); }); g.box([-0.09, 0, 0.42], [0.05, 0.09, 0.42], mix(c, 0, 0.25)); g.ball([0.03, 0, 0.5], [0.13, 0.2, 0.22], 0x2a2036); eyes(g, 0.13, 0.085, 0.54, 0.9, 'mean'); for (let i = 0; i < 6; i++) g.ball([sin(i * 2 + q.t * TAU) * 0.2, cos(i * 2.3) * 0.3, 0.02 + (i % 3) * 0.05], 0.07, 0xb8acb8); }); },

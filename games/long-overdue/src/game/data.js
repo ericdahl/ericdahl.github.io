@@ -59,6 +59,7 @@ export const ITEMS = {
   limerick: { name: 'Rude Limerick', cost: 12, dmg: 30, to: 'foes', text: 'Read aloud. Every foe is hurt by 30, and by the last line.' },
   sonnet: { name: 'Savage Sonnet', cost: 34, dmg: 90, to: 'foes', text: 'Fourteen lines, ninety hurt, to every foe.' },
   sign: { name: 'Do Not Disturb', cost: 15, put: 'hard', to: 'allies', text: 'Hang it up and the whole party takes less from hits for a while.' },
+  whistle: { name: 'Kraken Whistle', cost: 60, dmg: 150, slap: 1, to: 'foes', text: 'One blast, eight arms. Every foe is hurt by 150, and apologised to.' },
   bang: { name: 'Exclamation Mark', cost: 15, put: 'brave', to: 'ally', text: 'Makes a friend hit harder for three turns!' },
 };
 
@@ -103,6 +104,21 @@ export const GEAR = {
   notes: { slot: 2, name: 'Marginal Notes', pow: 6, wit: 6, cost: 0, text: 'Someone very clever had this book before you.' },
 };
 
+Object.assign(GEAR, {
+  eiderdown: { slot: 1, name: 'Eiderdown', def: 17, hp: 24, cost: 0, text: 'Warm, wide and hard to argue with.' },
+  gown: { slot: 1, name: 'Reading Gown', def: 24, hp: 30, cost: 0, text: 'What happened to you happened in this.' },
+  feather: { slot: 2, name: 'Goose Feather', spd: 5, pow: 3, cost: 0, text: 'Quicker, and slightly ruder.' },
+  chain: { slot: 2, name: 'Chain of Office', def: 7, hp: 14, cost: 0, text: 'Goes round twice. Stops most things, including conversation.' },
+  duck: { slot: 2, name: 'Rubber Duck', calm: 1, hp: 20, cost: 0, text: 'Nothing bad sticks to its owner. Has never said an unkind word.' },
+  postcard: { slot: 2, name: 'Picture Postcard', wit: 12, cost: 0, text: '“Wish you were here. Oh! You are.”' },
+  circle: { slot: 2, name: 'Reading Circle', wit: 5, pow: 5, hp: 15, cost: 0, text: 'Everybody has read it. Everybody has a view.' },
+  nightlight: { slot: 2, name: 'Night Light', glow: 0.05, cost: 0, text: 'Mends its owner a little every turn, just by being on.' },
+  nightcap: { slot: 2, name: 'Nightcap', glow: 0.04, def: 6, cost: 0, text: 'Mends a little every turn, and keeps the ears in.' },
+  snooze: { slot: 2, name: 'Snooze Button', ease: 0.6, cost: 0, text: 'Timed presses are more than half as forgiving again. Just five more minutes.' },
+  bracelet: { slot: 2, name: 'Two Beads on a String', pal: 2, cost: 0, text: 'Duets cost its owner and their friend 2 less ink.' },
+  inkhorn: { slot: 2, name: 'Bottomless Inkhorn', drip: 1, wit: 6, cost: 0, text: 'One more ink every time its owner takes a turn.' },
+});
+
 const M = (name, kind, lead, p, x = {}) => ({ name, kind, lead, p, ...x });
 // kind: lunge, leap, throw, wave (hits everyone in turn), feint, delay, cast
 export const FOE = {
@@ -126,6 +142,16 @@ export const FOE = {
   bookend: { name: 'Bookend', lv: 12, hp: 1.3, def: 1.8, spd: 11, pair: 1, moves: [M('Prop up', 'lunge', 1.0, 1.3), M('Hold the row', 'cast', 0.8, 0, { put: 'hard', to: 'foes' })], text: 'They come in twos. While one still stands, it stands the other back up.' },
   spoiler: { name: 'Spoiler', lv: 13, hp: 0.9, spd: 27, moves: [M('He was dead all along', 'throw', 0.8, 1.2, { shot: 'letter' }), M('You block this one', 'throw', 1.0, 1.0, { shot: 'letter' }), M('It was all a dream', 'wave', 0.9, 0.8, { put: 'slow' })], text: 'Tells you exactly what will happen. Is annoyingly right.' },
   blot: { name: 'Ink Blot', lv: 13, hp: 1.4, def: 0.7, spd: 16, moves: [M('What do you see?', 'delay', 1.0, 1.3), M('Splotch', 'throw', 0.9, 0.9, { shot: 'ink', put: 'smudge' })], text: 'You see a butterfly. It sees an opening.' },
+  // The Long Goodnight
+  bunny: { name: 'Dust Bunny', lv: 10, hp: 0.8, spd: 27, moves: [M('Hop on it', 'leap', 0.8, 0.95), M('Hop hop hop', 'leap', 0.75, 0.55, { beats: [0, 1, 2] })], text: 'Lives under the bed. Would like you to know that it was here first.' },
+  sock: { name: 'Odd Sock', lv: 10, hp: 1.2, spd: 19, moves: [M('Left', 'lunge', 0.7, 1.1), M('Left. No, the other left', 'feint', 1.2, 1.3), M('One-two', 'lunge', 0.75, 0.65, { beats: [0, 0.38] })], text: 'It used to be half of something. It has taken it badly.' },
+  wolf: { name: 'Wolf in Pyjamas', lv: 11, hp: 1.3, spd: 21, moves: [M('Baa, honestly', 'delay', 0.9, 1.4), M('All the better', 'lunge', 0.65, 1.15), M('Pull the wool', 'cast', 0.8, 0, { put: 'hard', to: 'foes' })], text: 'Nobody has ever counted it. It is always about to be next.' },
+  alarm: { name: 'Alarm Clock', lv: 11, hp: 1, def: 1.3, spd: 24, moves: [M('Drrring', 'wave', 0.8, 0.75), M('Tick, tick', 'throw', 0.8, 0.6, { beats: [0, 0.5], shot: 'note' }), M('Five more minutes', 'cast', 0.7, 0, { put: 'quick', to: 'foes' })], text: 'Set for seven. It has never once been allowed to get there.' },
+  mare: { name: 'Night Mare', lv: 12, hp: 1.5, spd: 23, moves: [M('You are late for an exam', 'lunge', 0.8, 1.2, { put: 'slow' }), M('Falling', 'leap', 1.1, 1.4), M('Where are your trousers', 'wave', 0.9, 0.85, { put: 'smudge' })], text: 'It is only a dream, and it is a horse, and it has seen your homework.' },
+  hours: { name: 'The Small Hours', lv: 12, hp: 10, def: 1.1, spd: 19, boss: 1, xp: 3.8, size: 1.05, moves: [M('Second hand', 'lunge', 0.8, 1.3), M('Tick. Tock.', 'throw', 0.8, 0.8, { beats: [0, 0.6], shot: 'note' })], text: 'One, Two and Three, standing on each other’s shoulders. Every time it strikes, it strikes one more. It can be hushed.' },
+  hour1: { name: 'One O’Clock', lv: 11, hp: 0.5, spd: 20, moves: [M('Bong', 'lunge', 0.8, 0.9)], text: 'Only strikes once. Means it.' },
+  hour2: { name: 'Two O’Clock', lv: 11, hp: 0.5, spd: 19, moves: [M('Bing, bong', 'lunge', 0.8, 0.6, { beats: [0, 0.45] })], text: 'The one when you remember something you said to a vicar.' },
+  hour3: { name: 'Three O’Clock', lv: 11, hp: 0.5, spd: 18, moves: [M('Bing, bang, bong', 'lunge', 0.8, 0.45, { beats: [0, 0.4, 0.8] })], text: 'The smallest and the longest.' },
   // Bosses and their friends
   souffle: { name: 'The Grand Soufflé', lv: 5, hp: 6.2, spd: 17, boss: 1, size: 1.1, xp: 3, moves: [M('Hot air', 'wave', 1.0, 0.8, { put: 'burn' }), M('Ramekin ram', 'lunge', 0.95, 1.4), M('Dollop', 'throw', 0.8, 0.7, { beats: [0, 0.4, 0.8], shot: 'cream' })], text: 'Rises every turn and hits harder for it. A perfect hit lets some of the air out. Shouting also works.' },
   whisk: { name: 'Whisk', lv: 4, hp: 0.6, spd: 25, moves: [M('Beat', 'lunge', 0.6, 0.5, { beats: [0, 0.24, 0.48] }), M('Stiff peaks', 'cast', 0.7, 0, { put: 'brave', to: 'foes' })], text: 'Beats you up, in the technical sense.' },

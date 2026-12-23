@@ -99,6 +99,22 @@ export class Screen {
     const X = Math.round(x), Y = Math.round(y), cl = o.clip ?? [0, 0, this.w, this.h], fl = o.flash ?? 0, k = o.k ?? 1;
     for (let j = 0; j < s.h * k; j++) { const yy = Y + j; if (yy < Math.max(0, cl[1]) || yy >= Math.min(this.h, cl[3])) continue; for (let i = 0; i < s.w * k; i++) { const xx = X + (o.flip ? s.w * k - 1 - i : i), p = s.px[(j / k | 0) * s.w + (i / k | 0)]; if (!p || xx < Math.max(0, cl[0]) || xx >= Math.min(this.w, cl[2])) continue; const q = yy * this.w + xx; if (o.dark !== undefined) this.px[q] = blend(this.px[q], 30, 20, 45, o.dark); else this.px[q] = fl ? blend(p, 255, 255, 255, fl) : p; } }
   }
+  /** The shape of a sprite as a shadow, blown up. */
+  shade(s, x, y, k, a, c = 0x140e24) { for (let j = 0; j < s.h * k; j++) for (let i = 0; i < s.w * k; i++) if (s.px[(j / k | 0) * s.w + (i / k | 0)]) this.dot(x + i, y + j, c, a); }
+  /** A far-off picture: only where there is nothing but sky. */
+  far(s, x, y) {
+    const { w, h, px, z } = this, X = Math.round(x), Y = Math.round(y), a = Math.max(0, -X), b = Math.min(s.w, w - X), c = Math.max(0, -Y), d = Math.min(s.h, h - Y);
+    for (let j = c; j < d; j++) for (let i = a, o = j * s.w + a, q = (Y + j) * w + X + a; i < b; i++, o++, q++) if (s.px[o] && z[q] < -1e8) px[q] = s.px[o];
+  }
+  farDot(x, y, c, a = 1) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h && this.z[y * this.w + x] < -1e8) this.dot(x, y, c, a); }
+  /** Night: everything away from the lights sinks into the dark. lights: [x, y, radius] on the screen. */
+  night(lights, k, c = [18, 14, 40]) {
+    const { w, h, px } = this; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      let m = 1; for (const [a, b, r] of lights) { const dx = x - a, dy = (y - b) * 1.7, d = Math.sqrt(dx * dx + dy * dy) / r; if (d < m) m = d; }
+      const e = Math.min(1, Math.max(0, (m - 0.45) / 0.55)), q = Math.floor(e * 6 + ((x >> 1) + (y >> 1) & 1) * 0.5) / 6 * k; if (q <= 0) continue; const u = 1 - q;
+      for (let j = 0; j < 2 && y + j < h; j++) for (let i = 0; i < 2 && x + i < w; i++) { const o = (y + j) * w + x + i, p = px[o]; px[o] = (255 << 24 | ((p >> 16 & 255) * u + c[2] * q) << 16 | ((p >> 8 & 255) * u + c[1] * q) << 8 | ((p & 255) * u + c[0] * q)) >>> 0; }
+    }
+  }
   dim(a, c = 0x120c1c) { this.rect(0, 0, this.w, this.h, c, a); }
 }
 /** Two octaves of lumps that repeat every 64. */

@@ -323,6 +323,10 @@ Object.assign(LOOKS, {
   king: { skin: 0xf0c4a0, hair: 0xb0a89a, style: 'curls', beard: 0xb0a89a, hat: 'crown', top: 0xa83a4a, coat: 0xa83a4a, sleeve: 0xa83a4a, legs: 0x5a2f3a, fat: 1.25, size: 0.9 },
   page: { skin: 0xe8b48c, hair: 0xe0b04a, style: 'short', top: 0x4a7ab0, legs: 0xd8607a, size: 0.8 },
   guard: { skin: 0xd8a070, hair: 0x4a3020, style: 'short', top: 0x8a96a8, belt: 0x5a3a2a, legs: 0x5a6474, hat: 'bowler', hatC: 0x9aa8b8 },
+  // The Long Goodnight
+  dot: { skin: 0xc88a62, hair: 0x2a1c1c, style: 'curls', top: 0xf0b8c8, skirt: 0xf0b8c8, legs: 0xc88a62, shoes: 0x7ab0d8, size: 0.74 },
+  nod: { skin: 0xe8c8a8, hair: 0xf0ece0, style: 'bald', beard: 0xf0ece0, hat: 'nightcap', hatC: 0x4a5a9a, top: 0x4a5a9a, coat: 0x4a5a9a, sleeve: 0x4a5a9a, legs: 0x4a5a9a, shoes: 0xc8a870, fat: 1.15 },
+  wink: { skin: 0xa8704a, hair: 0x5a4a4a, style: 'pony', hat: 'kerchief', hatC: 0x7a9ac8, top: 0xd8c8a8, skirt: 0x7a6a9a, apron: 0xf4ecd8, legs: 0x4a4058, tool: g => tools.cane(g) },
   dreamer: { skin: 0xb87a54, hair: 0x4a3020, style: 'long', hat: 'nightcap', hatC: 0x6a7ac8, top: 0x9aa8e0, skirt: 0x8090d0 },
 });
 

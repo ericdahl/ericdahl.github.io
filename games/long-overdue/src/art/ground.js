@@ -42,6 +42,15 @@ const card = (a, edge = 0xc9a878) => (f, x, y, z, h) => { if (f === 3) return C(
 const rug = (a, b, over) => (f, x, y, z, h, cx, cy) => { if (f !== 3) return over(f, x, y, z, h, cx, cy); const m = Math.abs(fr(x) - 0.5) + Math.abs(fr(y) - 0.5); return C(m < 0.2 ? b : m > 0.44 && m < 0.5 ? b : a, 0.95 + hash(x * 24, y * 24) * 0.09); };
 const page = (a, ink) => (f, x, y, z, h) => { if (f !== 3) return C(a, fr(z * 9) < 0.35 ? 0.82 : 0.98); const l = fr(y * 4), i = Math.floor(y * 4), e = hash(i, Math.floor(x / 6)) * 2; return l > 0.4 && l < 0.6 && hash(Math.floor(x * 5), i) > 0.2 && fr(x / 6) * 6 > 0.3 && fr(x / 6) * 6 < 5.6 - e ? C(ink) : C(a, 0.98 + hash(x * 14, y * 14) * 0.03); };
 
+/** Patchwork: every tile its own scrap of cloth, sewn to the next. */
+const quilt = (cs, seam = 0xf4ecdc) => (f, x, y, z, h) => {
+  if (f !== 3) { const u = along(f, x, y), v = h - z; if (v < 0.1) return C(cs[0], 1.1); return C(cs[1], 0.82 + (fr(u * 2 + v) < 0.12 ? -0.1 : 0) + noise(u * 3, z * 4) * 0.1); }
+  const a = Math.floor(x), b = Math.floor(y), u = fr(x), v = fr(y), e = Math.min(u, v, 1 - u, 1 - v), i = hash(a, b) * cs.length | 0, k = Math.floor(hash(b, a + 9) * 5); if (e < 0.035) return C(cs[i], 0.72); if (e < 0.11 && e > 0.07 && fr((u < 0.12 || u > 0.88 ? v : u) * 7) < 0.6) return C(seam, 0.95);
+  const puff = 0.93 + Math.min(0.3, e) * 0.34, p = k === 0 ? Math.hypot(fr(u * 3) - 0.5, fr(v * 3) - 0.5) < 0.2 : k === 1 ? fr((u + v) * 4) < 0.3 : k === 2 ? fr(u * 5) < 0.3 : k === 3 ? (fr(u * 4) < 0.5) !== (fr(v * 4) < 0.5) : false; return C(cs[i], puff * (p ? 1.16 : 1));
+};
+const creaky = (a, line) => (f, x, y, z, h) => { if (f !== 3) return planks(a, line)(f, x, y, z, h); const d = Math.abs(fr(x) - 0.5); return C(a, d > 0.44 || fr(y * 2) < 0.07 ? 0.45 : 0.72 + noise(x * 3, y * 14) * 0.14); };
+const starWall = (a, b, wood) => { const w = paperWall(a, a, wood); return (f, x, y, z, h) => { if (f === 3 || z < 1.0 || h - z < 0.14) return w(f, x, y, z, h); const u = along(f, x, y) * 1.3, v = z * 1.3, i = Math.floor(u), j = Math.floor(v), p = fr(u) - 0.5 - (hash(i, j) - 0.5) * 0.4, q = fr(v) - 0.5 - (hash(j, i) - 0.5) * 0.4; return Math.abs(p) + Math.abs(q) < 0.1 || (Math.abs(p) < 0.03 && Math.abs(q) < 0.16) || (Math.abs(q) < 0.03 && Math.abs(p) < 0.16) ? C(b, 1, 0.4) : C(a, 0.97 + hash(x * 9 + y * 7, z * 9) * 0.05); }; };
+
 const oak = planks(0xa8703f, 0x6d4528), dark = planks(0x5c3d3a, 0x39252a);
 export const GROUND = {
   grass: turf(0x6fae4e, 0x7fbc58, 0x8a6242), moss: turf(0x4f8a58, 0x5b9862, 0x5f5648), autumn: turf(0xb99a48, 0xc7a852, 0x7a5a40),
@@ -55,6 +64,8 @@ export const GROUND = {
   cream: turf(0xf8f0e0, 0xfff8ea, 0xe8c8a0, 0.03), rice: turf(0xf0e8d0, 0xf8f2e0, 0xd8c8a0, 0.1), butter: (f, x, y) => C(0xf8dc7a, 0.98 + noise(x * 3, y * 3) * 0.05),
   broth: liquid(0xd8903a, 0xffd890), gravy: liquid(0x8a5230, 0xc88a58), pea: liquid(0x8ab048, 0xc8e088), water: liquid(0x3a86b0, 0xc8f0ff), deep: liquid(0x2a5a8a, 0x90c8e8), rain: liquid(0x46566f, 0x90a0b8), ink: liquid(0x2a2440, 0x6a5a90),
   card: card(0xe8b86a), cardgreen: card(0x8fc070), cardblue: card(0x7ab0d8), cardred: card(0xd8685a), cardwhite: card(0xf6f0e2), cardgrey: card(0xa8b0bc), cardpink: card(0xe8a0b0),
+  quilt: quilt([0x8a86c8, 0x6a68a8, 0xd890a8, 0x90b8d8, 0xe0c890, 0xa8c8a0]), quiltred: quilt([0xc86878, 0x9a4a68, 0xe8b880, 0xf0dcc8, 0xd88898, 0x8a86c8]), linen: (f, x, y, z) => C(0xf2eef8, f === 3 ? 0.95 + noise(x * 1.7, y * 5) * 0.1 : 0.84 + noise(along(f, x, y) * 4, z * 2) * 0.12), milk: liquid(0xe8e6f4, 0xffffff),
+  creak: creaky(0x7a5a58, 0x39252a), landing: planks(0x9a7468, 0x5a3f42), bedwood: planks(0x6a4048, 0x452830), dusty: planks(0x6a6078, 0x4a4258), wallnight: starWall(0x4a5490, 0xf0e0a0, 0x5a4058),
   page: page(0xf6ecd2, 0x6a6072), pagered: page(0xf6ecd2, 0xc8443a), blank: (f, x, y, z) => C(0xfaf4e4, f === 3 ? 0.98 + hash(x * 12, y * 12) * 0.03 : fr(z * 8) < 0.3 ? 0.86 : 0.98), cut: (f, x, y, z, h) => f === 3 ? C(0xfaf4e4) : h - z < 0.1 ? C(0xc8443a) : C(0xeee4cc, fr(z * 8) < 0.3 ? 0.86 : 0.98),
 };
 export const isLiquid = m => m !== null && GROUND[m]?.liquid !== undefined;

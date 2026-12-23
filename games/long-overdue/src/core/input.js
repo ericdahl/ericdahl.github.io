@@ -1,11 +1,11 @@
 // Keys, mouse, touch and pads, boiled down to a stick, two buttons, a menu and a back.
-const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'b', KeyK: 'b', Enter: 'a', KeyE: 'a', KeyZ: 'a', KeyJ: 'a', KeyX: 'back', Escape: 'back', Backspace: 'back', KeyM: 'menu', Tab: 'menu', KeyC: 'menu', KeyI: 'menu' };
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'b', KeyK: 'b', Enter: 'a', KeyE: 'a', KeyZ: 'a', KeyJ: 'a', KeyX: 'back', Escape: 'back', Backspace: 'back', KeyM: 'menu', Tab: 'menu', KeyC: 'menu', KeyI: 'menu', KeyQ: 'chat', KeyT: 'chat' };
 export class Input {
   constructor() { this.down = {}; this.queue = []; this.hit = {}; this.dx = this.dy = 0; this.tap = null; this.taps = []; this.touch = false; this.stick = null; this.pads = {}; this.mode = 'ui'; this.view = { k: 1, w: 480, h: 270 }; this.btn = {}; this.rep = {}; }
   press(k) { if (!this.down[k]) { this.down[k] = 1; this.queue.push(k); } }
   lift(k) { this.down[k] = 0; }
   /** Where the on-screen buttons sit, in view pixels. */
-  buttons() { const { w, h } = this.view, r = 21; return { a: [w - 62, h - 34, r], b: [w - 27, h - 66, r], menu: [w - 20, 18, 12] }; }
+  buttons() { const { w, h } = this.view, r = 21; return { a: [w - 62, h - 34, r], b: [w - 27, h - 66, r], menu: [w - 20, 18, 12], ...(this.chatty ? { chat: [w - 54, 18, 12] } : {}) }; }
   bind(el, wake) {
     const at = e => { const b = el.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * this.view.w, (e.clientY - b.top) / b.height * this.view.h]; };
     addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); wake(); this.touch = false; if (!e.repeat) this.press(k); });
@@ -38,7 +38,7 @@ export class Input {
   }
   pad() {
     const p = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; this.lean = null; if (!p) return;
-    const map = { 0: 'b', 1: 'a', 2: 'a', 3: 'menu', 8: 'back', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right', 4: 'back' };
+    const map = { 0: 'b', 1: 'a', 2: 'a', 3: 'menu', 8: 'back', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right', 4: 'back', 5: 'chat' };
     for (const i in map) { const on = p.buttons[i]?.pressed; if (on && !this.pads[i]) { this.press(map[i]); this.touch = false; } if (!on && this.pads[i]) this.lift(map[i]); this.pads[i] = on; }
     const x = p.axes[0] ?? 0, y = p.axes[1] ?? 0; if (Math.hypot(x, y) > 0.28) { this.lean = [x, y]; this.touch = false; }
   }

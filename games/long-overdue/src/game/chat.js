@@ -1,0 +1,46 @@
+// What the party talk about while they walk. Each is said once, in a place that suits it, when the right people are along.
+// rooms: where; with: who has to be there besides Wren; when: the flags. Lines are written as in story.js.
+import { viewsOf, VIEWS, viewsEnd } from './slips.js';
+const FEN = ['fen1', 'fen2', 'fen3'], SEA = ['shore', 'pools', 'point', 'wreck'], CARD = ['meadow', 'gatehouse', 'throne'], NIGHT = ['quilt', 'pens', 'stair', 'under'];
+export const CHATS = [
+  { id: 'views', rooms: null, with: ['tilda'], when: f => viewsOf(f) >= VIEWS && !f.viewsDone, run: viewsEnd },
+  { id: 'n1', rooms: ['margin'], with: ['nibs'], when: f => !f.b1, text: 'nibs| i have not been outside before\nwren| Never?\nnibs| i have read about it\nnibs.happy| there is more of it than i thought and none of it is alphabetical' },
+  { id: 'n2', rooms: ['fen1', 'fen2'], with: ['nibs'], when: f => !f.b1, text: 'wren| Nibs, what does a full stop taste like?\nnibs| like when you finish a thing\nwren| And a comma?\nnibs| like when you do not quite' },
+  { id: 'n3', rooms: ['inn'], with: ['nibs'], text: 'nibs| that candle is looking at me\nwren| It\'s just a candle.\nnibs| that is what it wants you to think' },
+  { id: 'n4', rooms: ['gallery', 'dining'], with: ['nibs'], text: 'nibs| i read a whodunnit once i ate the last page before i got to it\nwren.shock| Nibs! So you never found out?\nnibs| i know who did it\nnibs.sad| it was me' },
+  { id: 'n5', rooms: SEA, with: ['nibs'], text: 'nibs| the sea has no pages at all\nwren| No.\nnibs| it just turns itself over and over all day\nnibs.happy| i think it is looking for its place' },
+  { id: 'n6', rooms: ['closed1', 'closed2'], with: ['nibs'], text: 'nibs| when i was small i thought closed stacks meant they were asleep\nwren| And now?\nnibs| now i think they are pretending' },
+  { id: 'n7', rooms: ['stacks'], with: ['nibs'], when: f => f.b2, text: 'nibs| this is my shelf\nwren| It\'s empty.\nnibs| i know i have been putting them back\nnibs| not the same ones but some' },
+  { id: 'c1', rooms: ['fen2', 'fen3'], with: ['crumb'], text: 'crumb| A knight fears nothing, madam. Not fire. Not steel.\ncrumb| Ducks, a little.' },
+  { id: 'c2', rooms: ['margin'], with: ['crumb'], text: 'crumb| Your village is well defended, madam. I observed a child with a stick.\nwren| That\'s Finch.\ncrumb| I have offered him a squireship. He says he will ask his mum.' },
+  { id: 'c3', rooms: ['gate'], with: ['crumb'], text: 'crumb.sad| If I should go soft in this rain, madam, you are to put me in a warm oven for four minutes.\nwren| I thought we didn\'t speak of–\ncrumb.shock| A WARM one! Not a HOT one! There is a DIFFERENCE!' },
+  { id: 'c4', rooms: ['foyer', 'dining'], with: ['crumb', 'marrow'], text: 'marrow| So what\'s inside you, big fella?\ncrumb| More of me, sir.\nmarrow| Must be nice.' },
+  { id: 'c5', rooms: ['pools', 'point'], with: ['crumb', 'tilda'], text: 'tilda| You are very warm to stand next to, Sir Percival.\ncrumb| I retain it, madam. It is the crust.\ntilda.happy| I do too, dear. It is the lamp.' },
+  { id: 'c6', rooms: CARD, with: ['crumb'], text: 'crumb| These paper knights are thin fellows.\nwren| Do you feel sorry for them?\ncrumb| I feel ROUND, madam.' },
+  { id: 'c7', rooms: ['kitchen'], with: ['crumb'], when: f => f.b1, text: 'crumb| That is my oven, madam. Third shelf. I was left in four minutes longer than the others.\nwren| Is that bad?\ncrumb.happy| It is the making of me.' },
+  { id: 'm1', rooms: ['foyer', 'dining', 'gallery', 'gate'], with: ['marrow'], when: f => !f.b2, text: 'marrow| Seen a lot of rain, kid. It all comes down the same way.\nwren| Down?\nmarrow| You\'ve got a mind for this work.' },
+  { id: 'm2', rooms: ['margin'], with: ['marrow'], text: 'marrow| Nice town. Quiet. I don\'t trust it.\nwren| The worst thing that ever happened here was a bridge.\nmarrow| That\'s how it starts.' },
+  { id: 'm3', rooms: SEA, with: ['marrow'], text: 'wren| Do you miss anything? About being… before?\nmarrow| Soup.\nmarrow| It goes straight through now.' },
+  { id: 'm4', rooms: ['hall'], with: ['marrow'], when: f => f.b2, text: 'marrow| I took out a library card. Your colleague asked for proof of address.\nwren| What did you say?\nmarrow| I said "under the carpet, in the foyer". She stamped it.' },
+  { id: 'm5', rooms: CARD, with: ['marrow'], text: 'marrow| Everybody here\'s two-faced. I looked. There\'s one on each side.' },
+  { id: 'm6', rooms: ['closed1', 'closed2'], with: ['marrow'], text: 'marrow| Somebody\'s been cutting things up in here, and he\'s been neat about it. I had a butler like that.\nwren| Are you all right?\nmarrow| I\'m dead, kid. After that it\'s all weather.' },
+  { id: 'm7', rooms: ['inn'], with: ['marrow', 'nibs'], text: 'nibs| do you sleep\nmarrow| I lie down. It\'s mostly for other people.' },
+  { id: 't1', rooms: ['pools', 'shore', 'point'], with: ['tilda'], text: 'tilda| I used to know every ship that went by. I never knew where any of them were going.\nwren| Did you ever ask?\ntilda| I flashed, dear. They flashed back. It was a very [short] conversation, and I had it for two hundred years.' },
+  { id: 't2', rooms: ['margin'], with: ['tilda'], text: 'tilda| Everybody waves at me!\nwren| I think they\'re shielding their eyes.\ntilda.happy| It is still a wave, dear.' },
+  { id: 't3', rooms: CARD, with: ['tilda'], text: 'tilda| Now these are proper towers. No stairs, no draughts, and one puts them away on Sundays.' },
+  { id: 't4', rooms: ['foyer', 'dining', 'gallery'], with: ['tilda', 'marrow'], text: 'marrow| Do me a favour. Point that thing at the corner.\ntilda| There is nobody there, dear.\nmarrow| That\'s who I was after.' },
+  { id: 't5', rooms: ['trench'], with: ['tilda'], when: f => f.b3, text: 'tilda| Such a nice boy. All those arms, and nobody had ever shaken one.' },
+  { id: 't6', rooms: ['top', 'closed2'], with: ['tilda'], text: 'tilda| That man took out his own middle. I had mine [put in]. I cannot say I recommend either, but one does keep warmer.' },
+  { id: 'q1', rooms: NIGHT, with: ['nibs'], when: f => !f.b6, text: 'nibs| moths do not go to bed they go to lamps\nwren| What do you do when the lamp goes out?\nnibs| i wait next to it\nnibs| it generally comes back' },
+  { id: 'q2', rooms: NIGHT, with: ['crumb'], when: f => !f.b6, text: 'crumb| I was proved overnight, madam. In a bowl, under a cloth. I remember it as the happiest time of my life.\nwren| What did you think about?\ncrumb| [Rising].' },
+  { id: 'q3', rooms: NIGHT, with: ['marrow'], when: f => !f.b6, text: 'marrow| Kid ever tell you a bedtime story? They\'re all the same story. Somebody\'s lost, it\'s dark, and there\'s one light on.\nwren| That\'s most detective stories.\nmarrow| Huh.' },
+  { id: 'q4', rooms: NIGHT, with: ['tilda'], when: f => !f.b6, text: 'wren| You\'ve done more nights than anybody. What\'s the trick to it?\ntilda| There isn\'t one, dear. You stay on, and you trust that somebody is glad of it.' },
+  { id: 'q5', rooms: ['quilt', 'pens'], with: ['nibs'], when: f => f.b6, text: 'nibs.happy| it is tomorrow\nwren| So it is.\nnibs| it looks like today with the lights on' },
+  { id: 'x1', rooms: FEN, with: ['nibs', 'crumb'], text: 'nibs| sir crumb is it rude to ask if you have a crossword in you\ncrumb| I beg your pardon?\nnibs| only you came out of a book and i am quite peckish\ncrumb.shock| MADAM! CONTROL YOUR MOTH!' },
+  { id: 'x2', rooms: ['hall'], with: ['crumb', 'nibs'], when: f => f.b1, text: 'crumb| So many books, madam. How does one choose?\nwren| You take down the wrong one first. That\'s how you find out what you wanted.\nnibs| i do that but with my mouth' },
+  { id: 'x3', rooms: ['closed1', 'closed2', 'top'], with: ['crumb', 'tilda'], text: 'crumb| When this is done, madam lighthouse, whither?\ntilda| Whither! Nobody has ever said "whither" to me. I had not thought. Somewhere with a hill.\ncrumb| I know a hill. It is mostly [moss], and one gets used to the soup.' },
+  { id: 'e1', rooms: ['hall', 'margin'], with: ['nibs'], when: f => f.end, text: 'nibs| wren\nwren| Mm?\nnibs| i wrote a full stop today\nwren.happy| You WROTE one? Where?\nnibs.happy| here .' },
+  { id: 'e2', rooms: ['hall'], with: ['marrow'], when: f => f.end, text: 'marrow| Permanent, huh.\nwren| It still says temporary on the door.\nmarrow| Kid, everything\'s temporary. Some of it just gets a desk.' },
+];
+/** The next thing worth saying here, if there is one. */
+export function topicFor(g, room, flags) { const along = g.s.team.slice(0, 3), night = room === 'under' && false; void night; return CHATS.find(c => !flags['c:' + c.id] && (!c.rooms || c.rooms.includes(room)) && c.with.every(w => along.includes(w)) && (!c.when || c.when(flags))) ?? null; }

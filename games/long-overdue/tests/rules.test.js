@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as R from '../src/game/rules.js';
 import { FOE, GEAR, ITEMS, SKILLS, HEROES, STATUS } from '../src/game/data.js';
 import { TUNES, score } from '../src/audio/tunes.js';
-import { bar, barTime, length, RATE, SFX, JINGLE } from '../src/audio/synth.js';
+import { bar, barTime, length, RATE, SFX, JINGLE, AIR } from '../src/audio/synth.js';
 
 test('good timing always beats bad timing', () => {
   const s = R.START(); for (const w of ['nibs', 'crumb', 'marrow', 'tilda']) R.join(s, w); s.lv = 6; const f = R.fighters(s, ['souffle']), [a] = f.team, d = f.foes[0], n = [0, 1, 2].map(q => R.hurt(a, d, 1, q, 'phys')); assert.ok(n[0] >= 1 && n[0] < n[1] && n[1] < n[2], n.join()); const m = [0, 1, 2].map(q => R.hurt(d, a, 1, q, 'phys')); assert.ok(m[0] > m[1] && m[2] === 0, m.join()); const h = [0, 1, 2].map(q => R.mend(a, 1, q)); assert.ok(h[0] < h[1] && h[1] < h[2]);
@@ -17,5 +17,5 @@ test('turns go to the quick more often, and never to the fallen', () => { const 
 test('every skill belongs to somebody and says what it does', () => { for (const k of Object.keys(SKILLS)) { assert.ok(HEROES[SKILLS[k].who], k); if (SKILLS[k].put) assert.ok(STATUS[SKILLS[k].put], k); } for (const k in ITEMS) assert.ok(ITEMS[k].text, k); for (const k in FOE) assert.ok(R.foeStats(k).hp > 0, k); });
 test('every tune can be played, every bar the length it should be, nothing too loud', () => {
   for (const name in TUNES) { score(TUNES[name]); const n = length(name); assert.ok(n >= 1, name); const b = bar(name, 0); assert.ok(b.length >= barTime(name) * RATE * 0.98, name); let top = 0; for (const v of b) { assert.ok(Number.isFinite(v)); top = Math.max(top, Math.abs(v)); } assert.ok(top > 0.02 && top < 1.2, `${name} ${top}`); }
-  for (const set of [SFX, JINGLE]) for (const k in set) { let top = 0; for (const v of set[k]()) { assert.ok(Number.isFinite(v), k); top = Math.max(top, Math.abs(v)); } assert.ok(top > 0.02 && top < 1.3, `${k} ${top}`); }
+  for (const set of [SFX, JINGLE, AIR]) for (const k in set) { let top = 0; for (const v of set[k]()) { assert.ok(Number.isFinite(v), k); top = Math.max(top, Math.abs(v)); } assert.ok(top > 0.02 && top < 1.3, `${k} ${top}`); }
 });

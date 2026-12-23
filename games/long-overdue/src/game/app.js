@@ -29,9 +29,9 @@ export class Game {
 
   // ---------------------------------------------------------------- places
   enter(room, mark, face) { this.s.room = room; this.s.mark = mark; this.s.face = face; this.over = null; this.field = new Field(this, room, mark, face); this.save(0); }
-  title() { this.field = null; this.battle = null; this.over = new Title(this); this.audio.play('title'); }
+  title() { this.field = null; this.battle = null; this.over = new Title(this); this.audio.play('title'); this.audio.air(null); }
   menu() { this.over = new Menu(this); }
-  map(from) { this.field = null; this.over = new Atlas(this, from); this.audio.play('map'); }
+  map(from) { this.field = null; this.over = new Atlas(this, from); this.audio.play('map'); this.audio.air(null); }
   close() { this.over = null; }
   /** Screens that a scene waits for. */
   *open(o) { this.over = o; while (!o.done) yield; this.over = null; return o.result; }

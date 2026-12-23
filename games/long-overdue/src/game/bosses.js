@@ -1,6 +1,7 @@
 // What each boss does that nobody else does.
 import { foe, inkMax } from './rules.js';
-import { wait, tween, until } from '../core/co.js';
+import { wait, all, tween, until } from '../core/co.js';
+import { windows } from './rules.js';
 const { min, max, floor, random, round } = Math;
 const by = (c, name) => c.moves.find(m => m.name === name);
 const pick = l => l[floor(random() * l.length)];
@@ -83,6 +84,24 @@ export const BOSS = {
     },
     over(b, scr) { const p = b.page; if (!p?.text) return; const w = min(330, scr.w - 20), x = scr.w / 2 - w / 2, y = scr.h * 0.62 - 74, k = p.turned ? max(0, 1 - (b.t - p.turned) * 3) : 1; scr.card(x, y, w * k, 46, { c: 0xfffaf0, rule: 20 }); if (k > 0.98) { scr.para(p.text, x + 14, y + 12, w - 28, 0x3a3448, { mid: 1 }); scr.right(String(13 + p.i * 171), x + w - 8, y + 34, 0xa89a88); } if (p.lost && b.t - p.lost < 1) scr.mid('You lose your place. Try that line again.', scr.w / 2, y - 14, 0xffffff, { edge: 0x241a30 }); scr.mid('Turn the page as the ring closes', scr.w / 2, scr.h * 0.62 + 22, 0xffffff, { edge: 0x241a30 }); },
   },
+  hours: {
+    tune: 'hours', spots: [[6.4, 2.8], [4.1, 4.2], [8.9, 4.8]],
+    look: (b, c) => c.kind === 'hours' ? { hour: b.mem.n ?? 1, dark: b.mem.dark ? 1 : 0 } : null,
+    *turn(b, c) {
+      if (c.kind !== 'hours') return; const M = b.mem, f = c.hp / c.max; M.k = (M.k ?? 0) + 1;
+      if (c.lastShush !== undefined && c.lastShush !== M.sh) { M.sh = c.lastShush; M.n = 0; b.say('It has lost count!'); b.word('…one?', c, 0xb0c0ff, 2); yield* wait(0.7); }
+      if (f < 0.25 && !M.gribble) { M.gribble = 1; yield* b.talkOver('gribble| Excuse me.\nhours.angry| WHO SAID THAT?\ngribble| I\'m under the bed. You are ON the bed. I\'d like you to think about your [ankles].'); const n = round(c.max * 0.1); b.shake = 1; b.g.audio.sfx('rumble'); b.sting(c, n, 0xc0f0d0, 2); c.clock += 2; yield* wait(0.8); if (c.hp <= 0) return null; }
+      if (f < 0.45 && !M.minis) { M.minis = 1; yield* b.talkOver('hours.angry| ONE! TWO! GET UP. IT IS YOU.'); for (const i of [1, 2]) { const w = foe('hour' + i, 50 + i, 0); b.stand(w, BOSS.hours.spots[i], Math.PI / 2); w.clock = 4 + i; w.z = 3; b.foes.push(w); b.job(tween(0.3, k => { w.z = 3 * (1 - k); })); } b.g.audio.sfx('dong'); yield* wait(0.5); return null; }
+      if (f < 0.7 && !M.dark && M.k >= (M.lit ?? 0)) { M.dark = 1; b.g.audio.sfx('puff'); b.say('Lights out'); yield* tween(0.5, k => { M.shade = k; }); if (!M.told) { M.told = 1; yield* b.talkOver('dot| It does a [rhythm]! Listen, and then do it back!'); } M.k = 1; }
+      if (M.dark && M.k % 2) { yield* echo(b, c); return null; }
+      M.n = min(7, (M.n ?? 0) + 1); yield* peal(b, c, M.n); return null;
+    },
+    gloom(b, scr) {
+      if (b.mem.shade && !b.foes.some(q => q.kind === 'hours' && q.hp > 0)) b.mem.shade = max(0, b.mem.shade - 0.03); const k = b.mem.shade ?? 0; if (k <= 0) return; const L = []; for (const c of b.all) { if (c.gone || c.hp <= 0) continue; const [X, Y] = scr.at(c.x, c.y, c.z + 0.7); L.push([X, Y, c.kind ? 30 : c.who === 'tilda' ? 120 : b.g.s.gear[c.who]?.includes('nightlight') ? 92 : 48]); } scr.night(L, k * 0.9);
+      const c = b.foes.find(q => q.kind === 'hours' && q.hp > 0); if (c) for (const s of [-1, 1]) { const [X, Y] = scr.at(c.x + s * 0.17, c.y + 0.5 - s * 0.17, c.z + 1.55); scr.disc(X, Y, 3, 0xffe060, k); scr.dot(X, Y, 0x241a30, k); }
+      const E = b.mem.pips; if (E) { const w = E.T * 90 + 20, x = scr.w / 2 - w / 2, y = scr.h * 0.26; scr.card(x - 6, y - 12, w + 12, 26, { c: 0x2a2448, top: 0xffd060 }); for (const [i, u] of E.R.entries()) { const on = b.clock > E.t0 + u && b.clock < E.t0 + E.T + 0.3; scr.disc(x + 10 + u * 90, y + 2, on && b.clock < E.t0 + u + 0.16 ? 7 : 4, E.cs ? [0xffd060, 0x5a5488, 0xa8e0c8, 0xffe88a][E.cs[i].q === undefined ? 0 : E.cs[i].q + 1] : on ? 0xffd060 : 0x5a5488); } if (E.cs) { const p = (b.clock - E.t1); if (p > -0.4 && p < E.T + 0.3) scr.rect(x + 9 + p * 90, y - 7, 2, 18, 0xffffff); } }
+    },
+  },
   terms: {
     tune: 'boss2', spots: [[6.4, 2.9]],
     look: b => ({ agreed: b.mem.yes ? 1 : 0 }),
@@ -90,4 +109,21 @@ export const BOSS = {
     *turn(b, c) { if (c.turn % 4 !== 3) return; const n = floor(random() * 3); yield* b.talkOver(['terms| Clause nineteen: ink is payable in advance.', 'terms| Clause forty: the other party shall be Slow.', 'terms| Clause seven: we reserve the right to feel better.'][n]); if (n === 0) b.g.s.ink = max(0, b.g.s.ink - 8); if (n === 1) for (const q of b.alive(0)) b.lay(q, 'slow', 3); if (n === 2) b.heal(c, round(c.max * 0.05)); },
   },
 };
-void inkMax;
+void inkMax; void all;
+/** Strike the hour: n strokes, shared out between whoever is standing. */
+function* peal(b, c, n) {
+  const L = b.alive(0), gap = n > 4 ? 0.42 : 0.5, lead = 1.0; b.say(`It strikes ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][n]}`); b.win = windows(b.g.s, max(...L.map(q => q.st.ease)) * 0.6); for (const q of L) if (q.pn !== 'block') b.pose(q, 'block');
+  const who = Array.from({ length: n }, (_, i) => L[(i + floor(random() * 1.5)) % L.length]), cs = who.map((d, i) => b.cue(lead + i * gap, b.spotOf(d)));
+  b.job((function* () { for (let i = 0; i < n; i++) { yield* until(() => b.clock > cs[i].t - 0.46); b.g.audio.sfx('dong', 0.8); b.job(b.shot('note', { ...c, z: c.z + 0.6 }, who[i], 0.46, 1.2)); c.act = 1; b.job(tween(0.2, k => { c.act = 1 - k; })); } })());
+  for (let i = 0; i < n; i++) { yield* b.moment(cs[i]); const d = who[i]; if (d.hp <= 0) continue; b.judge(cs[i].q, d, 1); b.hit(c, d, 0.42, cs[i].q); if (cs[i].q === 2) b.pose(d, 'block'); }
+  yield* wait(0.35); for (const q of b.alive(0)) if (!q.guard) b.pose(q, 'idle', 'ok');
+}
+const RHYTHM = [[0, 0.6, 1.2], [0, 0.35, 1.05], [0, 0.6, 0.95, 1.3], [0, 0.35, 0.7, 1.4], [0, 0.7, 1.05, 1.75], [0, 0.35, 1.05, 1.4, 1.75]];
+/** In the dark: it taps something out, and you do it back. */
+function* echo(b, c) {
+  const M = b.mem, r = RHYTHM[min(RHYTHM.length - 1, floor(random() * 2) + min(4, (M.ech = (M.ech ?? -1) + 1)))], T = r[r.length - 1], L = b.alive(0), t0 = b.clock + 0.7; b.say('Listen…'); M.pips = { R: r, T, t0 }; b.win = windows(b.g.s, 0.35 + max(...L.map(q => q.st.ease)) * 0.6); for (const q of L) if (q.pn !== 'block') b.pose(q, 'block');
+  for (const u of r) { yield* until(() => b.clock >= t0 + u); b.g.audio.sfx('dong'); c.act = 1; b.job(tween(0.2, k => { c.act = 1 - k; })); b.word('Bong', c, 0xffd060, 2); }
+  yield* wait(0.5); b.say('Now you'); const t1 = b.clock + 0.85, cs = r.map((u, i) => b.cue(t1 + u - b.clock, () => [b.scr.w / 2, b.scr.h * 0.36], { hide: i > 0 })); M.pips = { R: r, T, t0: t1, t1, cs }; let tot = 0;
+  for (let i = 0; i < cs.length; i++) { yield* b.moment(cs[i]); const d = L[i % L.length], q = cs[i].q; tot += q; if (q) b.g.audio.sfx('chime'); if (d.hp <= 0) continue; b.judge(q, d, 1); b.hit(c, d, 0.8, q); if (q === 2) b.pose(d, 'block'); }
+  yield* wait(0.3); M.pips = null; if (cs.every(q => q.q)) { b.say(tot >= cs.length * 2 - 1 ? 'Perfect. The lamp comes back on!' : 'Got it. The lamp comes back on!'); b.g.audio.sfx('raise'); M.dark = 0; M.k = 0; M.lit = 3; c.clock += 3; b.burst(c, 0xffe8a0, 14); yield* tween(0.4, k => { M.shade = 1 - k; }); } for (const q of b.alive(0)) if (!q.guard) b.pose(q, 'idle', 'ok');
+}
