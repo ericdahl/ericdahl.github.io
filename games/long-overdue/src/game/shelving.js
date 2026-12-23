@@ -10,7 +10,7 @@ export class Shelving {
     if (h.any || (auto && this.books.some(b => !b.in && b.x >= T))) { const b = this.books.filter(q => !q.in).sort((a, c) => c.x - a.x)[0]; if (b) { const d = Math.abs(b.x - T) / b.v; if (d < 0.05 * ease || auto) { b.in = 2; this.hit(b, 2); } else if (d < 0.12 * ease) { b.in = 1; this.hit(b, 1); } else if (b.x > T - 90) { b.in = -1; b.fall = this.t; this.miss(); } A.tick(Math.max(0, b.in ?? 0), Math.min(6, this.n / 5 | 0)); } }
     for (const b of this.books) if (!b.in && b.x > T + b.v * 0.13 * ease) { b.in = -1; b.fall = this.t; this.miss(); } this.books = this.books.filter(b => !b.in || (b.fall ? this.t - b.fall < 1 : this.t - b.done < 0.35));
   }
-  hit(b, q) { this.n++; b.done = this.t; this.say = q === 2 ? 'Spot on!' : 'In it goes'; this.sayT = this.t; this.filled.push(b.c); if (this.filled.length > 26) this.filled.shift(); this.g.audio.sfx('land'); }
+  hit(b, q) { this.n++; b.done = this.t; this.say = q === 2 ? 'Spot on!' : 'In it goes'; this.sayT = this.t; if (this.n >= 50) { this.over = this.t; this.say = 'That is every shelf!'; } this.filled.push(b.c); if (this.filled.length > 26) this.filled.shift(); this.g.audio.sfx('land'); }
   miss() { this.lives--; this.say = 'Oops!'; this.sayT = this.t; this.g.audio.sfx('crack'); if (this.lives <= 0) { this.over = this.t; this.g.audio.sfx('down'); } }
   draw(scr) {
     const w = scr.w, h = scr.h, y = h * 0.55; scr.dim(0.6); this.gap = w * 0.62; scr.z.fill(-1e9); banner(scr, 'SHELVING', w / 2, 46, 0xe0a13a, 11, this.t); scr.card(w / 2 - 60, 54, 120, 18); scr.mid(`Shelved: ${this.n}`, w / 2 - 22, 59, 0x2a2438); for (let i = 0; i < 3; i++) scr.rect(w / 2 + 26 + i * 10, 59, 7, 9, i < this.lives ? 0xc8443a : 0xd0c0a0);

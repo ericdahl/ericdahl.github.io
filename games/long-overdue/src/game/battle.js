@@ -238,7 +238,7 @@ export class Battle {
   // ---------------------------------------------------------------- the picture
   draw(scr) {
     this.scr = scr; const a = this.a, g = this.g, s = g.s, r = a.pic, sh = s.opts.shake ? this.shake * 7 : 0, tall = scr.h > scr.w * 1.1; const cy = r.oy + 11.6 * HW / 2 + (tall ? 40 : 4);
-    const sky = a.def.sky, S = k => col(mix(sky[0], sky[1], floor(k * 14) / 14)); scr.room(r, r.ox + (random() - 0.5) * sh, cy + (random() - 0.5) * sh, this.t, S); if (this.dimmed) scr.dim(this.dimmed, 0x2a1030); if (this.boss?.under) this.boss.under(this, scr);
+    const sky = a.def.sky, S = k => col(mix(sky[0], sky[1], floor(k * 30) / 30)); scr.room(r, r.ox + (random() - 0.5) * sh, cy + (random() - 0.5) * sh, this.t, S); if (this.dimmed) scr.dim(this.dimmed, 0x2a1030); if (this.boss?.under) this.boss.under(this, scr);
     const lit = (x, y) => a.def.amb || a.def.lamps ? lightAt(a.def, x, y, 0.7, [0, 0, 0]) : null;
     if (this.lamp) this.beam(scr);
     if (this.wash) { const w = this.wash, k = (this.clock - w.t0) / 0.42; const t0 = w.cs[0].t - 0.42; let p = (this.clock - t0) / 0.42; void k; const y0 = w.c.y + 0.6; for (let i = 0; i < w.L.length; i++) { p = (this.clock - (w.cs[i].t - 0.42)) / 0.42; if (p < 0 || p > 1.2) continue; const x = w.c.x + (w.L[i].x - w.c.x) * p, y = y0 + (w.L[i].y - y0) * p; for (let j = -3; j < 4; j++) scr.figure(mover('scrap', this.t * 0.6 + j * 0.2, null, 0, HW, 12), x + j * 0.16, y - abs(j) * 0.08, 0.3 + abs(sin(j + this.t * 9)) * 0.5, { front: 1 }); scr.ring(x, y, 0, 0.55, 0xffffff, 0.6, 2); } }

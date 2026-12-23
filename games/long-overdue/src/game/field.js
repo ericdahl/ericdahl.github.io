@@ -35,8 +35,8 @@ export class Field {
     this.props = props;
     this.pic = picture(id, 0, () => drawRoom(def, p, props)); this.pic2 = def.alt ? picture(id, 1, () => drawRoom({ ...def, map: def.alt }, this.plans[1], props.map(q => ({ ...q, z: q.z === max(0, tile(p, q.x, q.y)) ? max(0, tile(this.plans[1], q.x, q.y)) : q.z })))) : null;
     this.things = []; let n = 0;
-    for (const q of def.things ?? []) { if (q.when && !q.when(s.flags, s)) { n++; continue; } this.add(q, n++); }
-    const [x, y] = this.spot(mark ?? 'S'), z = this.floor(x, y, 50);
+    for (const q of def.things ?? []) { if (q.when && !q.when(s.flags, s)) { n++; continue; } this.add(q, n++); } this.tally = JSON.stringify(s.flags);
+    let [x, y] = this.spot(mark ?? 'S'); { const a = face ?? def.exits?.find(e => e.at === mark)?.inward; if (a !== undefined) for (const d of [1, -1]) { let X = x, Y = y, i = 0; for (; i < 10 && this.exits(X, Y); i++) { X += cos(a) * 0.25 * d; Y += sin(a) * 0.25 * d; } if (tile(p, X, Y) > VOID && !this.exits(X, Y) && !isLiquid(p.mat[floor(Y) * p.W + floor(X)])) { x = X; y = Y; break; } } } const z = this.floor(x, y, 50);
     const m = def.face?.[mark]; this.hero = { who: 'wren', x, y, z, vx: 0, vy: 0, vz: 0, ang: face ?? DIR[m] ?? PI / 4, pose: 'idle', pt: 0, ground: true, swing: 0, safe: [x, y, z], hurt: 0 };
     this.trail = []; this.pals = []; this.muster(); this.cam = null; this.quiet = 0.6; this.stay = new Set(); if (this.exits(x, y)) this.stay.add('exit');
     this.co = (function* (f) { yield* tween(0.35, k => { f.black = 1 - k; }); })(this);
@@ -54,6 +54,11 @@ export class Field {
     if (q.t === 'slab') { o.w = q.w ?? 1; o.d = q.d ?? 1; this.slab(o, 0); }
     if (q.t === 'foe') { o.state = 'roam'; o.wait = 1 + Math.random(); }
     this.things.push(o); return o;
+  }
+  /** After a scene, some have reason to be here now and some no longer do. */
+  sync() {
+    const s = this.g.s, k = JSON.stringify(s.flags); if (k === this.tally) return; this.tally = k;
+    (this.def.things ?? []).forEach((q, i) => { if (!q.when) return; const id = `${this.id}:${i}`, o = this.things.find(t => t.id === id), on = q.when(s.flags, s); if (on && !o) { const t = this.add(q, i); if (t) this.puff(t.x, t.y, t.z, 8); } else if (!on && o && !o.gone && o.t !== 'trig') { o.gone = true; this.puff(o.x, o.y, o.z, 8); } });
   }
   muster() { this.pals = this.g.s.team.filter(w => w !== 'wren').slice(0, 2).map((who, i) => { const h = this.hero; return this.pals.find(p => p.who === who) ?? { who, x: h.x, y: h.y, z: h.z, ang: h.ang, pose: 'idle', pt: i * 0.4, i }; }); this.pals.forEach((p, i) => { p.i = i; }); }
 
@@ -98,7 +103,7 @@ export class Field {
     this.parts = this.parts.filter(p => (p.t += dt) < p.life); for (const p of this.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.g ?? 9) * dt; }
     this.decals = this.decals.filter(d => (d.t += dt) < 6);
     if (this.talk) { this.talk.update(dt, inp); inp.mode = 'ui'; }
-    if (this.scene) { inp.mode = 'ui'; if (this.scene.next().done) { this.scene = null; this.quiet = 0.25; } }
+    if (this.scene) { inp.mode = 'ui'; if (this.scene.next().done) { this.scene = null; this.quiet = 0.25; this.sync(); } }
     else if (!this.gone) { inp.mode = 'field'; this.walk(dt, inp); }
     this.follow(dt); this.look(dt);
   }
@@ -224,7 +229,7 @@ export class Field {
   draw(scr) {
     const g = this.g, def = this.def, sh = this.shake && g.s.opts.shake ? this.shake * 4 : 0, lift = this.talk && scr.h > scr.w ? 40 : this.talk ? 26 : 0; this.lift = (this.lift ?? 0) + (lift - (this.lift ?? 0)) * 0.12;
     const cx = this.cam[0] + (Math.random() - 0.5) * sh, cy = this.cam[1] + (Math.random() - 0.5) * sh + this.lift, main = this.alt ? this.pic2 : this.pic;
-    const sky = def.sky ?? [0x1c1830, 0x120e1e], S = k => col(mix(sky[0], sky[1], Math.floor(k * 14) / 14));
+    const sky = def.sky ?? [0x1c1830, 0x120e1e], S = k => col(mix(sky[0], sky[1], Math.floor(k * 30) / 30));
     if (this.fade > 0 && this.pic2) { const o = this.alt ? this.pic : this.pic2; scr.room(o, cx, cy, this.t, S); const a = scr.px.slice(); scr.room(main, cx, cy, this.t, S); const line = scr.h * (1 - this.fade); for (let y = floor(line); y < scr.h; y++) scr.px.set(a.subarray(y * scr.w, (y + 1) * scr.w), y * scr.w); if (line < scr.h) scr.rect(0, line, scr.w, 2, 0xffffff, 0.6); }
     else scr.room(main, cx, cy, this.t, S);
     this.view = { ox: main.ox - scr.x0, oy: main.oy - scr.y0, at: (x, y, z) => scr.at(x, y, z) };

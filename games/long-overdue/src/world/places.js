@@ -22,7 +22,7 @@ export const ROOMS = {
       { t: 'npc', who: 'colophon', at: [9.8, 2.6], dir: 's', say: S.colophon, when: f => !f.cutdown || f.end, reach: 2.4, turn: 0 },
       { t: 'npc', who: 'colo', at: [9.8, 5], dir: 's', say: S.colo, when: f => f.cutdown && !f.end },
       { t: 'npc', who: 'netty', at: 'N', dir: 'w', say: S.netty, when: f => f.start }, { t: 'chair', at: 'R' }, { t: 'look', at: [1.4, 5.5], say: S.closedDoor }, { t: 'look', at: [4.9, 2.2], say: '| Self-help, H to J. [How to Be Taller], [How to Stay Out of the Rain], [How to Return a Book on Time]. The last one has never been borrowed.' }, { t: 'look', at: [6.2, 2.4], say: '| A globe. Somebody has written “here be overdue” on most of it.' },
-      { t: 'loose', at: [16.5, 11.5], when: f => f.start }, { t: 'npc', who: 'vellum', at: [4, 10.6], dir: 'e', say: S.vellum, when: f => f.b4 && !f.end, turn: 0 },
+      { t: 'loose', at: [16.5, 11.5], when: f => f.start }, { t: 'npc', who: 'vellum', at: [4, 10.6], dir: 'e', say: S.vellum, shop: 1, when: f => f.b4 && !f.end, turn: 0 },
     ],
     exits: [{ at: 'A', to: 'stacks', mark: 'S', face: -Math.PI / 2, ok: S.stacksOpen }, { at: 'B', to: 'margin', mark: 'H', face: Math.PI / 2, ok: S.leaveHall }], enter: S.hallEnter,
   },
@@ -76,7 +76,7 @@ export const ROOMS = {
   fen3: {
     name: 'Gravy Falls', tune: 'fen', sky: SKY.fen, sink: [180, 120, 80], arena: 'fen', key: F, marks: { S: '3', W: '3', K: ':', R: '2', V: '2' },
     map: ['55555555gggg555555Y55', '5555555ggggg55555YY55', '4444444ggggg44444YY44', '4433333ggggg33444yy44', '433333gggggg333444444', 'W333332ggggg2333.....', 'WS3332gggggg22.......', '3333R2ggggggg1.......', '333322gggggggg.......', '2222gggggggggggg.....', 'V22gggggggdddgggg....', '22ggggggggdddggggg...', '2ggggddggggdddddgggg.', 'ggggggggggggggggggggg', 'ggggggg...........ggg', 'gggggg....::::.....gg', '.ggggg....:KK:.....gg'].map(r => r.slice(0, 21)),
-    props: [['oven', 12, 12.2, { turn: Math.PI / 2 }], ['mill', 8.6, 14.8], ['carrot', 16.6, 14.7], ['pot', 17.4, 15.8, { soup: 0x8ab048 }]],
+    props: [['oven', 12, 12.2, { turn: Math.PI / 2 }], ['mill', 8.6, 14.8], ['carrot', 16.6, 14.7], ['pot', 17.4, 15.8, { soup: 0x8ab048 }], ['post', 13.6, 15.6]],
     things: [{ t: 'chair', at: 'R' }, { t: 'npc', who: 'vellum', at: [1.6, 10.6], dir: 'n', say: S.vellum, shop: 1, turn: 0 }, { t: 'foe', group: ['dumpling'], at: [2.5, 7.8] }, { t: 'foe', group: ['pepper', 'dumpling'], at: [18, 7] }, { t: 'slab', kind: 'lid', path: [[4.6, 11.4, 0.7], [4.6, 13, 0.4], [6.2, 14, 0.4], [4.6, 13, 0.4]], time: 7, w: 0.9, d: 0.9 }, { t: 'slab', kind: 'lid', path: [[7.4, 6.4, 1.2], [10.6, 6.4, 1.2]], time: 5, w: 0.8, d: 0.8 }, { t: 'penny', at: [9, 6.4], z: 2.4 }, { t: 'box', at: [18.5, 0.6], give: 'pin2' }, { t: 'jelly', at: [17.6, 5.6], z: 0, power: 13.4 }, { t: 'box', at: [11.4, 11], give: 'fudge' }, { t: 'penny', at: [14.5, 12.5] }, { t: 'loose', at: [19.6, 9.4] }, { t: 'loose', at: [3.2, 0.8] }, { t: 'jelly', at: [2.2, 3.6], c: 0x8ac048, power: 12.4 }],
     exits: [{ at: 'W', to: 'fen2', mark: 'E', face: Math.PI }, { at: 'K', to: 'kitchen', mark: 'S', face: -Math.PI / 2, ok: S.kitchenDoor }],
   },

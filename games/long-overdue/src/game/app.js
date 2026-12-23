@@ -24,11 +24,11 @@ export class Game {
   slot(n = 0) { try { const s = JSON.parse(this.store.getItem(`${KEY}:${n}`)); return s?.v === 1 ? s : null; } catch { return null; } }
   save(n = 0) { try { this.store.setItem(`${KEY}:${n}`, JSON.stringify(this.s)); return true; } catch { return false; } }
   opts() { try { this.store.setItem(KEY + ':opts', JSON.stringify(this.s.opts)); } catch { /* private window */ } this.audio.level(); }
-  load(n = 0) { const s = this.slot(n); if (!s) return false; const o = this.s.opts; this.s = { ...START(), ...s, opts: { ...s.opts, ...o } }; this.over = null; this.battle = null; this.enter(this.s.room, this.s.mark); return true; }
+  load(n = 0) { const s = this.slot(n); if (!s) return false; const o = this.s.opts; this.s = { ...START(), ...s, opts: { ...s.opts, ...o } }; this.over = null; this.battle = null; this.enter(this.s.room, this.s.mark, this.s.face); return true; }
   fresh() { const o = this.s.opts; this.s = START(); this.s.opts = o; this.over = null; this.battle = null; this.enter('hall', 'S'); }
 
   // ---------------------------------------------------------------- places
-  enter(room, mark, face) { this.s.room = room; this.s.mark = mark; this.over = null; this.field = new Field(this, room, mark, face); this.save(0); }
+  enter(room, mark, face) { this.s.room = room; this.s.mark = mark; this.s.face = face; this.over = null; this.field = new Field(this, room, mark, face); this.save(0); }
   title() { this.field = null; this.battle = null; this.over = new Title(this); this.audio.play('title'); }
   menu() { this.over = new Menu(this); }
   map(from) { this.field = null; this.over = new Atlas(this, from); this.audio.play('map'); }
