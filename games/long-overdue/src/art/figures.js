@@ -32,7 +32,7 @@ export function mover(name, t, s, ang, hw, n = 12) {
   const f = Math.floor((((t % 1) + 1) % 1) * n), d = turnOf(ang ?? 0, 16);
   return keep(`m${name}|${f}|${d}|${hw}|${s ? JSON.stringify(s) : ''}`, () => { const g = new Rig(); g.at(0, 0, 0, 0, 0, d / 16 * Math.PI * 2, () => MOVERS[name](g, f / n, s ?? {})); return sprite(g.p, hw); });
 }
-const HEADS = { crumb: [0, 0.8, 0.52], nibs: [0, 1.13, 0.5], tilda: [0, 0.98, 0.62], colophon: [0.26, 1.72, 0.44], vellum: [0.8, 0.98, 0.5], abridger: [0.02, 1.82, 0.46], butler: [0, 1.32, 0.46], ladle: [0, 1.3, 0.56], king: [0, 1.12, 0.5], mayor: [0, 1.25, 0.5], marrow: [0, 1.2, 0.5] };
+const HEADS = { crumb: [0, 0.8, 0.52], nibs: [0, 1.13, 0.5], tilda: [0, 0.98, 0.62], colophon: [0.26, 1.72, 0.44], colo: [0.13, 0.86, 0.3], vellum: [0.8, 0.98, 0.5], abridger: [0.02, 1.82, 0.46], butler: [0, 1.32, 0.46], ladle: [0, 1.3, 0.56], king: [0, 1.12, 0.5], mayor: [0, 1.25, 0.5], marrow: [0, 1.2, 0.5] };
 /** A close-up for talking. */
 export function portrait(who, mood = 'ok', talk = 0, size = 44) {
   return keep(`h${who}|${mood}|${talk}|${size}`, () => {

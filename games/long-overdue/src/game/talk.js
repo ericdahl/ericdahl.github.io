@@ -5,7 +5,7 @@ import { wrap, each, wide, LINE } from '../core/font.js';
 import { HEROES } from './data.js';
 import { mix } from '../core/raster.js';
 
-export const NAMES = { colophon: 'Madam Colophon', vellum: 'Mrs Vellum', abridger: 'The Abridger', tobble: 'Old Tobble', netty: 'Netty', oriel: 'Oriel', finch: 'Finch', grocer: 'Mr Dabb', innkeep: 'Mrs Bolster', mayor: 'Mayor Quillon', poet: 'Ambrose', ladle: 'Chef Ladle', potboy: 'Sprig', lady: 'Lady Gallowglass', colonel: 'Colonel Bluster', cook: 'Mrs Suet', butler: 'Mr Didditt', skipper: 'Skipper Brine', deckhand: 'Coil', king: 'King Foldwick', page: 'Pim the Page', guard: 'Sir Crease', dreamer: 'Princess Tuck', kraken: 'The Kraken’t', souffle: 'The Grand Soufflé', dragon: 'Concertina', volume: 'Volume One', redpen: 'The Red Pen', terms: 'The Terms & Conditions' };
+export const NAMES = { colophon: 'Madam Colophon', colo: 'Madam Colo', vellum: 'Mrs Vellum', abridger: 'The Abridger', tobble: 'Old Tobble', netty: 'Netty', oriel: 'Oriel', finch: 'Finch', grocer: 'Mr Dabb', innkeep: 'Mrs Bolster', mayor: 'Mayor Quillon', poet: 'Ambrose', ladle: 'Chef Ladle', potboy: 'Sprig', lady: 'Lady Gallowglass', colonel: 'Colonel Bluster', cook: 'Mrs Suet', butler: 'Mr Didditt', skipper: 'Skipper Brine', deckhand: 'Coil', king: 'King Foldwick', page: 'Pim the Page', guard: 'Sir Crease', dreamer: 'Princess Tuck', kraken: 'The Kraken’t', souffle: 'The Grand Soufflé', dragon: 'Concertina', volume: 'Volume One', redpen: 'The Red Pen', terms: 'The Terms & Conditions' };
 export const nameOf = who => HEROES[who]?.name ?? NAMES[who] ?? who;
 const TINT = { wren: 0x2f8f86, nibs: 0xc79a62, crumb: 0xc8843c, marrow: 0x7a6a8a, tilda: 0x2f6f9a, colophon: 0x6b2f45, abridger: 0x3a3048, vellum: 0x9a4a3a, volume: 0x5a2438 };
 

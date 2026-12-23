@@ -326,7 +326,7 @@ Object.assign(LOOKS, {
   dreamer: { skin: 0xb87a54, hair: 0x4a3020, style: 'long', hat: 'nightcap', hatC: 0x6a7ac8, top: 0x9aa8e0, skirt: 0x8090d0 },
 });
 
-const BUILT = { crumb, nibs, tilda, colophon, vellum, abridger };
+const BUILT = { crumb, nibs, tilda, colophon, vellum, abridger, colo: (g, p, m) => g.at(0, 0, 0, 0, 0, 0, () => colophon(g, p, m), 0.52) };
 /** Add a member of the cast to a rig. */
 export function cast(g, who, p, mood = 'ok') {
   if (BUILT[who]) BUILT[who](g, p, mood); else person(g, LOOKS[who] ?? LOOKS.finch, p, mood);

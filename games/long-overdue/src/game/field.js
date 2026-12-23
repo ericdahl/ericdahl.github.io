@@ -29,7 +29,7 @@ export class Field {
     const p = this.plans[0]; this.at = p.at;
     // Things that stand still come from the plan's letters and from the list.
     const props = []; this.solids = [];
-    const set = (kind, x, y, z, o) => { const q = PROPS[kind]; if (!q) throw new Error('no prop ' + kind); props.push({ kind, x, y, z, o }); if (q.solid) { const b = q.solid, k = Array.isArray(b); this.solids.push({ x0: x - (k ? b[0] : b.r), x1: x + (k ? b[0] : b.r), y0: y - (k ? b[1] : b.r), y1: y + (k ? b[1] : b.r), z0: z, z1: z + (k ? b[2] : b.h), top: !!q.top }); } };
+    const set = (kind, x, y, z, o) => { const q = PROPS[kind]; if (!q) throw new Error('no prop ' + kind); props.push({ kind, x, y, z, o }); if (q.solid) { const b = o?.w ? [o.w, o.d ?? 1.2, 3] : q.solid, k = Array.isArray(b); this.solids.push({ x0: x - (k ? b[0] : b.r), x1: x + (k ? b[0] : b.r), y0: y - (k ? b[1] : b.r), y1: y + (k ? b[1] : b.r), z0: z, z1: z + (k ? b[2] : b.h), top: !!q.top }); } };
     def.map.forEach((row, y) => [...row].forEach((c, x) => { if (def.marks && c in def.marks) c = def.marks[c]; const k = def.key[c]; if (k?.[2]) set(k[2], x + 0.5, y + 0.5, k[0], { seed: (x * 7 + y * 13) % 11, ...k[3] }); }));
     for (const q of def.props ?? []) { const [kind, x, y, o = {}] = q, X = typeof x === 'string' ? this.spot(x)[0] : x, Y = typeof x === 'string' ? this.spot(x)[1] : y, O = typeof x === 'string' ? y ?? {} : o, { z, ...rest } = O; set(kind, X, Y, z ?? max(0, tile(p, X, Y)), rest); }
     this.props = props;
@@ -41,11 +41,11 @@ export class Field {
     this.trail = []; this.pals = []; this.muster(); this.cam = null; this.quiet = 0.6; this.stay = new Set(); if (this.exits(x, y)) this.stay.add('exit');
     this.co = (function* (f) { yield* tween(0.35, k => { f.black = 1 - k; }); })(this);
     g.audio.play(typeof def.tune === 'function' ? def.tune(s) : def.tune); if (def.air) g.audio.air?.(def.air);
-    const e = def.enter?.(s); if (e) this.run(e);
+    const e = def.enter?.(s); if (e) this.run(e(this.w, s));
   }
   get plan() { return this.plans[this.alt]; }
   /** The middle of a marked place. */
-  spot(m) { if (Array.isArray(m)) return m; const a = this.at[m]; if (!a) throw new Error(`room ${this.id}: no mark ${m}`); let x = 0, y = 0; for (const q of a) { x += q[0] + 0.5; y += q[1] + 0.5; } return [x / a.length, y / a.length]; }
+  spot(m) { if (Array.isArray(m)) return m; if (this.def.spots?.[m]) return this.def.spots[m]; const a = this.at[m]; if (!a) throw new Error(`room ${this.id}: no mark ${m}`); let x = 0, y = 0; for (const q of a) { x += q[0] + 0.5; y += q[1] + 0.5; } return [x / a.length, y / a.length]; }
   add(q, n = this.things.length) {
     const s = this.g.s, id = `${this.id}:${n}`, [x, y] = q.at !== undefined ? this.spot(q.at) : [0, 0];
     if ((q.t === 'box' || q.t === 'loose' || q.t === 'penny' || (q.t === 'crate' && q.once)) && s.flags[id] && q.t !== 'box') return null;
