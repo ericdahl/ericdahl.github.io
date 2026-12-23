@@ -30,6 +30,7 @@ export class Battle {
     this.g = g; this.o = o; this.a = arena(o.arena && ARENAS[o.arena] ? o.arena : 'stacks'); this.t = 0; this.fx = []; this.cues = []; this.jobs = []; this.streak = 0; this.shake = 0; this.stop = 0; this.black = 0; this.menu = null; this.banner = null; this.done = null; this.lamp = null; this.turnNo = 0; this.items = {};
     const f = R.fighters(g.s, kinds, o.up ?? 0); this.team = f.team; this.foes = f.foes; this.boss = o.boss ? BOSS[o.boss] : BOSS[kinds.find(k => BOSS[k])] ?? null; this.mem = {};
     this.team.forEach((c, i) => this.stand(c, SPOTS[this.team.length][i], UPWARD)); this.foes.forEach((c, i) => this.stand(c, (this.boss?.spots ?? LINES[min(4, this.foes.length)])[i], DOWNWARD));
+    if (o.again) for (const c of this.foes) { const k = max(0.5, 1 - o.again * 0.14); c.st = { ...c.st, pow: c.st.pow * k }; c.max = c.hp = c.shown = Math.round(c.max * max(0.7, 1 - o.again * 0.07)); }
     if (o.first) for (const c of this.foes) c.clock += 4; for (const c of this.team) if (c.hp <= 0) this.pose(c, 'ko');
     for (const c of this.foes) g.s.met[c.kind] ??= 0;
     this.co = this.run(); g.audio.play(o.tune ?? (this.boss || o.boss ? this.boss?.tune ?? 'boss' : 'battle'));

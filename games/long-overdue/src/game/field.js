@@ -48,7 +48,7 @@ export class Field {
   spot(m) { if (Array.isArray(m)) return m; if (this.def.spots?.[m]) return this.def.spots[m]; const a = this.at[m]; if (!a) throw new Error(`room ${this.id}: no mark ${m}`); let x = 0, y = 0; for (const q of a) { x += q[0] + 0.5; y += q[1] + 0.5; } return [x / a.length, y / a.length]; }
   add(q, n = this.things.length) {
     const s = this.g.s, id = `${this.id}:${n}`, [x, y] = q.at !== undefined ? this.spot(q.at) : [0, 0];
-    if ((q.t === 'box' || q.t === 'loose' || q.t === 'penny' || (q.t === 'crate' && q.once)) && s.flags[id] && q.t !== 'box') return null;
+    if ((q.t === 'box' || q.t === 'loose' || q.t === 'penny' || (q.t === 'crate' && q.once)) && s.flags[id] && q.t !== 'box') return null; if (q.t === 'loose' && story.PAGES.every((_, i) => s.flags['page' + i])) return null;
     const z = q.z ?? (q.at !== undefined ? this.floor(x, y, 50) : 0), o = { ...q, id, x, y, z, hx: x, hy: y, hz: z, ang: typeof q.dir === 'string' ? DIR[q.dir] : q.dir ?? PI / 4, pt: Math.random(), pose: q.pose ?? 'idle', mood: q.mood ?? 'ok', vz: 0 };
     if (q.t === 'box') o.open = !!s.flags[id];
     if (q.t === 'slab') { o.w = q.w ?? 1; o.d = q.d ?? 1; this.slab(o, 0); }

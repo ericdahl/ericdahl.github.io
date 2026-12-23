@@ -23,7 +23,7 @@ export const TOP = 20;
 
 export function foeStats(kind, up = 0) {
   const f = FOE[kind], l = f.lv + up;
-  return { hp: Math.round((13 + 8.6 * l) * (f.hp ?? 1)), pow: Math.round((8 + 2.9 * l) * (f.pow ?? 1)), def: Math.round((2 + 1.6 * l) * (f.def ?? 1)), spd: f.spd, xp: Math.round((5 + 3.1 * l) * (f.xp ?? 1) * (f.hp > 2 ? 2 : 1)), pennies: Math.round((3 + 1.5 * l) * (f.boss ? 6 : 1)) };
+  return { hp: Math.round((13 + 8.6 * l) * (f.hp ?? 1)), pow: Math.round((8 + 2.9 * l + Math.max(0, l - 6) * 0.35) * (f.pow ?? 1)), def: Math.round((2 + 1.6 * l) * (f.def ?? 1)), spd: f.spd, xp: Math.round((5 + 3.1 * l) * (f.xp ?? 1) * (f.hp > 2 ? 2 : 1)), pennies: Math.round((3 + 1.5 * l) * (f.boss ? 6 : 1)) };
 }
 
 /** Everyone in a fight. Allies come from the save, foes from their kind. */
