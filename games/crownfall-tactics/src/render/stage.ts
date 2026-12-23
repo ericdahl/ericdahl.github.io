@@ -33,6 +33,7 @@ const FAR = 90;
 const quadVert = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 /** The 3D scene, its camera and the picture-making after it. */
+const ease = (k: number) => k * k * (3 - 2 * k);
 export class Stage {
   scene = new THREE.Scene();
   camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, FAR);
@@ -54,6 +55,11 @@ export class Stage {
   kick = 0;
   /** How far the world is darkened behind a spell, and where that is heading. */
   dim = 0; dimTo = 0;
+  /** A blow that bends the picture: where on screen, how strong, how long ago. */
+  private bend = { x: 0.5, y: 0.5, n: 0, t: 9 };
+  ripple(at: THREE.Vector3, n: number): void { const p = at.clone().project(this.camera); this.bend = { x: p.x * 0.5 + 0.5, y: p.y * 0.5 + 0.5, n, t: 0 }; }
+  /** The battle opens from further off and swings round into place. */
+  rise = 0;
   /** 2 is everything, 1 drops the costly shadows, 0 also draws fewer, bigger pixels. */
   quality = 2;
   width = 1; height = 1; // css pixels
@@ -103,7 +109,7 @@ export class Stage {
     this.comp = mk(COMPOSITE, {
       a: { value: null }, z: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, top: { value: new THREE.Color() }, low: { value: new THREE.Color() },
       lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3() }, sat: { value: 1 }, vig: { value: 0.3 }, bloom: { value: 0.5 }, far: { value: FAR }, t: { value: 0 }, haze: { value: new THREE.Vector4() },
-      stars: { value: 0 }, vista: { value: null }, inv: { value: new THREE.Matrix4() }, cloud: { value: 0 }, mist: { value: 0 }, dim: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, scroll: { value: new THREE.Vector2() },
+      stars: { value: 0 }, vista: { value: null }, inv: { value: new THREE.Matrix4() }, cloud: { value: 0 }, mist: { value: 0 }, dim: { value: 0 }, bend: { value: new THREE.Vector4() }, flash: { value: 0 }, fade: { value: 0 }, scroll: { value: new THREE.Vector2() },
     });
     this.resize(1280, 720, 1);
   }
@@ -220,11 +226,11 @@ export class Stage {
     const c = this.camera;
     const a = this.width / this.height;
     // Lock the view height to whole drawn pixels so textures sit still
-    const h = this.zoom * (1 - this.kick * 0.1);
+    const h = this.zoom * (1 - this.kick * 0.1) * (1 + ease(this.rise) * 0.45), yaw = this.yaw - ease(this.rise) * 0.7, pitch = this.pitch - ease(this.rise) * 0.16;
     const ox = -this.shiftNow.x * h * a, oy = this.shiftNow.y * h;
     c.top = h / 2 + oy; c.bottom = -h / 2 + oy; c.left = (-h * a) / 2 + ox; c.right = (h * a) / 2 + ox;
     c.updateProjectionMatrix();
-    const off = new THREE.Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
+    const off = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     c.position.copy(this.target).addScaledVector(off, 40);
     c.up.set(0, 1, 0);
     c.lookAt(this.target);
@@ -249,6 +255,7 @@ export class Stage {
     this.shake = Math.max(0, this.shake - dt * 3.2);
     this.flash = Math.max(0, this.flash - dt * 3);
     this.kick = Math.max(0, this.kick - dt * (0.6 + this.kick * 2.4));
+    this.rise = Math.max(0, this.rise - dt / 2.4); this.bend.t += dt;
     this.dim = lerp(this.dim, this.dimTo, 1 - Math.exp(-dt * 6));
     this.solid.u.time.value = this.sway.u.time.value = this.time;
     this.terrain.water.uniforms.t.value = this.terrain.lava.uniforms.t.value = this.time;
@@ -274,6 +281,7 @@ export class Stage {
     const u = this.comp.uniforms;
     u.a.value = this.rt.texture; u.z.value = this.rt.depthTexture; u.b.value = this.bloomA.texture;
     u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.t.value = this.time; u.flash.value = this.flash; u.fade.value = Math.max(this.fade, this.dark);
+    const q = this.bend, bk = q.t / 0.55; u.bend.value.set(q.x, q.y, bk * 0.75, bk < 1 ? q.n * (1 - bk) * (1 - bk) * 0.03 : 0);
     u.dim.value = this.dim; u.inv.value.multiplyMatrices(this.camera.matrixWorld, this.camera.projectionMatrixInverse);
     // The scenery slides as the board turns, and a little as the view moves
     u.scroll.value.set(this.yaw / (Math.PI * 2), 0);
@@ -311,13 +319,16 @@ export class Stage {
 
 const COMPOSITE = `
 varying vec2 vUv;
-uniform sampler2D a, z, b, vista; uniform mat4 inv; uniform float cloud, mist, dim; uniform vec2 px, scroll; uniform vec3 top, low, lift, gain; uniform float sat, vig, bloom, far, t, stars, flash, fade; uniform vec4 haze;
+uniform sampler2D a, z, b, vista; uniform mat4 inv; uniform float cloud, mist, dim; uniform vec4 bend; uniform vec2 px, scroll; uniform vec3 top, low, lift, gain; uniform float sat, vig, bloom, far, t, stars, flash, fade; uniform vec4 haze;
 float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-float D(vec2 o) { return texture2D(z, (floor(vUv / px) + 0.5 + o) * px).r * far; }
+vec2 at; // where this pixel looks, once any blow has bent the picture
+float D(vec2 o) { return texture2D(z, (floor(at / px) + 0.5 + o) * px).r * far; }
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 void main() {
-  vec2 uv = (floor(vUv / px) + 0.5) * px;
+  at = vUv;
+  if (bend.w != 0.0) { vec2 v = (vUv - bend.xy) * vec2(px.y / px.x, 1.0); float m = length(v); at -= v / max(m, 0.001) * vec2(px.x / px.y, 1.0) * bend.w * smoothstep(0.11, 0.0, abs(m - bend.z)); }
+  vec2 uv = (floor(at / px) + 0.5) * px;
   vec3 c = texture2D(a, uv).rgb;
   float d = D(vec2(0.0));
   bool sky = d > far * 0.995;
@@ -368,7 +379,7 @@ void main() {
   c *= 1.32;
   vec2 q = uv - 0.5;
   c *= 1.0 - vig * smoothstep(0.18, 0.85, dot(q, q) * 1.9);
-  c = mix(c, vec3(1.0, 0.98, 0.92), flash);
+  c = mix(c, min(vec3(1.0), c * 2.4 + 0.12) * vec3(1.0, 0.98, 0.92), flash);
   c *= 1.0 - fade;
   gl_FragColor = vec4(srgb(clamp(c, 0.0, 1.0)), 1.0);
 }`;

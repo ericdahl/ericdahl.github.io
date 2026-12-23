@@ -29,6 +29,7 @@ export class App {
     this.settings = { ...DEFAULTS, ...s };
     this.board = new Board(renderer, (t) => this.wait(t), (id, x) => this.sound.play(id, x));
     this.board.place = (l) => this.sound.ambient?.(l);
+    this.board.ripples = () => this.settings.shake;
     this.board.buzz = (ms) => { if (this.settings.buzz) this.buzz(ms); };
     this.ui.sound = (id) => this.sound.play(id);
     this.applySettings();

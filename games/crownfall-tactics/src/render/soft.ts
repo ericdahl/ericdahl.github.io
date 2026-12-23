@@ -307,7 +307,7 @@ export class Soft {
         const q = (u - 0.5) ** 2 + qy * qy;
         let vg = Math.min(1, Math.max(0, (q * 1.9 - 0.18) / 0.67)); vg = 1.32 * (1 - m.vig * vg * vg * (3 - 2 * vg));
         r = ((r * (1 + r * 0.12)) / (1 + r * 0.42)) * vg; g = ((g * (1 + g * 0.12)) / (1 + g * 0.42)) * vg; b = ((b * (1 + b * 0.12)) / (1 + b * 0.42)) * vg;
-        r = (r + (1 - r) * fl) * dark; g = (g + (0.98 - g) * fl) * dark; b = (b + (0.92 - b) * fl) * dark;
+        r = (r + (Math.min(1, r * 2.4 + 0.12) - r) * fl) * dark; g = (g + (Math.min(1, g * 2.4 + 0.12) * 0.98 - g) * fl) * dark; b = (b + (Math.min(1, b * 2.4 + 0.12) * 0.92 - b) * fl) * dark;
         const i = j * 4;
         out[i] = GAMMA[r <= 0 ? 0 : r >= 1 ? 4096 : (r * 4096) | 0]; out[i + 1] = GAMMA[g <= 0 ? 0 : g >= 1 ? 4096 : (g * 4096) | 0]; out[i + 2] = GAMMA[b <= 0 ? 0 : b >= 1 ? 4096 : (b * 4096) | 0]; out[i + 3] = 255;
       }

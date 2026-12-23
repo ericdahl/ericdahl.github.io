@@ -12,7 +12,7 @@ Everything is made in code: the boards, figures, stained-glass portraits, map, m
 | Take back a move, go back | right click | Back | Esc |
 | Look around | drag | drag | |
 | Zoom | wheel | pinch | |
-| Turn the board | the turn buttons | the turn buttons | Q, E |
+| Turn the board | the turn buttons | twist two fingers, or the turn buttons | Q, E |
 | Show where foes can strike | the eye button | the eye button | T |
 | Hurry | the speed button | the speed button | hold F or Shift |
 | Walk through the buttons | | | Tab, then Enter |

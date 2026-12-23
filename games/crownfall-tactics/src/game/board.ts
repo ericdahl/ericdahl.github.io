@@ -47,6 +47,8 @@ export class Board {
     this.stage = new Stage(renderer);
     this.stage.scene.add(this.fx.group, this.overlay.group);
     this.fx.shake = (n) => { this.stage.shake = Math.max(this.stage.shake, n); };
+    this.fx.ripple = (p, n) => { if (this.ripples()) this.stage.ripple(p, n); };
+    this.fx.ground = (x, y) => { const m = this.map, i = Math.round(x), j = Math.round(y); return !m || i < 0 || j < 0 || i >= m.w || j >= m.h || m.terr[j * m.w + i] === 'void' ? null : floorY(m, i, j); };
     this.fx.flash = (n) => { this.stage.flash = Math.max(this.stage.flash, n); };
   }
 
@@ -60,6 +62,8 @@ export class Board {
     this.nums = []; this.banner = null;
     this.place(placeSounds(m, sky));
   }
+  /** Whether blows may bend the picture. */
+  ripples: () => boolean = () => true;
   /** Told what a new board sounds like. */
   place: (layers: string[]) => void = () => {};
   clear(): void {
@@ -185,7 +189,9 @@ export class Board {
       }
       a.x = p.x; a.y = p.y; a.h = h1;
       if (up) { a.fig.play('walk'); this.fx.puff(this.at(p.x, p.y), 3); }
-      this.sfx(up ? 'land' : `step${SURFACE[this.map.terr[Math.round(p.y) * this.map.w + Math.round(p.x)]] ?? ''}`, this.pan(a));
+      const on = SURFACE[this.map.terr[Math.round(p.y) * this.map.w + Math.round(p.x)]] ?? '';
+      this.fx.step(this.at(p.x, p.y), on);
+      this.sfx(up ? 'land' : `step${on}`, this.pan(a));
     }
     a.fig.play('idle'); a.fig.anim = a.fig.hold;
   }

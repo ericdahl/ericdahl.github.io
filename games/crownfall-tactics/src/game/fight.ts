@@ -117,7 +117,7 @@ export class Fight implements Screen {
     board.setBattle(b);
     this.app.sound.music(this.s.music ?? 'battle');
     if (!this.s.resumed) {
-      this.intro = 2.6;
+      this.intro = 2.6; board.stage.rise = 1;
       await this.app.wait(1.2);
       if (this.s.deploy) await this.deploy();
       if (this.s.opening) { await this.s.opening(this); this.talk.skipping = false; }
