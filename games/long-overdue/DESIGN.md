@@ -18,6 +18,8 @@ Margin is a village at the edge of the page. Madam Colophon, head librarian and 
 4. **The Pop-Up Castle** (a children's book). Pull tabs to fold rooms into new shapes. Concertina, a paper dragon, has a torn wing.
 5. **The Closed Stacks.** The fifth book was never lost: it was shelved wrong. The Abridger is cutting every story down to one line. Behind him is **Volume One**, a book nobody ever read past page twelve. You do not beat it. You read it.
 
+**The Long Goodnight** is a side book, open once the Dry Sea is done. It is due back tomorrow, but tomorrow never came: Dot keeps asking for one more, because after the last page the light goes out, and the Small Hours have eaten the morning. Hills made of quilt, sheep to count for Wink, a stair whose dark boards creak and wake everything, the dark under the bed (Tilda's lamp helps), and Gribble, who is frightened of the child. The way out is the borrowing card in the back of the book: everyone on it was read to the end, and everyone on it woke up.
+
 After the credits the back door of the stacks holds the Terms & Conditions, which nobody has read either.
 
 ## Battles
@@ -31,7 +33,9 @@ After the credits the back door of the stacks holds the Terms & Conditions, whic
 - **Losing** costs nothing: try again with slightly tired foes, go back to the door, or stop. Foes weaken a little more with each try.
 - **Levels** offer one of three things for the whole party: health, power and wit, or ink.
 
-Each boss breaks one rule: the Soufflé rises until it boils over, and perfect hits let the air out; Mr Didditt shuffles himself among copies made of polish and mirrors; the Kraken't hides behind his tentacles; Concertina folds herself shut until a perfect hit pulls her tab; the Red Pen crosses out one of your commands each turn; the Abridger speeds up as he shortens; Volume One asks to be read; the Terms add clauses.
+Each boss breaks one rule: the Soufflé rises until it boils over, and perfect hits let the air out; Mr Didditt shuffles himself among copies made of polish and mirrors; the Kraken't hides behind his tentacles; Concertina folds herself shut until a perfect hit pulls her tab; the Red Pen crosses out one of your commands each turn; the Abridger speeds up as he shortens; Volume One asks to be read; the Terms add clauses; the Small Hours strike one more each time until somebody hushes them, then put the light out and tap a rhythm to be tapped back.
+
+**Duets** (`src/game/duets.js`) are ten small scenes, one for each pair, learned after three wins together. The friend's next turn comes a little later for it. **The reading desk** (`reread.js`) runs any beaten boss again a few levels up, for one to three ribbons.
 
 Numbers live in `src/game/data.js` and `src/game/rules.js`.
 
@@ -43,13 +47,17 @@ The view changes size so that one game pixel is always a whole number of screen 
 
 World axes: x runs to the lower right, y to the lower left, z up.
 
+Behind each open room `src/world/backdrop.js` paints far-off things at three or four speeds into whatever sky is left, and little things into the air in front. Small animals are not in the room's list: they come out when you arrive and are never saved. The dark (`night()` in `gfx.js`) sinks everything away from a list of lights.
+
 ## How the sound works
 
-Tunes are short text scores in `src/audio/tunes.js`. `synth.js` turns a bar into samples, in a worker where there is one, and `audio.js` queues them just ahead of time. Voices when people talk are little blips pitched per person.
+Tunes are short text scores in `src/audio/tunes.js`. `synth.js` turns a bar into samples, in a worker where there is one, and `audio.js` queues them just ahead of time. Each place also has a few seconds of its own air (rain, waves, crickets) that loop underneath. Voices when people talk are little blips pitched per person.
 
 ## How scenes work
 
-A scene is a generator: `yield` waits one frame. `src/game/story.js` reads like a script, with a stage hand `w` who can talk, walk people about, start fights, give things and set flags. Things in a room appear according to `when`, looked at again after every scene.
+A scene is a generator: `yield` waits one frame. `src/game/story.js` reads like a script, with a stage hand `w` who can talk, walk people about, start fights, give things and set flags. Things in a room appear according to `when`, looked at again after every scene. `night.js` holds the bedtime book, `slips.js` the favours and `chat.js` what the party say on the road.
+
+**A thing's place in its room's list is its name in people's saved games**, so new things only ever go on the end. Later rooms and additions to old ones are in `src/world/more.js`, and `tests/saves.test.js` checks that the first edition's numbers have not moved.
 
 ## Files
 

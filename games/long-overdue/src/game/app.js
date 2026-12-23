@@ -10,8 +10,11 @@ import { Menu, Shop, Levels } from './menu.js';
 import { Atlas } from './atlas.js';
 import { Shelving } from './shelving.js';
 import { wait } from '../core/co.js';
+import { pairKey, TOGETHER } from './duets.js';
 
 const KEY = 'long-overdue';
+/** Games from before duets: these people have clearly met. */
+const old = team => { const d = {}; for (const a of team) for (const b of team) if (a < b) d[pairKey(a, b)] = TOGETHER - 1; return d; };
 export class Game {
   constructor(store) {
     this.store = store; this.s = START(); try { const o = JSON.parse(store.getItem(KEY + ':opts')); if (o) Object.assign(this.s.opts, o); } catch { /* first time */ }
@@ -24,7 +27,7 @@ export class Game {
   slot(n = 0) { try { const s = JSON.parse(this.store.getItem(`${KEY}:${n}`)); return s?.v === 1 ? s : null; } catch { return null; } }
   save(n = 0) { try { this.store.setItem(`${KEY}:${n}`, JSON.stringify(this.s)); return true; } catch { return false; } }
   opts() { try { this.store.setItem(KEY + ':opts', JSON.stringify(this.s.opts)); } catch { /* private window */ } this.audio.level(); }
-  load(n = 0) { const s = this.slot(n); if (!s) return false; const o = this.s.opts; this.s = { ...START(), ...s, opts: { ...s.opts, ...o } }; this.over = null; this.battle = null; this.enter(this.s.room, this.s.mark, this.s.face); return true; }
+  load(n = 0) { const s = this.slot(n); if (!s) return false; const o = this.s.opts; this.s = { ...START(), ...s, opts: { ...s.opts, ...o } }; if (!s.duo) this.s.duo = old(s.team); this.over = null; this.battle = null; this.enter(this.s.room, this.s.mark, this.s.face); return true; }
   fresh() { const o = this.s.opts; this.s = START(); this.s.opts = o; this.over = null; this.battle = null; this.enter('hall', 'S'); }
 
   // ---------------------------------------------------------------- places

@@ -109,11 +109,12 @@ export class Screen {
   farDot(x, y, c, a = 1) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h && this.z[y * this.w + x] < -1e8) this.dot(x, y, c, a); }
   /** Night: everything away from the lights sinks into the dark. lights: [x, y, radius] on the screen. */
   night(lights, k, c = [18, 14, 40]) {
-    const { w, h, px } = this; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
-      let m = 1; for (const [a, b, r] of lights) { const dx = x - a, dy = (y - b) * 1.7, d = Math.sqrt(dx * dx + dy * dy) / r; if (d < m) m = d; }
+    const { w, h, px } = this, on = [], C = [c[2], c[1], c[0]];
+    for (let y = 0; y < h; y += 2) { on.length = 0; for (const [a, b, r] of lights) { const dy = (y - b) * 1.7; if (dy < r && dy > -r) on.push(a, dy * dy, 1 / (r * r)); } const n = on.length; for (let x = 0; x < w; x += 2) {
+      let m = 1; for (let i = 0; i < n; i += 3) { const dx = x - on[i], d = (dx * dx + on[i + 1]) * on[i + 2]; if (d < m) m = d; } if (m < 1) m = Math.sqrt(m);
       const e = Math.min(1, Math.max(0, (m - 0.45) / 0.55)), q = Math.floor(e * 6 + ((x >> 1) + (y >> 1) & 1) * 0.5) / 6 * k; if (q <= 0) continue; const u = 1 - q;
-      for (let j = 0; j < 2 && y + j < h; j++) for (let i = 0; i < 2 && x + i < w; i++) { const o = (y + j) * w + x + i, p = px[o]; px[o] = (255 << 24 | ((p >> 16 & 255) * u + c[2] * q) << 16 | ((p >> 8 & 255) * u + c[1] * q) << 8 | ((p & 255) * u + c[0] * q)) >>> 0; }
-    }
+      for (let j = 0; j < 2 && y + j < h; j++) for (let i = 0; i < 2 && x + i < w; i++) { const o = (y + j) * w + x + i, p = px[o]; px[o] = (255 << 24 | ((p >> 16 & 255) * u + C[0] * q) << 16 | ((p >> 8 & 255) * u + C[1] * q) << 8 | ((p & 255) * u + C[2] * q)) >>> 0; }
+    } }
   }
   dim(a, c = 0x120c1c) { this.rect(0, 0, this.w, this.h, c, a); }
 }

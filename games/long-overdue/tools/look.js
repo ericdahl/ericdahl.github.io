@@ -9,7 +9,7 @@ const SIZES = { wide: [480, 270], long: [507, 234], tall: [293, 633], small: [27
 for (const [name, [w, h]] of Object.entries(SIZES)) {
   if (only && only !== name) continue; const touch = name !== 'wide', g = game(w, h, { 'long-overdue:0': late, 'long-overdue:1': late }), snap = n => { shot(g, `${dir}/${name}-${n}.png`, 1); }, keys = (...k) => k.forEach(q => { tap(g, q); step(g, 6); });
   g.input.touch = touch; step(g, 90); snap('00-title'); g.load(0); step(g, 90); snap('01-field');
-  g.menu(); step(g, 20); for (let i = 0; i < 7; i++) { snap(`02-tab${i}`); keys('down'); snap(`02-tab${i}-in`); if (i === 1) { keys('a'); snap('02-tab1-pick'); keys('back'); } if (i === 6) { keys('back'); } else keys('back', 'right'); if (g.over?.set) keys('back'); }
+  g.menu(); step(g, 20); for (let i = 0; i < 8; i++) { snap(`02-tab${i}`); keys('down'); snap(`02-tab${i}-in`); if (i === 1) { keys('a'); snap('02-tab1-pick'); keys('back'); } if (i === 7) { keys('back'); } else keys('back', 'right'); if (g.over?.set) keys('back'); }
   g.over = new Shop(g, ['tea', 'inkwell', 'blotter', 'salts', 'builders', 'limerick']); step(g, 5); snap('03-shop');
   g.over = new Shelving(g); step(g, 100); snap('04-shelving');
   g.over = null; g.map('margin'); step(g, 30); snap('05-map');
