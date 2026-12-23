@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest';
-import { Game } from '../src/sim/game';
-import { Bot } from './bot';
+import { Bot, reload } from './bot';
 import { LAST, LEGS } from './play';
-
-/** What closing the page and coming back does. */
-export const reload = (b: Bot): Bot => { const c = new Bot({}, new Game(JSON.parse(JSON.stringify(b.g.s)), true)); c.near2 = false; return c; };
 
 test('closing the page between any two parts of the story never blocks it', () => {
   // coming back in the flooded bath starts Alex from his nest, and these legs begin where the last one stopped

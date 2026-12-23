@@ -61,7 +61,8 @@ node tools/shots/boot.mjs     # the page's own start-up, with keys, mouse, gamep
 - [x] Six rooms, eight things to gather, ten recipes, eighteen fort pieces, ten milestones to grow
 - [x] Story from the first crawl to the first step, with the long night and an ending
 - [x] Marble the cat, Gus the vacuum, three kinds of dust bunny, Grandfather Dust, a bunny to tame
-- [x] 24 odd socks, 8 outfits, 24 firsts, map, photo mode, riding Gus
+- [x] 24 odd socks, 8 outfits, 28 firsts, map, photo mode, riding Gus
+- [x] Daily wishes, hide and seek, the grand tour, the lost lullaby
 - [x] Music, sounds, saving, keyboard, mouse, gamepad and touch
 - [ ] Played in a real browser with a graphics card, and on real phones
 - [ ] Played by a person from start to finish, and rebalanced on what they find

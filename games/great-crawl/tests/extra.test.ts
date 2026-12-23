@@ -2,8 +2,7 @@ import { expect, test } from 'vitest';
 import { Game, newSave } from '../src/sim/game';
 import { GATES, HIDES, MEDALS, NOTES, TUNE, WISHES, long, ring } from '../src/sim/extra';
 import { STEPS } from '../src/sim/story';
-import { Bot } from './bot';
-import { reload } from './reload.test';
+import { Bot, reload } from './bot';
 
 const NEST = [{ n: 1, id: 'nest' as const, x: 58, y: 0, z: 70, rot: 0, hp: 9, t: 0 }], ROOMS = ['nursery', 'hall', 'living', 'kitchen', 'bath', 'laundry'] as never, TOOLS = ['rattle', 'snips', 'scoop', 'flinger'] as never;
 const after = (o = {}) => new Bot({ step: 24, time: 8, flags: { clean: 1, gus: 1 }, built: NEST, next: 2, rooms: ROOMS, tools: TOOLS, ...o });
