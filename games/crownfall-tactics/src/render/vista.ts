@@ -8,7 +8,7 @@ export const VISTA: Record<Sky, Kind> = {
 };
 /** Outdoor skies let cloud shadows cross the ground; some low places hold mist. */
 export const CLOUDS: Partial<Record<Sky, number>> = { day: 0.26, dawn: 0.2, dusk: 0.18, snow: 0.2, storm: 0.3, night: 0.12, ember: 0.16 };
-export const MIST: Partial<Record<Sky, number>> = { fog: 0.5, crypt: 0.4, storm: 0.22, snow: 0.18, dawn: 0.25, night: 0.14, forge: 0.2 };
+export const MIST: Partial<Record<Sky, number>> = { fog: 0.5, crypt: 0.4, storm: 0.22, snow: 0.18, dawn: 0.13, night: 0.14, forge: 0.2 };
 
 const h1 = (n: number, s: number) => { const v = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 /** Smooth noise that repeats every `per` steps. */
@@ -51,7 +51,7 @@ export function vista(sky: Sky): Uint8Array {
       for (let l = 0; l < 3; l++) d[k + l] = kind === 'arches' && l < 2 ? (y > t[l] || t[l] > VH ? 255 : 0) : Math.max(0, Math.min(255, (t[l] - y) * 255));
       if (kind === 'town') {
         const cx = Math.floor(x / 5), cy = Math.floor(y / 6);
-        for (let l = 1; l < 3; l++) if (y < t[l] - 7 && y > t[l] - 34 && x % 5 < 2 && y % 6 < 3 && h1(cx + cy * 57, l) > 0.72 && (l === 2 || y > t[2] + 1)) d[k + 3] = 255;
+        for (let l = 1; l < 3; l++) if (y < t[l] - 7 && y > t[l] - 30 && x % 5 < 2 && y % 6 < 3 && h1(cx + cy * 57, l) > 0.8 && (l === 2 || y > t[2] + 1)) d[k + 3] = 255;
       } else if (kind === 'sea') { if (Math.abs(t[1] - y) < 1 && y > t[2] || Math.abs(t[2] - y) < 1) d[k + 3] = 90; } else if (kind === 'cliffs') { const f = h1(Math.floor(x / 3), 5); if (f > 0.93 && Math.abs(y - t[1] + 2) < 2 && y > t[2]) d[k + 3] = 255; }
     }
   }

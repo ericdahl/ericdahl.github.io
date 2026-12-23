@@ -327,6 +327,7 @@ void main() {
   vec3 back = mix(low, top, smoothstep(0.05, 0.95, floor(g * 14.0 + h(floor(uv / px)) * 0.9) / 14.0));
   back += low * 0.16 * smoothstep(0.55, 0.8, n(uv * vec2(2.4, 9.0) + vec2(t * 0.03 + scroll.x * 3.8, 3.0)));
   if (stars > 0.5) { vec2 s = floor(uv / px) + floor(scroll * 200.0); back += vec3(0.8, 0.85, 1.0) * step(0.9985, h(s)) * (0.5 + 0.5 * sin(t * 2.0 + h(s.yx) * 40.0)) * uv.y; }
+  vec3 air = back;
   // Three cut-out layers, each hazier the further off it stands
   float asp = px.y / px.x;
   for (int i = 0; i < 3; i++) {
@@ -334,7 +335,8 @@ void main() {
     vec4 v = texture2D(vista, vec2(scroll.x * (1.0 + q * 0.35) + uv.x * asp * (0.2 + q * 0.03) + 0.31 * q, uv.y * 0.94 + 0.03));
     float on = i == 0 ? v.r : i == 1 ? v.g : v.b;
     vec3 tone = mix(low, top, 0.55 + q * 0.1) * (0.98 - q * 0.17);
-    tone = mix(tone, low, smoothstep(0.75 - q * 0.12, 0.1, uv.y) * 0.75);
+    if (stars > 0.5) tone *= 0.8 - q * 0.12;
+    tone = mix(tone, low, smoothstep(0.75 - q * 0.12, 0.1, uv.y) * (stars > 0.5 ? 0.5 : 0.75));
     back = mix(back, tone, on * 0.92);
     if (i > 0) back += (i == 1 ? 1.0 - v.b : v.b) * v.a * vec3(1.0, 0.68, 0.3) * (stars > 0.5 ? 0.9 : 0.45) * on;
   }
@@ -353,6 +355,8 @@ void main() {
     c = mix(c, c * vec3(0.2, 0.17, 0.26), ink * 0.85);
     if (haze.a > 0.5) c = mix(c, haze.rgb, 0.07 + 0.24 * smoothstep(0.35, 0.8, n(uv * vec2(3.0, 6.0) + vec2(t * 0.05, t * 0.01))));
   }
+  // The cut edge of the land sinks into the air below it
+  if (!sky) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; c = mix(c, air, clamp((-0.12 - wp.y) / 1.05, 0.0, 1.0) * 0.8); }
   if (!sky && mist > 0.0) { vec3 wp = (inv * vec4(uv * 2.0 - 1.0, d / far * 2.0 - 1.0, 1.0)).xyz; float k = n(wp.xz * 0.45 + vec2(t * 0.13, t * 0.06)) * 0.6 + n(wp.xz * 1.1 - vec2(t * 0.09, 0.0)) * 0.4; c = mix(c, mix(low, top, 0.25) * 1.05, clamp(mist * smoothstep(1.5, -0.2, wp.y - k * 0.9) * (0.35 + k), 0.0, 0.55)); }
   // A spell draws the light out of everything that is not burning
   c *= 1.0 - dim * 0.62 * (1.0 - smoothstep(0.75, 1.35, max(c.r, max(c.g, c.b))));
