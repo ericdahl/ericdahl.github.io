@@ -5,15 +5,15 @@ export type Flags = Record<string, number | string | undefined>;
 /** How much later than the Reed Age each age is, for growing trees. */
 const { grass, meadow, dirt, sand, mud, water, shallow, bed, cobble, flag, plank, snow, crop, brick, dark, rug, fall, moss } = M;
 
-export const PLACE_NAMES: Record<string, Record<EraId, string>> = {
-  town: { reed: 'Reedfoot', bell: 'Osselminster', mill: 'Osselby Mills', quiet: 'What is left of Osselby' },
+export const PLACE_NAMES: Record<string, Partial<Record<EraId, string>>> = {
+  town: { reed: 'Reedfoot', bell: 'Osselminster', mill: 'Osselby Mills', quiet: 'What is left of Osselby', sea: 'Osselmouth' },
   hill: { reed: 'The Ring of Nine', bell: 'The Abbey Hill', mill: 'Crake’s Mill', quiet: 'The Fallen Mill' },
   wood: { reed: 'The Deep Wood', bell: 'The Prior’s Coppice', mill: 'Stumpfield', quiet: 'The Standing Dead' },
   fen: { reed: 'The Wide Fen', bell: 'Eelmarsh', mill: 'The Flats', quiet: 'The Dust' },
   gorge: { reed: 'The Falls of Ossel', bell: 'Hermit’s Leap', mill: 'The Iron Weir', quiet: 'The Foot of the Weir' },
 };
-export const ERA_NAME: Record<EraId, string> = { reed: 'The Reed Age', bell: 'The Bell Age', mill: 'The Mill Age', quiet: 'The Quiet Age' };
-export const ERA_WHEN: Record<EraId, string> = { reed: 'two thousand years upstream', bell: 'eight hundred years upstream', mill: 'home', quiet: 'three hundred years downstream' };
+export const ERA_NAME: Record<EraId, string> = { reed: 'The Reed Age', bell: 'The Bell Age', mill: 'The Mill Age', quiet: 'The Quiet Age', sea: 'The Sea Age' };
+export const ERA_WHEN: Record<EraId, string> = { reed: 'two thousand years upstream', bell: 'eight hundred years upstream', mill: 'home', quiet: 'three hundred years downstream', sea: 'a thousand years downstream, and out' };
 
 const dry = (e: EraId, f: Flags) => e === 'quiet' && !f.dam;
 const wet = (e: EraId, f: Flags) => (dry(e, f) ? bed : water);
@@ -186,7 +186,6 @@ function wood(e: EraId, f: Flags): Place {
   p.raiseBlob(38, 8, 7, 5, 1).raiseBlob(8, 32, 7, 4, 1);
   p.exit(-1, 15, 1, 5, `${e}:town`, 44, 10, 1).exit(21, -1, 5, 1, `${e}:gorge`, 33, 35, 3);
   p.spot('glade', 23, 19, 3, 2, { mark: 'glade' });
-  const col: Record<EraId, number> = { reed: 0, bell: 2, mill: 2, quiet: 3 };
   if (e === 'reed') {
     if (t) p.prop('sapling', 24.5, 20.5, { k: t, b: [1, 1] });
     p.npc('keeper', 'reedman', 28, 22, 1, { name: 'Seed-keeper' });
@@ -216,7 +215,6 @@ function wood(e: EraId, f: Flags): Place {
     if (!g) p.foe('qw1', 'ashmoths', 'moth', 14, 13).foe('qw2', 'paper', 'paper', 32, 24).foe('qw3', 'stillfolk', 'stillman', 27, 8);
     p.scatter(g ? [['tree', { k: 'oak' }], ['fern'], ['tree', { k: 'birch' }], ['bush']] : [['tree'], ['tree'], ['tree'], ['rock'], ['stump']], 90, 0, 0, 46, 38, undefined, 1.35);
   }
-  void col;
   return p;
 }
 
@@ -518,6 +516,9 @@ const ROOMS: Record<string, (f: Flags) => Place> = {
   },
 };
 
+const names = new Map<string, string>();
+/** What a place is called, without painting it. */
+export function nameOf(id: string, f: Flags): string { let n = names.get(id); if (n === undefined) { n = build(id, f).name; names.set(id, n); } return n; }
 const OUT: Record<string, (e: EraId, f: Flags) => Place> = { town, hill, wood, fen, gorge };
 export const OUTDOORS = Object.keys(OUT);
 export const allPlaces = () => [...OUTDOORS.flatMap((k) => (['reed', 'bell', 'mill', 'quiet'] as EraId[]).map((e) => `${e}:${k}`)), ...Object.keys(ROOMS)];

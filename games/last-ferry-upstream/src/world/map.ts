@@ -6,8 +6,9 @@ import type { Dir } from '../art/people';
 export const T = 16;
 export const M = { void: 0, grass: 1, meadow: 2, dirt: 3, sand: 4, mud: 5, water: 6, shallow: 7, bed: 8, cobble: 9, flag: 10, plank: 11, snow: 12, crop: 13, brick: 14, dark: 15, stair: 16, rail: 17, grate: 18, rug: 19, fall: 20, moss: 21 } as const;
 export type Mat = (typeof M)[keyof typeof M];
-export type EraId = 'reed' | 'bell' | 'mill' | 'quiet';
-export const ERAS: EraId[] = ['reed', 'bell', 'mill', 'quiet'];
+export type EraId = 'reed' | 'bell' | 'mill' | 'quiet' | 'sea';
+/** The four ages of the valley. The fifth, where the river ends, is a place of its own (sea.ts). */
+export const ERAS: Exclude<EraId, 'sea'>[] = ['reed', 'bell', 'mill', 'quiet'];
 
 export interface PropAt { kind: string; x: number; y: number; o: Record<string, unknown>; id?: string }
 export interface Exit { x: number; y: number; w: number; h: number; to: string; tx: number; ty: number; dir: Dir; id?: string }
@@ -15,7 +16,7 @@ export interface Npc { id: string; who: Who; x: number; y: number; dir: Dir; wan
 export interface FoeAt { id: string; group: string; x: number; y: number; look: string; boss?: boolean }
 export interface Spot { id: string; x: number; y: number; w: number; h: number; auto?: boolean; mark?: string }
 export interface Light { x: number; y: number; r: number; c: string; flick?: boolean }
-export interface Mood { mul: string; fog?: string; fogA?: number; air?: 'motes' | 'leaves' | 'soot' | 'ash' | 'rain' | 'embers' | 'none'; clouds?: number; sat?: number }
+export interface Mood { mul: string; fog?: string; fogA?: number; air?: 'motes' | 'leaves' | 'soot' | 'ash' | 'rain' | 'embers' | 'spray' | 'none'; clouds?: number; sat?: number }
 
 export class Place {
   mat: Uint8Array; hgt: Uint8Array; solid: Uint8Array;

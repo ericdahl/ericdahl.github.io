@@ -2,10 +2,13 @@
 import { ctxOf, makeCanvas, noise } from '../art/px';
 import { paintGround } from '../art/ground';
 import { prop, type Sprite } from '../art/props';
+import { puff } from '../art/tiny';
 import { M, T, type Place } from '../world/map';
 
 export interface Actor { x: number; y: number; img: HTMLCanvasElement; ox: number; oy: number; lift?: number; alpha?: number; shadow?: number }
 const FLAT = new Set(['bunting', 'skylight']);
+/** How far the top of a thing leans in the wind, in pixels. */
+const LEAN: Record<string, number> = { tree: 1.5, greattree: 1.8, pine: 1.3, sapling: 0.8, sail: 1 };
 const NOSHADOW = new Set(['bunting', 'skylight', 'ferry', 'reedboat', 'barge', 'letters', 'railing']);
 let glowTex: HTMLCanvasElement | null = null;
 function glow() {
@@ -31,6 +34,7 @@ export class View {
   ground: HTMLCanvasElement;
   things: { s: Sprite; x: number; y: number; id?: string; kind: string; sway: number }[];
   private glints: number[] = [];
+  private stacks: { x: number; y: number; k: number; soot: boolean }[] = [];
   private lightBuf: HTMLCanvasElement | null = null;
   constructor(public p: Place) {
     this.ground = paintGround(p);
@@ -39,12 +43,19 @@ export class View {
     g.imageSmoothingEnabled = false;
     for (const t of this.things) if (!NOSHADOW.has(t.kind)) { const [rx, ry] = t.s.sh ?? [t.s.c.width * 0.46, 7]; g.drawImage(shadow(), t.x - rx + 3, t.y - ry, rx * 2 + 4, ry * 2); }
     this.things.sort((a, b) => a.y - b.y);
+    // smoke, where somebody is home
+    for (const q of p.props) {
+      const o = q.o, x = Math.round(q.x * T), y = Math.round(q.y * T), n = (k: string, d: number) => (typeof o[k] === 'number' ? o[k] as number : d);
+      if (q.kind === 'house' && o.chimney && o.lit && !o.ruin) { const W = n('w', 4) * 16; this.stacks.push({ x: x + (n('chimney', 1) > 0 ? W / 2 - 14 : 14 - W / 2), y: y - n('stilt', 0) - n('wh', 26) - n('rh', 30) - 11, k: 1, soot: p.theme === 'mill' }); }
+      else if (q.kind === 'mill' && !o.ruin && !o.open) for (const c of [-97, -55]) this.stacks.push({ x: x + c, y: y - 194, k: 2.6, soot: true });
+      else if (q.kind === 'fire' && !o.out) this.stacks.push({ x, y: y - 16, k: 0.6, soot: false });
+    }
     for (let i = 0; i < p.w * p.h; i++) if (p.mat[i] === M.water || p.mat[i] === M.shallow || p.mat[i] === M.fall) this.glints.push(i);
   }
   /** Swap one thing's picture (a chest that opens). */
   redo(id: string, kind: string, o: Record<string, unknown>) { for (const t of this.things) if (t.id === id) t.s = prop(kind, o, this.p.theme); }
 
-  draw(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number, t: number, actors: Actor[] = [], light = true) {
+  draw(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number, t: number, actors: Actor[] = [], light = true, under?: () => void) {
     cx = Math.round(cx); cy = Math.round(cy);
     g.imageSmoothingEnabled = false;
     g.fillStyle = this.p.indoor ? '#120e1c' : '#1a1426'; g.fillRect(0, 0, w, h);
@@ -59,12 +70,13 @@ export class View {
       const ph = noise(i, 3) * 9, a = (t * 0.55 + ph) % 3;
       if (a < 1) { g.fillStyle = `rgba(235,250,255,${0.42 * Math.sin(a * Math.PI)})`; const ox = Math.floor(noise(i, 9) * 9), oy = Math.floor(noise(i, 5) * 11 + a * 5); g.fillRect(x + ox, y + oy, 5, 1); g.fillRect(x + ox + 2, y + oy + 1, 5, 1); }
     }
+    under?.();
     // everything that stands up, from the back forward
     const list: { y: number; f: () => void }[] = [];
     for (const q of this.things) {
       const x = q.x - q.s.ox - cx, y = q.y - q.s.oy - cy;
       if (x > w || y > h || x + q.s.c.width < 0 || y + q.s.c.height < 0) continue;
-      list.push({ y: q.y + (FLAT.has(q.kind) ? 40 : 0), f: () => { const s = q.sway ? Math.round(Math.sin(t * 1.6 + q.x * 0.3) * 0.6) : 0; g.drawImage(q.s.c, x + s, y + (q.id === 'ferry' ? Math.round(Math.sin(t * 1.3) * 1) : 0)); } });
+      list.push({ y: q.y + (FLAT.has(q.kind) ? 40 : 0), f: () => { const lean = LEAN[q.kind]; if (lean) { this.leaning(g, q.s.c, x, y, Math.sin(t * 1.05 + q.x * 0.021 + q.y * 0.013) * lean * (0.65 + 0.35 * Math.sin(t * 0.31 + q.x * 0.008))); return; } const s = q.sway ? Math.round(Math.sin(t * 1.6 + q.x * 0.3) * 0.6) : 0; g.drawImage(q.s.c, x + s, y + (q.id === 'ferry' ? Math.round(Math.sin(t * 1.3) * 1) : 0)); } });
     }
     for (const a of actors) {
       const x = Math.round(a.x - a.ox - cx), y = Math.round(a.y - a.oy - cy);
@@ -73,7 +85,14 @@ export class View {
     }
     list.sort((a, b) => a.y - b.y);
     for (const q of list) q.f();
+    for (const s of this.stacks) { const X = s.x - cx, Y = s.y - cy; if (X < -90 || X > w + 90 || Y < -20 || Y > h + 130) continue; const n = s.k > 2 ? 9 : 6; for (let i = 0; i < n; i++) { const a = (t * 0.16 + i / n + noise(s.x, i) * 0.06) % 1, r = Math.round((1.8 + a * 5) * Math.min(s.k, 2)); g.globalAlpha = Math.sin(Math.min(1, a * 5) * 1.57) * (1 - a) * (s.soot ? 0.9 : 0.85); g.drawImage(puff(r, s.soot ? '#3a3444' : '#e6e2e6'), Math.round(X + a * a * 34 * s.k + Math.sin(t * 0.8 + i * 2 + s.x) * 2 * a - r), Math.round(Y - a * 40 * Math.min(1.8, s.k) - r)); } g.globalAlpha = 1; }
     if (light) this.light(g, cx, cy, w, h, t);
+  }
+  /** Draw something with its feet still and its head in the wind. */
+  private leaning(g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, s: number) {
+    const w = c.width, h = c.height, a = Math.floor(h * 0.3), b = Math.floor(h * 0.56), d = Math.floor(h * 0.74), s1 = Math.round(s), s2 = Math.round(s * 0.6), s3 = Math.round(s * 0.3);
+    if (!s1) { g.drawImage(c, x, y); return; }
+    g.drawImage(c, 0, 0, w, a, x + s1, y, w, a); g.drawImage(c, 0, a, w, b - a, x + s2, y + a, w, b - a); g.drawImage(c, 0, b, w, d - b, x + s3, y + b, w, d - b); g.drawImage(c, 0, d, w, h - d, x, y + d, w, h - d);
   }
   light(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number, t: number) {
     const m = this.p.mood;

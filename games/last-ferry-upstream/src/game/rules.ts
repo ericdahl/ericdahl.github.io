@@ -5,7 +5,7 @@ export type Status = 'burn' | 'cut' | 'soft' | 'might' | 'stout' | 'mirror' | 'h
 export type Target = 'foe' | 'foes' | 'ally' | 'allies' | 'self' | 'rand' | 'fallen';
 export interface Act {
   id: string; name: string; txt: string; el: El; kind: 'hit' | 'magic' | 'heal' | 'aid'; tgt: Target; pw: number;
-  cost?: number; lv?: number; n?: number; /** time to recover, 100 is ordinary */ rest?: number; push?: number; pull?: number; st?: [Status, number]; fx: string; breath?: number; rewind?: boolean; cure?: boolean; raise?: number; with?: HeroId;
+  cost?: number; lv?: number; n?: number; /** time to recover, 100 is ordinary */ rest?: number; push?: number; pull?: number; st?: [Status, number]; fx: string; breath?: number; /** what it throws into the river of turns */ cast?: DriftId[]; rewind?: boolean; cure?: boolean; raise?: number; with?: HeroId;
 }
 const A = (id: string, name: string, el: El, kind: Act['kind'], tgt: Target, pw: number, fx: string, txt: string, o: Partial<Act> = {}): Act => ({ id, name, el, kind, tgt, pw, fx, txt, ...o });
 
@@ -99,7 +99,18 @@ export function stats(id: HeroId, lv: number, w: Worn): Stats {
 export const xpFor = (lv: number) => Math.round(16 * lv + 4.6 * lv * lv);
 export const known = (id: HeroId, lv: number) => SKILLS[id].filter((s) => (s.lv ?? 1) <= lv);
 
-export interface Item { id: string; name: string; txt: string; price: number; tgt: Target; heal?: number; breath?: number; raise?: number; cure?: boolean; key?: boolean; field?: boolean }
+/** Things that come down the river of turns. Whoever lands next after one gets it, friend or foe. */
+export type DriftId = 'cider' | 'lantern' | 'bottle' | 'weed' | 'log';
+export const DRIFTS: Record<DriftId, { name: string; txt: string; good: boolean; often: number }> = {
+  cider: { name: 'Cider', txt: 'A barrel of cider. Heals a good quarter.', good: true, often: 3 },
+  lantern: { name: 'Lantern', txt: 'A lantern, still lit. The next blow is a third harder.', good: true, often: 3 },
+  bottle: { name: 'Bottle', txt: 'A letter in a bottle. Ten breath for a friend. Foes take it badly, and drop their guard.', good: true, often: 3 },
+  weed: { name: 'Weed', txt: 'A great wet armful of weed. Guard down.', good: false, often: 2 },
+  log: { name: 'Log', txt: 'A log. Whoever meets it is knocked back upstream.', good: false, often: 3 },
+};
+/** Throwing something at somebody. */
+export interface Throw { n: number; el: El; st?: [Status, number]; push?: number }
+export interface Item { id: string; name: string; txt: string; price: number; tgt: Target; heal?: number; breath?: number; raise?: number; cure?: boolean; key?: boolean; field?: boolean; hurl?: Throw; might?: boolean }
 const I = (id: string, name: string, txt: string, price: number, tgt: Target, o: Partial<Item> = {}): Item => ({ id, name, txt, price, tgt, field: true, ...o });
 export const ITEMS: Record<string, Item> = Object.fromEntries([
   I('bread', 'Bread and dripping', 'Heals 60.', 8, 'ally', { heal: 60 }), I('pie', 'Eel pie', 'Heals 180.', 26, 'ally', { heal: 180 }), I('apple', 'Osselby apple', 'Heals 140 and gives 6 breath.', 30, 'ally', { heal: 140, breath: 6 }),
@@ -115,7 +126,7 @@ export const ITEMS: Record<string, Item> = Object.fromEntries([
 ].map((i) => [i.id, i]));
 
 // ---- what you meet ---------------------------------------------------------
-export interface Move { name: string; pw: number; el?: El; kind?: 'hit' | 'magic' | 'heal' | 'aid'; tgt?: Target; st?: [Status, number]; push?: number; w?: number; wind?: number; n?: number; fx?: string; say?: string; below?: number; every?: number; summon?: string }
+export interface Move { name: string; pw: number; el?: El; kind?: 'hit' | 'magic' | 'heal' | 'aid'; tgt?: Target; st?: [Status, number]; push?: number; w?: number; wind?: number; n?: number; fx?: string; say?: string; below?: number; every?: number; cast?: DriftId[] }
 export interface FoeDef { name: string; look: string; lv: number; hp: number; pow: number; wit: number; grd: number; spd: number; weak?: El; firm?: El; xp: number; coin: number; drop?: [string, number]; moves: Move[]; boss?: boolean; dim?: string; note?: string }
 const F = (name: string, look: string, lv: number, k: { hp?: number; pow?: number; wit?: number; grd?: number; spd?: number; weak?: El; firm?: El; xp?: number; coin?: number; drop?: [string, number]; boss?: boolean; dim?: string; note?: string }, ...moves: Move[]): FoeDef => ({
   name, look, lv, hp: Math.round((26 + lv * 13 + lv * lv * 1.9) * (k.hp ?? 1)), pow: (9 + lv * 3.5 + lv * lv * 0.085) * (k.pow ?? 1), wit: (9 + lv * 3.5 + lv * lv * 0.085) * (k.wit ?? 1), grd: (4 + lv * 1.9) * (k.grd ?? 1), spd: 10 * (k.spd ?? 1), weak: k.weak, firm: k.firm,

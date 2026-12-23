@@ -207,8 +207,8 @@ export const stilled = (p: Person, dir: Dir, pose: Pose = {}, s = 1) => grey(per
 
 // ---- portraits -------------------------------------------------------------
 export type Mood = 'calm' | 'glad' | 'sad' | 'cross' | 'awed' | 'shut';
-/** Head and shoulders, 64 by 64. */
-export function portrait(p: Person, mood: Mood = 'calm'): Art {
+/** Head and shoulders, 64 by 64. `f` is 1 with the mouth open, 2 with the eyes shut. */
+export function portrait(p: Person, mood: Mood = 'calm', f = 0): Art {
   const a = new Art(64, 64, 32, 64, 1), b = p.build ?? 1;
   const skin = ramp(p.skin, 6), hair = ramp(p.hair, 6), top = ramp(p.top, 6), trim = ramp(p.trim ?? p.top, 6);
   const st = p.style, tex = (x: number, y: number) => (hash(Math.floor(x * 0.55 + Math.sin(y * 0.12) * 2), 1, 5) - 0.5) * 0.28;
@@ -237,7 +237,7 @@ export function portrait(p: Person, mood: Mood = 'calm'): Art {
   for (const k of [-1, 1]) {
     const ex = k * 6.6, ey = cy + 4;
     a.ell(k * 9, cy + 10, 3.6, 2, [mix(skin[3]!, [232, 92, 84], 0.42)], { line: false, alpha: 0.4 });
-    if (mood === 'shut' || (mood === 'glad' && shut)) {
+    if (f === 2 || mood === 'shut' || (mood === 'glad' && shut)) {
       for (let i = -3; i <= 3; i++) a.dot(ex + i, ey + (mood === 'glad' ? Math.abs(i) * 0.6 - 1 : -Math.abs(i) * 0.5 + 1.2), dk, 1, 2);
     } else {
       const h = mood === 'awed' ? 4.2 : mood === 'cross' ? 2.7 : 3.4;
@@ -254,7 +254,8 @@ export function portrait(p: Person, mood: Mood = 'calm'): Art {
   const mc = mix(skin[1]!, [130, 40, 50], 0.5);
   if (p.beard === 'full') a.poly([[-15, cy + 4], [-12, cy + 9], [-6, cy + 11], [0, cy + 10], [6, cy + 11], [12, cy + 9], [15, cy + 4], [13, cy + 18], [6, cy + 28], [0, cy + 31], [-6, cy + 28], [-13, cy + 18]], hair, { tex, lift: 0.04 });
   if (p.beard === 'short') a.poly([[-14.6, cy + 5], [-10, cy + 11], [-5, cy + 12], [5, cy + 12], [10, cy + 11], [14.6, cy + 5], [11, cy + 16], [4, cy + 20], [-4, cy + 20], [-11, cy + 16]], hair, { tex });
-  for (let i = -4; i <= 4; i++) {
+  if (f === 1) { a.ell(0, cy + 14.6, mood === 'glad' ? 4.2 : 3, 2.7, [mix(mc, dk, 0.55)], { line: false }); a.ell(0, cy + 16, 1.9, 1, [mix(mc, [230, 110, 110], 0.6)], { line: false }); }
+  else for (let i = -4; i <= 4; i++) {
     const c = mood === 'glad' ? -Math.abs(i) * 0.45 + 1 : mood === 'sad' || mood === 'cross' ? Math.abs(i) * 0.35 - 0.4 : mood === 'awed' ? 0 : -Math.abs(i) * 0.2 + 0.3;
     if (mood === 'awed' && Math.abs(i) > 2) continue;
     a.dot(i, cy + 14 + c, mc, 1, mood === 'awed' ? 3 : mood === 'glad' && Math.abs(i) < 3 ? 2 : 1);

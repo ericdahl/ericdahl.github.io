@@ -54,7 +54,7 @@ export class Menu implements Scene {
   ui(p: Pen) {
     const { W, H } = p, st = this.st, tw = (W - 16) / TABS.length; p.box(0, 0, W, H + 1, '#050a14', 0.72);
     TABS.forEach((t, i) => { p.panel(8 + i * tw, 4, tw - 3, 20, { a: i === this.tab ? 1 : 0.7, col: i === this.tab ? '#2c6a6c' : undefined }); p.text(t, 8 + i * tw + tw / 2, 17.5, { size: 10, bold: i === this.tab, align: 'center', col: i === this.tab ? GOLD : DIM }); });
-    const y0 = 28, h = H - y0 - 24; p.panel(8, y0, W - 16, h); p.text(this.goal, 12, H - 9, { size: 9, col: '#d6e2d8' }); p.panel(W - 72, H - 21, 64, 17, { a: 0.8 }); p.text('Close', W - 40, H - 9.5, { size: 9, align: 'center', col: DIM });
+    const y0 = 28, h = H - y0 - 24; p.panel(8, y0, W - 16, h); { const L = p.wrap(this.goal, W - 92, 9); L.slice(0, 2).forEach((l, i) => p.text(l, 12, H - 9 - (L.length > 1 ? 5 : 0) + i * 9.6, { size: L.length > 1 ? 8 : 9, col: '#d6e2d8' })); } p.panel(W - 72, H - 21, 64, 17, { a: 0.8 }); p.text('Close', W - 40, H - 9.5, { size: 9, align: 'center', col: DIM });
     if (this.tab === 0) {
       st.party.forEach((id, i) => { const y = y0 + 6 + i * 50; if (y + 46 > y0 + h + 6) return; if (i === this.who) p.box(12, y - 1, 84, 47, '#7fe0d0', 0.18); p.box(14, y, 44, 45, '#0a1722'); p.g.save(); p.g.beginPath(); p.g.rect(14, y, 44, 45); p.g.clip(); p.img(face(id), 11, y - 2, 0.78); p.g.restore(); const s = statOf(st, id); p.text(NAMES[id], 62, y + 11, { size: 9, bold: true, col: i === this.who ? GOLD : INK }); p.bar(62, y + 18, 32, 4, st.heroes[id].hp / s.hp, '#58c878'); p.bar(62, y + 27, 32, 3, st.heroes[id].br / s.br, '#5fa8f0'); });
       const s = statOf(st, this.id), x = 108, y = y0 + 8, hr = st.heroes[this.id]; p.text(NAMES[this.id], x, y + 10, { size: 15, bold: true, col: GOLD }); p.text(`Level ${st.lv}`, x + 90, y + 9, { size: 10 }); p.text(`${st.xp} of ${xpFor(st.lv)} to the next`, W - 20, y + 9, { size: 9, align: 'right', col: DIM });
@@ -75,9 +75,9 @@ export class Menu implements Scene {
     if (!ds.length) { p.text('Nothing changed yet. Give it time.', 20, y0 + 40, { size: 11, col: DIM }); return; }
     const rows = Math.max(1, Math.floor((h - 26) / 42));
     ds.slice(this.scroll, this.scroll + rows).forEach((d, r) => {
-      const y = y0 + 26 + r * 42, i0 = ERAS.indexOf(d.era), last = Math.max(...d.eff.map((e) => ERAS.indexOf(e.era))); const g = p.g; g.strokeStyle = '#4fa8b8'; g.lineWidth = 2; g.beginPath(); for (let x = 18 + i0 * cw; x < 18 + (last + 1) * cw - 16; x += 4) g.lineTo(x, y + 2 + Math.sin(x * 0.12 - p.t * 3) * 1.4); g.stroke();
+      const y = y0 + 26 + r * 42, col = (e: string) => (ERAS as string[]).indexOf(e), i0 = col(d.era), last = Math.max(...d.eff.map((e) => col(e.era))); const g = p.g; g.strokeStyle = '#4fa8b8'; g.lineWidth = 2; g.beginPath(); for (let x = 18 + i0 * cw; x < 18 + (last + 1) * cw - 16; x += 4) g.lineTo(x, y + 2 + Math.sin(x * 0.12 - p.t * 3) * 1.4); g.stroke();
       p.para(d.id === 'tree' ? `You planted ${TREES[String(f.tree)]!.name.toLowerCase()}.` : d.line, 18 + i0 * cw, y + 13, cw - 8, { size: 8.5, col: TEAL }, 1.15);
-      const seen = new Set([d.era]); for (const e of d.eff) { if (seen.has(e.era)) continue; seen.add(e.era); p.para(effText(d, e, f), 18 + ERAS.indexOf(e.era) * cw, y + 13, cw - 8, { size: 8.5 }, 1.15); }
+      const seen = new Set([d.era]); for (const e of d.eff) { if (seen.has(e.era)) continue; seen.add(e.era); p.para(effText(d, e, f), 18 + col(e.era) * cw, y + 13, cw - 8, { size: 8.5 }, 1.15); }
     });
     if (ds.length > rows) p.text('▲▼', W - 20, y0 + 15, { size: 9, align: 'right', col: DIM });
   }

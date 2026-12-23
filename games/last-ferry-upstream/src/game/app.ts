@@ -23,7 +23,7 @@ export class Input {
 }
 
 export interface Scene { update(dt: number): void; draw(g: CanvasRenderingContext2D, W: number, H: number): void; ui?(u: Pen): void; /** Draw what is underneath too. */ over?: boolean }
-export interface Sounds { play(name: string, k?: number): void; music(name: string, fade?: number): void; hush(s: number): void }
+export interface Sounds { play(name: string, k?: number): void; music(name: string, fade?: number): void; hush(s: number): void; /** The sound of the place itself. */ air?(name: string): void; /** How close the river is, 0 to 1. */ near?(k: number): void }
 export const SILENT: Sounds = { play() {}, music() {}, hush() {} };
 
 export const INK = '#eef0e2', DIM = '#a9bdb8', GOLD = '#f2c66a', TEAL = '#7fe0d0', RED = '#ff8a70', DARK = '#0d1a26';
@@ -94,7 +94,7 @@ export class List {
 
 export class App {
   W = 480; H = 270; S = 2; low: HTMLCanvasElement; lg: CanvasRenderingContext2D; sg: CanvasRenderingContext2D;
-  inp = new Input(); scenes: Scene[] = []; t = 0; snd: Sounds = SILENT; dark = 0; private darkTo = 0; private darkRate = 0; darkCol = '#0a0814'; shake = 0; hurry = false;
+  inp = new Input(); scenes: Scene[] = []; t = 0; snd: Sounds = SILENT; dark = 0; private darkTo = 0; private darkRate = 0; darkCol = '#0a0814'; private wave = false; shake = 0; hurry = false;
   private waits: { at?: number; f?: () => boolean; r: () => void }[] = [];
   constructor(public screen: HTMLCanvasElement) { this.sg = ctxOf(screen); this.low = makeCanvas(this.W, this.H); this.lg = ctxOf(this.low); }
   resize(pw: number, ph: number) {
@@ -109,7 +109,7 @@ export class App {
   wait(s: number) { return new Promise<void>((r) => this.waits.push({ at: this.t + s, r })); }
   until(f: () => boolean) { return new Promise<void>((r) => this.waits.push({ f, r })); }
   /** Fade the picture out (1) or in (0). */
-  fade(to: number, s = 0.4, col = '#0a0814') { this.darkCol = col; this.darkTo = to; this.darkRate = 1 / Math.max(0.01, s); return this.until(() => this.dark === to); }
+  fade(to: number, s = 0.4, col = '#0a0814', wave = false) { this.wave = wave; this.darkCol = col; this.darkTo = to; this.darkRate = 1 / Math.max(0.01, s); return this.until(() => this.dark === to); }
   update(dt: number) {
     this.t += dt;
     const d = this.darkRate * dt; this.dark = this.dark < this.darkTo ? Math.min(this.darkTo, this.dark + d) : Math.max(this.darkTo, this.dark - d);
@@ -129,6 +129,8 @@ export class App {
     s.setTransform(k, 0, 0, k, 0, 0);
     const p = new Pen(s, W, H, this.inp, this.t);
     for (let j = i; j < this.scenes.length; j++) this.scenes[j]!.ui?.(p);
-    if (this.dark > 0) { s.globalAlpha = this.dark; s.fillStyle = this.darkCol; s.fillRect(0, 0, W, H + 1); s.globalAlpha = 1; }
+    if (this.dark > 0 && this.wave && this.dark < 1) { // going somewhere: the river comes across, and goes on
+      s.fillStyle = this.darkCol; const front = this.dark * (W + 70), out = this.darkTo < this.dark; for (let y = 0; y < H + 1; y += 3) { const e = Math.max(0, Math.min(W, front - 35 + Math.sin(y * 0.09 + this.t * 5) * 14 + Math.sin(y * 0.31) * 6)); if (out) s.fillRect(W - e, y, e, 3.2); else s.fillRect(0, y, e, 3.2); s.globalAlpha = 0.5; s.fillRect(out ? W - e - 5 : e, y, 5, 3.2); s.globalAlpha = 1; }
+    } else if (this.dark > 0) { s.globalAlpha = this.dark; s.fillStyle = this.darkCol; s.fillRect(0, 0, W, H + 1); s.globalAlpha = 1; }
   }
 }

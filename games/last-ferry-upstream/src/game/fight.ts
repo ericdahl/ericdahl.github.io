@@ -1,7 +1,7 @@
 // A battle as pure rules. No drawing: it hands back what happened, in order.
 // Everybody floats down a river towards "now". Whoever gets there first acts, then goes back upstream.
 import { rng } from '../art/px';
-import { BRACE, DIFFS, FOES, ITEMS, JOINED, STRIKE, WHOLE, joinedKey, known, roadLevel, stats, type Act, type El, type FoeDef, type HeroId, type Move, type Status, type Stats, type Worn } from './rules';
+import { BRACE, DIFFS, DRIFTS, FOES, ITEMS, JOINED, STRIKE, WHOLE, joinedKey, known, roadLevel, stats, type Act, type DriftId, type El, type FoeDef, type HeroId, type Move, type Status, type Stats, type Worn } from './rules';
 
 export interface Unit {
   key: string; name: string; side: 0 | 1; hero?: HeroId; def?: FoeDef; hp: number; br: number; s: Stats;
@@ -11,11 +11,15 @@ export type Ev =
   | { k: 'act'; who: Unit; name: string; fx: string; tg: Unit[]; pair?: Unit; el: El; kind: Act['kind'] }
   | { k: 'hit'; who: Unit; n: number; weak?: boolean; firm?: boolean; by: Unit; back?: boolean }
   | { k: 'heal'; who: Unit; n: number } | { k: 'breath'; who: Unit; n: number } | { k: 'st'; who: Unit; st: Status } | { k: 'push'; who: Unit; n: number }
+  | { k: 'drift'; who: Unit; id: DriftId; n: number } | { k: 'adrift'; id: DriftId }
   | { k: 'down'; who: Unit } | { k: 'up'; who: Unit } | { k: 'say'; t: string } | { k: 'wind'; who: Unit; name: string } | { k: 'broke'; who: Unit } | { k: 'dot'; who: Unit; n: number; st: Status } | { k: 'skip'; who: Unit } | { k: 'miss'; who: Unit };
+/** Something floating down between the turns. */
+export interface Drift { id: DriftId; t: number; key: number }
 export interface HeroIn { id: HeroId; hp: number; br: number; worn: Worn }
 
 export class Fight {
   units: Unit[] = []; over: '' | 'won' | 'lost' = ''; rnd: () => number; river = false; round = 0;
+  /** Whether things float down at all: not in the first lesson. */ flow = true; drift: Drift[] = []; private got: Drift[] = []; private nth = 0;
   constructor(party: HeroIn[], foes: string[], public lv: number, public diff: number, seed: number) {
     this.rnd = rng(seed);
     party.forEach((h) => { const s = stats(h.id, lv, h.worn); this.units.push({ key: h.id, name: h.id[0]!.toUpperCase() + h.id.slice(1), side: 0, hero: h.id, hp: Math.min(h.hp, s.hp), br: Math.min(h.br, s.br), s, t: 0, st: {}, turns: 0, pushed: 0, lastHp: Math.min(h.hp, s.hp) }); });
@@ -35,6 +39,7 @@ export class Fight {
   next(): Unit {
     const u = this.order()[0]!, d = u.t;
     for (const q of this.live()) q.t = Math.max(0, q.t - d);
+    this.got = this.drift.filter((q) => q.t <= d); this.drift = this.drift.filter((q) => q.t > d); for (const q of this.drift) q.t -= d;
     return u;
   }
   /** Who could act together with this hero right now. */
@@ -46,15 +51,29 @@ export class Fight {
   }
   canRiver() { const h = this.live(0); return !this.river && this.units.filter((u) => !u.side).length === 4 && h.length === 4 && h.every((u) => u.hp < u.s.hp * 0.6 || u.turns >= 4); }
 
+  /** Put something in the water, `t` away from the landing. */
+  toss(id: DriftId, t: number) { const q = { id, t, key: this.nth++ }; this.drift.push(q); return q; }
+  private spawn(ev: Ev[]) {
+    if (!this.flow || this.round < 3 || this.drift.length > 1 || this.rnd() > 0.3) return; const all = Object.entries(DRIFTS) as [DriftId, { often: number }][]; let r = this.rnd() * all.reduce((s, [, d]) => s + d.often, 0), id: DriftId = 'log'; for (const [k, d] of all) { r -= d.often; if (r <= 0) { id = k; break; } }
+    this.toss(id, 125 + this.rnd() * 45); ev.push({ k: 'adrift', id });
+  }
+  /** Whoever has just landed picks up what landed before them. Returns true if it knocks them back. */
+  private land(u: Unit, ev: Ev[]): boolean {
+    let back = false; for (const q of this.got) {
+      let n = 0; if (q.id === 'cider') { n = Math.min(u.s.hp - u.hp, Math.round(u.s.hp * (u.def?.boss ? 0.04 : 0.28))); u.hp += n; } else if (q.id === 'lantern') u.st.might = Math.max(u.st.might ?? 0, 1); else if (q.id === 'bottle') { if (u.side) u.st.soft = 2; else { n = Math.min(10, u.s.br - u.br); u.br += n; } } else if (q.id === 'weed') u.st.soft = 2; else back = true;
+      ev.push({ k: 'drift', who: u, id: q.id, n });
+    } this.got = []; return back;
+  }
   /** Things that happen as a turn begins. Returns false when the turn is lost. */
   begin(u: Unit, ev: Ev[]): boolean {
     u.turns++; this.round++;
-    delete u.st.stout;
+    delete u.st.stout; const back = this.land(u, ev); this.spawn(ev);
     for (const k of ['burn', 'cut'] as const) if (u.st[k]) {
       const n = Math.max(1, Math.round(u.s.hp * (u.def?.boss ? 0.012 : 0.05))); u.st[k]!--; if (!u.st[k]) delete u.st[k];
       u.hp = Math.max(0, u.hp - n); ev.push({ k: 'dot', who: u, n, st: k }); if (!u.hp) { this.fall(u, ev); return false; }
     }
     if (u.st.held) { delete u.st.held; ev.push({ k: 'skip', who: u }); u.t = this.span(u, 60); return false; }
+    if (back) { if (u.wind) { u.wind = undefined; u.pushed = 0; ev.push({ k: 'broke', who: u }); } u.t = this.span(u, 60); return false; }
     return true;
   }
   end(u: Unit, rest = 100) {
@@ -116,13 +135,16 @@ export class Fight {
     }
     if (a.rewind) for (const f of this.units) if (!f.side && f.hp <= 0 && f.lastHp > 0) { f.hp = Math.round(f.lastHp * 0.5); f.t = this.span(f, 80); ev.push({ k: 'up', who: f }); }
     if (a.breath && a.tgt !== 'allies') u.br = Math.min(u.s.br, u.br + a.breath);
+    if (a.cast) a.cast.forEach((id, i) => { this.toss(id, 30 + i * 32 + this.rnd() * 20); ev.push({ k: 'adrift', id }); });
     if (a.id === 'river') this.river = true;
     this.end(u, (a.rest ?? 100) * (pair ? 1.1 : 1)); if (pair) { pair.turns++; delete pair.st.stout; this.end(pair, 110); }
     return ev;
   }
   use(u: Unit, id: string, pick?: Unit): Ev[] {
-    const it = ITEMS[id]!, tg = it.tgt === 'allies' ? this.live(0) : pick ? [pick] : [u], ev: Ev[] = [{ k: 'act', who: u, name: it.name, fx: 'item', tg, el: 'plain', kind: 'aid' }];
+    const it = ITEMS[id]!, tg = it.tgt === 'allies' ? this.live(0) : it.tgt === 'foes' ? this.live(1) : pick ? [pick] : [u], ev: Ev[] = [{ k: 'act', who: u, name: it.name, fx: 'item', tg, el: 'plain', kind: 'aid' }];
+    if (it.hurl) { const h = it.hurl; ev[0] = { k: 'act', who: u, name: it.name, fx: 'hurl', tg, el: h.el, kind: 'hit' }; for (const t of tg) this.blow(u, t, h, ev); this.end(u, 80); return ev; }
     for (const t of tg) {
+      if (it.might && t.hp > 0) { t.st.might = 3; ev.push({ k: 'st', who: t, st: 'might' }); }
       if (it.raise && t.hp <= 0) { t.hp = Math.round(t.s.hp * it.raise); t.t = this.span(t, 70); ev.push({ k: 'up', who: t }); }
       if (it.heal && t.hp > 0) { const n = Math.min(it.heal, t.s.hp - t.hp); t.hp += n; ev.push({ k: 'heal', who: t, n }); }
       if (it.breath) { const n = Math.min(it.breath, t.s.br - t.br); t.br += n; ev.push({ k: 'breath', who: t, n }); }
@@ -130,6 +152,11 @@ export class Fight {
     }
     this.end(u, 80);
     return ev;
+  }
+  /** Something thrown: its own weight is all that counts. */
+  private blow(u: Unit, t: Unit, h: { n: number; el: El; st?: [Status, number]; push?: number }, ev: Ev[]) {
+    const weak = t.def?.weak === h.el, firm = t.def?.firm === h.el, n = Math.max(1, Math.round(h.n * (weak ? 1.45 : firm ? 0.55 : 1) * DIFFS[this.diff]!.out * (0.95 + this.rnd() * 0.1))); t.hp = Math.max(0, t.hp - n); ev.push({ k: 'hit', who: t, n, weak, firm, by: u }); if (!t.hp) { this.fall(t, ev); return; }
+    if (h.push || weak) this.push(t, (h.push ?? 0) + (weak ? 14 : 0), ev); if (h.st) { t.st[h.st[0]] = h.st[1]; ev.push({ k: 'st', who: t, st: h.st[0] }); }
   }
   /** What a foe does with its turn. `guard` is set by the player's timing. */
   foePlan(u: Unit): { act: Act; tg: Unit[]; wind?: Move } {
@@ -141,7 +168,7 @@ export class Fight {
       const ok = d.moves.filter((q) => !q.every && !(q.below && frac > q.below) && !(q.kind === 'heal' && (q.tgt === 'self' ? frac > 0.7 : !this.live(1).some((f) => f.hp < f.s.hp * 0.55))) && !(q.kind === 'aid' && (u.st.stout || u.st.might)));
       let r = this.rnd() * ok.reduce((s, q) => s + (q.w ?? 1), 0); m = ok[0]!; for (const q of ok) { r -= q.w ?? 1; if (r <= 0) { m = q; break; } }
     }
-    const act: Act = { id: 'foe', name: m.name, txt: '', el: m.el ?? 'plain', kind: m.kind ?? 'hit', tgt: m.tgt ?? 'foe', pw: m.pw, st: m.st, push: m.push, n: m.n, fx: m.fx ?? (m.kind === 'magic' ? m.el ?? 'plain' : m.kind === 'heal' ? 'heal' : m.kind === 'aid' ? 'brace' : 'bash') };
+    const act: Act = { id: 'foe', name: m.name, txt: '', el: m.el ?? 'plain', kind: m.kind ?? 'hit', tgt: m.tgt ?? 'foe', pw: m.pw, st: m.st, push: m.push, n: m.n, cast: m.cast, fx: m.fx ?? (m.kind === 'magic' ? m.el ?? 'plain' : m.kind === 'heal' ? 'heal' : m.kind === 'aid' ? 'brace' : 'bash') };
     if (winding && m.wind) return { act, tg: [], wind: m };
     const them = this.live(0), pick = act.tgt === 'ally' ? this.live(1).sort((a, b) => a.hp / a.s.hp - b.hp / b.s.hp)[0] : them[Math.floor(this.rnd() * them.length)];
     return { act, tg: this.targets(u, act, pick) };
