@@ -34,7 +34,9 @@ export class Gui {
   private steer(): void {
     this.fire = '';
     if (this.p.moved || this.p.pressed) this.ring = '';
-    const ids = this.last.filter((z) => !z.id.startsWith('#')).map((z) => z.id);
+    // A sheet over the whole screen keeps Tab off whatever is behind it
+    const top = this.last.reduce((n, z, i) => (z.id.startsWith('#') && z.r.w >= this.W && z.r.h >= this.H ? i : n), -1);
+    const ids = this.last.slice(top + 1).filter((z) => !z.id.startsWith('#')).map((z) => z.id);
     if (this.ring && !ids.includes(this.ring)) this.ring = '';
     const d = this.key('Tab') ? 1 : this.key('BackTab') ? -1 : 0;
     if (d && ids.length) { const i = ids.indexOf(this.ring); this.ring = ids[i < 0 ? (d > 0 ? 0 : ids.length - 1) : (i + d + ids.length) % ids.length]; this.sound('hover'); this.keyed = true; }

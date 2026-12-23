@@ -90,6 +90,8 @@ export class Fight implements Screen {
   private inspect: string | null = null;
   private threat = false;
   private paused = false;
+  /** Which row of the pause menu the keyboard is on. */
+  private held = 0;
   private confirmQuit = '';
   private goTurn: (() => void) | null = null;
   private goDeploy: (() => void) | null = null;
@@ -434,6 +436,9 @@ export class Fight implements Screen {
   draw(ui: Gui): void {
     const { b, board } = this;
     if (this.talk.busy) { board.draw(ui, {}); this.talk.draw(ui); return; }
+    // While held, the keys belong to the pause menu and not to the battle behind it
+    const kept = this.paused ? ui.keys.splice(0) : null;
+    if (!kept) this.held = 0;
     if (!this.paused) this.back(ui);
     if (!this.paused && !this.inspectOpen()) this.steer(ui); else if (!this.paused && ui.p.released && !ui.over) this.inspect = null;
     if (ui.key('t')) this.toggleThreat();
@@ -462,6 +467,7 @@ export class Fight implements Screen {
     if (this.inspectOpen()) { const q = b.units.find((z) => z.id === this.inspect); if (q) { const w = Math.min(520, W - 30), h = Math.min(430, H - 40); sheet(ui, q, { x: (W - w) / 2, y: (H - h) / 2, w, h }); if (ui.button('sheet-x', { x: (W + w) / 2 - 42, y: (H - h) / 2 + 12, w: 28, h: 26 }, '×', { size: 18 })) this.inspect = null; if (ui.key('Enter', ' ')) this.inspect = null; } }
     this.hints(ui);
     if (this.intro > 0) this.title(ui);
+    if (kept) ui.keys.push(...kept);
     if (this.paused) this.pause(ui);
   }
   private inspectOpen(): boolean { return !!this.inspect; }
@@ -650,15 +656,17 @@ export class Fight implements Screen {
   private pause(ui: Gui): void {
     ui.g.fillStyle = 'rgba(8,8,18,0.6)'; ui.g.fillRect(0, 0, ui.W, ui.H);
     ui.block('pause-all', { x: 0, y: 0, w: ui.W, h: ui.H });
-    if (ui.key('Escape')) { this.paused = false; this.confirmQuit = ''; return; }
+    if (ui.key('Escape', 'Backspace', 'x')) { this.paused = false; this.confirmQuit = ''; return; }
+    if (ui.key('ArrowDown', 's')) { this.held = (this.held + 1) % 4; this.confirmQuit = ''; }
+    if (ui.key('ArrowUp', 'w')) { this.held = (this.held + 3) % 4; this.confirmQuit = ''; }
     const w = 340, h = 366, x = (ui.W - w) / 2, y = (ui.H - h) / 2;
     ui.panel('pause', { x, y, w, h }, { title: 'Held' });
     const s = this.app.settings;
     ui.text('Music', x + 24, y + 70, { size: 16 }); const m = ui.slider('s-m', { x: x + 120, y: y + 58, w: 180, h: 14 }, s.music);
     ui.text('Sounds', x + 24, y + 100, { size: 16 }); const f = ui.slider('s-f', { x: x + 120, y: y + 88, w: 180, h: 14 }, s.sfx);
     if (m !== s.music || f !== s.sfx) { s.music = m; s.sfx = f; this.app.applySettings(); }
-    const b = (i: number, t: string, o: Parameters<Gui['button']>[3] = {}) => ui.button(`pz${i}`, { x: x + 24, y: y + 122 + i * 40, w: w - 48, h: 34 }, t, o);
-    if (b(0, 'Carry on', { primary: true })) this.paused = false;
+    const b = (i: number, t: string, o: Parameters<Gui['button']>[3] = {}) => ui.button(`pz${i}`, { x: x + 24, y: y + 122 + i * 40, w: w - 48, h: 34 }, t, { primary: i === this.held, keys: i === this.held ? ['Enter', ' ', 'z'] : undefined, ...o });
+    if (b(0, 'Carry on')) this.paused = false;
     if (b(1, `Hints: ${s.hints ? 'on' : 'off'}`)) { s.hints = !s.hints; this.app.applySettings(); }
     if (b(2, this.confirmQuit === 'retry' ? 'Really start again?' : 'Start the battle again', { off: !this.s.onRetry })) { if (this.confirmQuit === 'retry') { this.paused = false; this.s.onRetry?.(); } else this.confirmQuit = 'retry'; }
     if (this.s.flee && b(3, this.confirmQuit === 'flee' ? 'Really leave the field?' : 'Leave the field')) { if (this.confirmQuit === 'flee') { this.paused = false; this.done = true; this.s.onQuit?.(); } else this.confirmQuit = 'flee'; }
