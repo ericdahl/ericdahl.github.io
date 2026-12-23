@@ -55,6 +55,8 @@ export interface Encounter {
   cues?: Cue[];
   after?: string;
   music?: string;
+  /** A word for whoever has just lost it. */
+  advice: string;
   /** What the notice on the map says. */
   blurb: string;
   day: number;

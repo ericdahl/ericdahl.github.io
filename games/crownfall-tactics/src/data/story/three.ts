@@ -3,6 +3,7 @@ import type { Encounter } from './types';
 export const CH3: Encounter[] = [
   {
     id: 'windbreak', n: 11, chapter: 3, title: 'Windbreak', node: 'windbreak', map: 'windbreak', level: 12, tier: 3, pay: 1800, day: 160,
+    advice: 'They come from two sides. Stay near the barn walls, where the archers cannot see you, and go for Jory when he steps up.',
     blurb: 'The company has gone to ground in a ruined barn. Somebody has told the Red Ledger which one.',
     goal: { t: 'slay', id: 'jory' }, clause: { t: 'rounds', n: 10 }, max: 6, dir: 0,
     tiles: [[5, 4], [6, 4], [4, 4], [6, 5], [7, 5], [5, 3], [6, 3], [4, 7], [6, 6], [7, 6]],
@@ -95,6 +96,7 @@ jory/sad: That's most of what I had left. No. No, that's fair. You're getting go
   },
   {
     id: 'blackspire', n: 12, chapter: 3, title: 'Blackspire', node: 'blackspire', map: 'blackspire', level: 13, tier: 3, pay: 2200, day: 172,
+    advice: 'Spread out, or Lord Cassian will burn three of you at once. Keep something back for when he gets up again.',
     blurb: 'Lucan is going home. He has asked, very politely, whether anybody would care to come with him.',
     goal: { t: 'slay', id: 'cassian' }, clause: { t: 'nofall' }, must: ['lucan'], max: 6, dir: 2,
     tiles: [[5, 14], [6, 14], [7, 14], [5, 13], [6, 13], [7, 13], [6, 15], [5, 15], [7, 15]],
@@ -168,6 +170,7 @@ wick/smile: I don't know. Isn't that nice?`,
   },
   {
     id: 'mint', n: 13, chapter: 3, title: 'Candlewick Mint', node: 'candlewick', map: 'mint', level: 14, tier: 3, pay: 2600, day: 190,
+    advice: 'Four fires, and nobody has to be beaten. Two are close by on the left and right. Send your quickest pair for those at the back.',
     blurb: 'The old bell foundry at Candlewick. No bell has come out of it in two years.',
     goal: { t: 'touch', n: 4, left: [[4, 2], [10, 2], [3, 8], [11, 8]], what: 'Put out all four fires', done: 'Out!' }, clause: { t: 'rounds', n: 9 }, max: 6, dir: 2,
     hazards: [{ id: 'pour', kind: 'pour', next: 3, every: 2, pct: 18, st: 'burn', name: 'The metal runs over', warn: 'The channels are filling', sets: [
@@ -269,6 +272,7 @@ sable: You know what.`,
   },
   {
     id: 'bells', n: 14, chapter: 3, title: 'The Bells of Harrowgate', node: 'harrowgate', map: 'bells', level: 16, tier: 3, pay: 2600, day: 193,
+    advice: 'Get between the Hollows and the girl first. Light and fire hurt the dead most, and mending hurts them too.',
     blurb: 'Harrowgate is burning, and its dead are up and walking.',
     goal: { t: 'rout' }, clause: { t: 'keep', ids: ['girl', 'baker', 'ringer'] }, protect: ['girl'], max: 6, dir: 2,
     tiles: [[6, 11], [5, 11], [7, 11], [8, 11], [5, 12], [7, 12], [8, 12], [5, 13], [7, 13]],

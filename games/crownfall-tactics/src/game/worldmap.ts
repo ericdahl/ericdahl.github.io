@@ -1,4 +1,5 @@
 import { CHAPTERS } from '../data/story';
+import { talksFor } from '../data/story/talks';
 import { NODES, ROADS, SITES, node, type Hunt, type Node } from '../data/world';
 import { INK, type Gui } from '../ui/gui';
 import { MH, MW, atlas, drawRoad, placeArt, roadPoint } from '../ui/atlas';
@@ -136,7 +137,7 @@ export class WorldMap implements Screen {
     const list = s.chars.slice(0, 7);
     list.forEach((c, i) => { face(ui, { look: c.look, job: c.job }, { x: x + i * 38, y, w: 33, h: 39 }, c.hurt ? '#e0705f' : INK.line, c.hurt ? 0.5 : 0); });
     y += 48;
-    if (ui.button('w-camp', { x, y, w, h: 36 }, 'The company', { primary: n?.node !== q.id, keys: ['c'], hint: 'C', off: busy })) this.act.camp();
+    if (ui.button('w-camp', { x, y, w, h: 36 }, talksFor(s).length ? 'The company: a word by the fire' : 'The company', { size: talksFor(s).length ? 15 : undefined, primary: n?.node !== q.id, keys: ['c'], hint: 'C', off: busy })) this.act.camp();
     y += 42;
     if (ui.button('w-save', { x, y, w: (w - 8) / 2, h: 30 }, 'Save', { size: 15, off: busy })) this.act.save();
     if (ui.button('w-menu', { x: x + (w + 8) / 2, y, w: (w - 8) / 2, h: 30 }, 'Menu', { size: 15, off: busy })) this.act.menu();

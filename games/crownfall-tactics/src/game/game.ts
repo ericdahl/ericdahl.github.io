@@ -152,7 +152,12 @@ export class Game {
     const w = b.units.find((u) => u.id === 'wren'), p = b.protect.map((id) => b.units.find((u) => u.id === id)).find((u) => u && u.id !== 'wren' && (u.gone || u.down !== undefined));
     const why = p ? `${p.name} was in your care.` : w?.gone ? 'Nobody will listen to anyone but Wren, and Wren cannot get up.' : 'There is nobody left standing to argue with.';
     this.keep();
-    this.app.show(new Beaten(why, () => this.fight(this.bump(j), true), () => this.map()));
+    this.app.show(new Beaten(why, () => this.fight(this.bump(j), true), () => this.map(), this.advice(j)));
+  }
+  private advice(j: Job): string {
+    const lv = topLevel(this.s), gap = (j.story ?? j.hunt)?.level ?? lv, behind = gap - lv;
+    const train = behind > 1 ? ` They are about ${behind} levels above you. A fight or two in the wild places, or better gear, would close that.` : '';
+    return `${j.story?.advice ?? ''}${train}`.trim();
   }
   private won(j: Job, b: Battle): void {
     const s = this.s, e = j.story;

@@ -31,7 +31,13 @@ This settles what the game is, so any later session can carry on from it. Number
 
 **Elements:** fire, frost, storm, stone, light, dark. Rain: storm x1.25, fire x0.75. A target standing in water takes storm x1.25.
 
-**Winning.** Each battle has an objective (rout, slay the leader, hold for N rounds, protect someone, reach a tile) and a **contract clause**: an optional condition that pays extra marks, such as nobody falling or finishing by round 8.
+**Shoves.** A shove into deep water does 30% of full health and slows, into molten metal 45% and burns, over an edge 35%. Leaders take half. A common foe who goes over an edge is gone for good; everybody else climbs back.
+
+**Hazards** (`Hazard` in `src/sim/types.ts`) are part of the battle, so they are saved with it. Each is announced a round ahead and marked in red, and lands on both sides alike. The enemy AI steps out of the way too.
+
+**Bonds.** Two people who have had their talk by the fire do 10% more when they stand side by side.
+
+**Winning.** Each battle has an objective (rout, slay the leader, hold for N rounds, protect someone, reach a tile, see to several tiles, or wear someone down and talk to them) and a **contract clause**: an optional condition that pays extra marks, such as nobody falling or finishing by round 8.
 
 ## Jobs
 
@@ -89,6 +95,8 @@ Named companions have a personal job in place of Recruit: Wren *Captain*, Bastia
 
 *Four: A Year and a Day.* Back to Sallow Ford, now in snow, to make three houses stand on one bank. Across the causeway to Hallowmere, down through the ossuary where Marrick is waiting, and up to the Great Lamp, where Ismene has put on the crown. Wren then decides what falls: the crown to one of three claimants, or into the sea.
 
+**Choices.** `@choice` in a scene stores its answer in the save's `flags`; `@if`, `if:` on foes and cues, and `alt:` on a battle read it. The first answer is always the one older saves are taken to have given. They are: Hob Tanner (ford), the way into Brackwater, Ser Aldous (sold or sent home), what Wick hears, Jory (freed, hired or robbed), the silver at Candlewick, who stands beside the company at One Bank, who puts Marrick to rest, and the crown. Rule of thumb: mercy costs money now and brings somebody later.
+
 **Tone.** Dry, humane, short lines. People are funny when frightened. No prophecy, no chosen one. The Vigil believes it is saving everyone.
 
 ### Battles
@@ -100,17 +108,17 @@ Named companions have a personal job in place of Recruit: Wren *Captain*, Bastia
 | 3 | Fennick's Mill | terraced hill, windmill | rout, Ilse joins | keep Ilse standing |
 | 4 | The Drowned Road | marsh causeway in fog | protect Osric | nobody falls |
 | 5 | Brackwater Gate | castle stair and wall | slay Ser Aldous | take the pay chest |
-| 6 | Kestrel Pass | snow switchback | defeat Lucan | nobody falls |
+| 6 | Kestrel Pass | snow switchback that slides | defeat Lucan | nobody falls |
 | 7 | Saint Orla's | cloister | slay the Inquisitor | keep Wick from harm |
 | 8 | Merrow Docks | wharf at night, rain | hold 6 rounds | fell Sable |
 | 9 | The Old Aqueduct | narrow, very tall | get Wren out | open both chests |
-| 10 | Corrin Field | open field, three armies | slay Duke Harrod | nobody falls |
+| 10 | Corrin Field | open field, three armies | wear Duke Harrod down, then talk to him | nobody falls |
 | 11 | Windbreak | ruined barn at dusk | defeat Jory | finish by round 10 |
 | 12 | Blackspire | keep hall, red carpet | slay Lord Cassian | nobody falls |
-| 13 | Candlewick Mint | foundry, molten channels | slay the Assayer | finish by round 10 |
+| 13 | Candlewick Mint | foundry whose channels run over | put out four fires | finish by round 9 |
 | 14 | The Bells of Harrowgate | the market again, burning | protect townsfolk | save all three |
 | 15 | One Bank | Sallow Ford in snow | rout | nobody falls |
-| 16 | The Causeway | sea road in storm | slay the Gate Captain | finish by round 9 |
+| 16 | The Causeway | sea road, the tide coming in | slay the Gate Captain | finish by round 9 |
 | 17 | The Ossuary | crypt | put Marrick to rest | nobody falls |
 | 18 | The Great Lamp | tower top, the lamp | slay Ismene, two phases | none |
 

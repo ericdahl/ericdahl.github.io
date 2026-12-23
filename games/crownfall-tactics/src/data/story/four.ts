@@ -3,6 +3,7 @@ import type { Encounter } from './types';
 export const CH4: Encounter[] = [
   {
     id: 'bank', n: 15, chapter: 4, title: 'One Bank', node: 'ford', map: 'bank', level: 18, tier: 4, pay: 3200, day: 352,
+    advice: 'Stay by your allies and let the Vigil wade across to you. The Saint is slow, so leave it until last.',
     blurb: 'Three houses have come to Sallow Ford. They are standing on three different banks, and there are only two.',
     goal: { t: 'rout' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[5, 10], [4, 10], [6, 10], [5, 9], [7, 9], [4, 9], [3, 9], [5, 11], [6, 11]],
@@ -104,6 +105,7 @@ wick/sad: He's underneath. They've put him on the door.`,
   },
   {
     id: 'causeway', n: 16, chapter: 4, title: 'The Causeway', node: 'causeway', map: 'causeway', level: 19, tier: 4, pay: 3400, day: 364,
+    advice: 'The sea takes the road from behind, a piece at a time. Keep walking. Only Captain Roe has to fall.',
     blurb: 'The sea road to Hallowmere. The tide is out until midnight.',
     goal: { t: 'slay', id: 'gatecap' }, clause: { t: 'rounds', n: 9 }, max: 6, dir: 2,
     tiles: [[5, 16], [6, 16], [7, 16], [5, 17], [6, 17], [7, 17], [4, 17], [4, 16], [8, 17]],
@@ -171,6 +173,7 @@ wick: He says it's been long enough, and will you please open the door.
   },
   {
     id: 'ossuary', n: 17, chapter: 4, title: 'The Ossuary', node: 'hallowmere', map: 'ossuary', level: 20, tier: 4, pay: 3600, day: 365,
+    advice: 'Only Marrick has to be put to rest. He catches blades, so use magic, arrows from the side, or anything at his back.',
     blurb: 'Under the mother house. Marrick is on the door.',
     goal: { t: 'slay', id: 'marrick2' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[6, 11], [7, 11], [5, 11], [8, 11], [6, 12], [7, 12], [5, 12], [8, 12], [6, 13]],
@@ -257,6 +260,7 @@ bastian: Up, then. Captain.`,
   },
   {
     id: 'greatlamp', n: 18, chapter: 4, title: 'The Great Lamp', node: 'hallowmere', map: 'greatlamp', level: 21, tier: 4, pay: 0, day: 366,
+    advice: 'When she puts on the crown, the Lamp starts to turn. Red ground is where it looks next. Keep off it, and finish her helpers from the edges.',
     blurb: 'The top of the tower. It is one hour to midnight, and then it is the law.',
     goal: { t: 'slay', id: 'ismene' }, max: 6, dir: 2,
     tiles: [[7, 12], [6, 12], [8, 12], [6, 13], [8, 13], [5, 13], [4, 11], [5, 11], [9, 11]],

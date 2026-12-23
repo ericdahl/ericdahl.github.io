@@ -3,6 +3,7 @@ import type { Encounter } from './types';
 export const CH1: Encounter[] = [
   {
     id: 'ford', n: 1, chapter: 1, title: 'The Toll at Sallow Ford', node: 'ford', map: 'ford', level: 1, tier: 1, pay: 300, day: 0,
+    advice: 'Hold your side of the river and let them come over the bridge. Bastian and the recruits can shove a man into the water.',
     blurb: 'Two weeks of watching a toll chest for the Vessaly reeve. Nothing ever happens at a ford.',
     goal: { t: 'rout' }, clause: { t: 'nofall' }, max: 5, dir: 2,
     tiles: [[5, 10], [4, 10], [6, 10], [5, 9], [7, 9], [4, 9], [7, 10], [5, 11]],
@@ -115,6 +116,7 @@ marrick: Everyone. Loudly. It's the only way I know.`,
   },
   {
     id: 'market', n: 2, chapter: 1, title: 'Harrowgate Market', node: 'harrowgate', map: 'market', level: 2, tier: 1, pay: 350, day: 4,
+    advice: 'The crossbow on the east roof hurts most. Its stairs are on the south side. Backs cannot dodge, so go round the Sergeant and not through him.',
     blurb: 'Pay day, and the captain wants to ask around about the coin. The Red Ledger is in town too.',
     goal: { t: 'rout' }, clause: { t: 'rounds', n: 9 }, max: 5, dir: 2,
     tiles: [[6, 11], [5, 11], [7, 11], [8, 11], [5, 12], [6, 12], [7, 12], [8, 12]],
@@ -185,6 +187,7 @@ wren: All right. Who's hiring?`,
   },
   {
     id: 'mill', n: 3, chapter: 1, title: 'Fennick’s Mill', node: 'mill', map: 'mill', level: 3, tier: 1, pay: 450, day: 12,
+    advice: 'Climb together. Ilse can hold her roof for a few turns, so there is no need to run ahead of each other to reach her.',
     blurb: 'House Vessaly has signed the Bent Penny. First orders: Thornwald foresters are taking grain at the mill. Stop them.',
     goal: { t: 'rout' }, clause: { t: 'keep', ids: ['ilse'] }, max: 5, dir: 2,
     tiles: [[4, 13], [5, 13], [6, 13], [3, 13], [7, 13], [5, 12], [6, 12], [8, 13]],
@@ -256,6 +259,7 @@ ilse/smile: ...I'll need arrows.`,
   },
   {
     id: 'marsh', n: 4, chapter: 1, title: 'The Drowned Road', node: 'marsh', map: 'marsh', level: 4, tier: 1, pay: 550, day: 21,
+    advice: 'Bring Osric back to you with his first turn, and fight on the stones. The reeds slow everybody who steps in them.',
     blurb: 'Marching orders: Castle Brackwater, by way of the marsh. Somebody else is on the road, and running.',
     goal: { t: 'rout' }, clause: { t: 'nofall' }, protect: ['osric'], max: 5, dir: 3,
     tiles: [[2, 5], [2, 6], [3, 5], [3, 6], [1, 5], [1, 6], [4, 6], [4, 5]],
@@ -323,6 +327,7 @@ osric: I can still do the words. I don't believe in who I'm saying them to. It s
   },
   {
     id: 'brackwater', n: 5, chapter: 1, title: 'Brackwater Gate', node: 'brackwater', map: 'brackwater', level: 5, tier: 1, pay: 800, day: 30,
+    advice: 'Only Ser Aldous has to fall. If the bridge is too much, try the other way in.',
     blurb: 'Vessaly means to have the castle before the frost. The Bent Penny gets the honour of the front gate.',
     goal: { t: 'slay', id: 'aldous' }, clause: { t: 'chests', n: 1 }, max: 6, dir: 2,
     tiles: [[6, 11], [7, 11], [5, 11], [6, 12], [5, 12], [7, 12], [4, 11], [8, 11], [4, 12]],

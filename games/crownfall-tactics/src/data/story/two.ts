@@ -3,6 +3,7 @@ import type { Encounter } from './types';
 export const CH2: Encounter[] = [
   {
     id: 'pass', n: 6, chapter: 2, title: 'Kestrel Pass', node: 'pass', map: 'pass', level: 6, tier: 2, pay: 1000, day: 74,
+    advice: 'Watch for red ground and be off it by the next round. Lucan stays by his chair until you come close, so rest before the last climb.',
     blurb: 'The Duchess wants a hostage: Lucan Morcant, the chancellor’s younger son, wintering at Kestrel Pass.',
     goal: { t: 'slay', id: 'lucan' }, clause: { t: 'nofall' }, max: 6, dir: 2,
     tiles: [[5, 12], [6, 12], [7, 12], [4, 12], [8, 12], [6, 11], [5, 11], [7, 11], [4, 11]],
@@ -76,6 +77,7 @@ osric: It's in the column for living expenses.`,
   },
   {
     id: 'orla', n: 7, chapter: 2, title: 'Saint Orla’s', node: 'orla', map: 'orla', level: 7, tier: 2, pay: 900, day: 88,
+    advice: 'Walk Wick back to the south door at once. Then only the Inquisitor has to fall.',
     blurb: 'Osric’s ledger lists an address: the priory of Saint Orla. The Vigil pays for one bed there, and four guards.',
     goal: { t: 'slay', id: 'halewyn' }, clause: { t: 'keep', ids: ['wick'] }, protect: ['wick'], max: 6, dir: 2,
     tiles: [[5, 12], [6, 12], [7, 12], [8, 12], [4, 12], [9, 12], [6, 13], [7, 13], [5, 13]],
@@ -149,6 +151,7 @@ wren/angry: Get the horses. We're going to Merrow. I'm going to put this in fron
   },
   {
     id: 'docks', n: 8, chapter: 2, title: 'Merrow Docks', node: 'merrow', map: 'docks', level: 8, tier: 2, pay: 1100, day: 97,
+    advice: 'You need six rounds, not a victory. Put your backs to the water, with a strong arm at each end, and let them come.',
     blurb: 'Dinner with the Duchess of Vessaly. Wren has a coin to show her.',
     goal: { t: 'hold', rounds: 6 }, clause: { t: 'fell', id: 'sable' }, max: 6, dir: 3,
     tiles: [[7, 5], [7, 6], [8, 6], [8, 5], [6, 6], [9, 6], [7, 4], [8, 4], [9, 4]],
@@ -226,6 +229,7 @@ lucan: My father sits up all night talking to a lamp, Captain. I'd like very muc
   },
   {
     id: 'aqueduct', n: 9, chapter: 2, title: 'The Old Aqueduct', node: 'aqueduct', map: 'aqueduct', level: 9, tier: 2, pay: 900, day: 98,
+    advice: 'Only Wren has to get there. There are no walls, so anyone standing at the edge is one shove from gone.',
     blurb: 'Up and out of Merrow, by a road that has not carried water for a century.',
     goal: { t: 'reach', id: 'wren', tiles: [[3, 0], [4, 0], [5, 0]] }, clause: { t: 'chests', n: 2 }, max: 6, dir: 2,
     tiles: [[4, 15], [5, 15], [3, 15], [4, 16], [5, 16], [3, 16], [2, 15], [6, 15]],
@@ -289,6 +293,7 @@ wren: Good. I've got something to show him.`,
   },
   {
     id: 'corrin', n: 10, chapter: 2, title: 'Corrin Field', node: 'corrin', map: 'corrin', level: 10, tier: 2, pay: 1600, day: 105,
+    advice: 'Go straight up the west rise, wear Harrod down, and end Wren’s turn beside him. The other two armies are happy to fight each other.',
     blurb: 'Three armies on one field. Get to Duke Harrod and make him look at a coin.',
     goal: { t: 'parley', id: 'harrod', by: 'wren', pct: 65 }, alt: [{ if: { aldous: 1 }, goal: { t: 'parley', id: 'harrod', by: 'wren', pct: 40 } }], clause: { t: 'nofall' }, must: ['wren'], max: 6, dir: 1,
     tiles: [[15, 8], [15, 7], [15, 9], [14, 8], [16, 8], [16, 7], [14, 7], [14, 9], [16, 9]],
