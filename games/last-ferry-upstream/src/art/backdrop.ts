@@ -13,13 +13,15 @@ const SKY: Record<string, Look> = {
   quiet: { sky: ['#4a5470', '#8892ac', '#c0c8d8'], far: '#7d86a0', mid: '#68708a', near: '#565d74', ground: 'snow', g2: 'bed' },
   quiet2: { sky: ['#4a9ac0', '#a4dcd8', '#f4f4c8'], far: '#8fb0a8', mid: '#5f9a74', near: '#468058', ground: 'grass', g2: 'meadow' },
   weir: { sky: ['#1c2450', '#3f5a9a', '#8fb0d8'], far: '#46588a', mid: '#36487a', near: '#2c3a66', ground: 'moss', g2: 'flag' },
+  sea: { sky: ['#4a9ac8', '#a8dce0', '#ffeac0'], far: '#5aa0b8', mid: '#4a90ac', near: '#8fae74', ground: 'sand', g2: 'mud' },
+  light: { sky: ['#142038', '#22405a', '#38647a'], far: '#3a5a6c', mid: '#4a6e7c', near: '#1f3a4c', ground: 'flag', g2: 'flag' },
   crypt: { sky: ['#1a1428', '#2a2240', '#3a3054'], far: '#3a3252', mid: '#4a4064', near: '#2c2440', ground: 'flag', g2: 'flag' },
   belfry: { sky: ['#1c2048', '#3a4a86', '#7a8fc0'], far: '#5a5a80', mid: '#4a4668', near: '#2f2a48', ground: 'plank', g2: 'plank' },
   barrow: { sky: ['#1c1420', '#33242c', '#4a3634'], far: '#4a3a38', mid: '#5a463e', near: '#33262a', ground: 'dirt', g2: 'dirt' },
   dam: { sky: ['#1e2236', '#343c58', '#4c5878'], far: '#46506e', mid: '#56607e', near: '#2c3248', ground: 'brick', g2: 'grate' },
   factory: { sky: ['#241a24', '#43302f', '#6a4438'], far: '#54403e', mid: '#644a44', near: '#33262c', ground: 'plank', g2: 'brick' },
 };
-const SETS: Record<string, string> = { crypt: 'bell', belfry: 'bell', barrow: 'reed', dam: 'quiet', factory: 'mill', weir: 'weir' };
+const SETS: Record<string, string> = { crypt: 'bell', belfry: 'bell', barrow: 'reed', dam: 'quiet', factory: 'mill', light: 'weir', weir: 'weir' };
 
 /** w by h, with the ground starting at `hz`. `what` is a place kind (wood, fen) or an indoor set. */
 export function backdrop(theme: string, what: string, w: number, h: number, hz: number, seed = 1): HTMLCanvasElement {
@@ -33,19 +35,19 @@ export function backdrop(theme: string, what: string, w: number, h: number, hz: 
   if (indoor) wallSet(a, what, L, hz, seed);
   else {
     const line = (base: number, amp: number, f: number, col: string, sd: number, trees = 0) => { const r = ramp(col, 6); for (let x = 0; x < w; x++) { let top = base - fbm(x / f, 0.5, seed + sd) * amp; if (trees) top -= Math.abs(Math.sin(x * 0.5 + noise(x / 5, sd) * 6)) * trees * noise(x / 9, sd + 3) * 2; for (let y = Math.floor(top); y < hz + 2; y++) { const l = 0.62 - (y - top) / 46 + (noise(x / 5, y / 3, sd) - 0.5) * 0.16; a.put(x, y, r[Math.max(0, Math.min(5, Math.floor(l * 6 + bayer(x, y))))]!); } } };
-    line(hz - 14, 44, 80, L.far, 3); line(hz - 6, 30, 46, L.mid, 9, 3);
+    if (theme === 'sea') { for (let y = hz - 26; y < hz + 2; y++) for (let x = 0; x < w; x++) { const r = ramp(L.far, 6), l = 0.72 - (y - hz + 26) / 60 + (noise(x / 16, y / 1.6, seed) > 0.7 ? 0.22 : 0); a.put(x, y, r[Math.max(0, Math.min(5, Math.floor(l * 6 + bayer(x, y) * 0.6)))]!); } } else { line(hz - 14, 44, 80, L.far, 3); line(hz - 6, 30, 46, L.mid, 9, 3); }
   }
   const c = a.canvas(), g = ctxOf(c);
   if (!indoor && what !== 'weir') {
     // the hill, and what each age has put on it
-    const k = theme === 'reed' ? 'menhir' : theme === 'bell' ? 'abbey' : 'mill', hx = w * 0.56;
+    const k = theme === 'sea' ? 'tower' : theme === 'reed' ? 'menhir' : theme === 'bell' ? 'abbey' : 'mill', hx = w * 0.56;
     g.globalAlpha = 0.92;
     if (k === 'menhir') for (let i = 0; i < 7; i++) { const q = prop('menhir', { v: i % 4 }, 'reed').c; g.drawImage(q, hx - 60 + i * 20, hz - 52 - Math.sin(i / 6 * 3.14) * 6, q.width * 0.8, q.height * 0.8); }
     else { const q = prop(k, theme.startsWith('quiet') ? { ruin: 1, ivy: theme === 'quiet2' ? 1 : undefined } : { lit: 1 }, theme).c; g.imageSmoothingEnabled = false; g.drawImage(q, hx - q.width * 0.3, hz - q.height * 0.6 + 4, q.width * 0.6, q.height * 0.6); }
     g.globalAlpha = 1;
   }
   // near things along the horizon
-  const kinds: Record<string, string[]> = { wood: ['tree', 'tree', 'pine', 'bush', 'fern'], fen: ['reeds', 'reeds', 'bush', 'tree'], gorge: ['pine', 'rock', 'pine', 'tree'], town: ['bush', 'tree', 'fence'], hill: ['tree', 'rock', 'bush'], weir: ['menhir', 'rock', 'reeds'] };
+  const kinds: Record<string, string[]> = { wood: ['tree', 'tree', 'pine', 'bush', 'fern'], fen: ['reeds', 'reeds', 'bush', 'tree'], gorge: ['pine', 'rock', 'pine', 'tree'], strand: ['reeds', 'rock', 'drift', 'reeds', 'rock', 'buoy', 'net'], town: ['bush', 'tree', 'fence'], hill: ['tree', 'rock', 'bush'], weir: ['menhir', 'rock', 'reeds'] };
   const b = new Art(w, h - hz + 26); // ground with a ragged top, laid over the far view
   const gr = ramp(pal[L.ground] ?? pal.grass!, 6), g2 = ramp(pal[what === 'fen' && theme !== 'quiet' ? 'mud' : what === 'gorge' ? 'dirt' : L.g2] ?? pal.dirt!, 6);
   for (let y = 0; y < b.h; y++) for (let x = 0; x < w; x++) {
@@ -79,6 +81,7 @@ function wallSet(a: Art, what: string, L: Look, hz: number, seed: number) {
     if (what === 'crypt') a.shape(x, 18, x + 48, hz - 4, [[14, 10, 22], [24, 18, 36]], (px, py) => (py > 42 || Math.hypot(px - x - 24, py - 42) < 24 ? [0, 0, 0.6] : null));
     if (what === 'factory') { a.shape(x, 20, x + 44, 74, [[180, 96, 50], [236, 160, 80], [255, 214, 130]], (px, py) => (Math.floor(px - x) % 11 > 1 && Math.floor(py - 20) % 13 > 1 ? [0, 0, 0.5] : null)); a.cap(x + 70, 0, x + 70, hz, 5, 5, n); }
     if (what === 'dam') { a.ell(x + 30, 46, 22, 22, m); a.ell(x + 30, 46, 15, 15, [[20, 24, 40], [34, 40, 62]]); for (let k = 0; k < 6; k++) a.cap(x + 30, 46, x + 30 + Math.cos(k * 1.047 + i) * 20, 46 + Math.sin(k * 1.047 + i) * 20, 2, 2, m, { line: false }); }
+    if (what === 'light') { a.ell(x + 30, 44, 17, 17, m); a.ell(x + 30, 44, 12, 12, [[34, 96, 116], [70, 150, 164], [150, 214, 214]], { tex: (px, py) => Math.sin(py * 0.5 + px * 0.12) * 0.3 }); for (let k = 0; k < 9; k++) a.cap(x + 62 + Math.sin(k * 0.9 + i) * 3, k * 9, x + 62 + Math.sin(k * 0.9 + 0.9 + i) * 3, k * 9 + 9, 2.2, 2, [[34, 74, 66], [54, 104, 84]], { line: false }); }
     if (what === 'barrow') a.poly([[x + 20, hz], [x + 22, 40], [x + 32, 26], [x + 42, 44], [x + 46, hz]], m, { tex: (px, py) => (fbm(px / 7, py / 7, i + 5) - 0.5) * 0.5 });
     if (what === 'crypt' || what === 'belfry') a.poly([[x - 16, hz], [x - 14, 10], [x - 18, 0], [x - 2, 0], [x - 6, 10], [x - 4, hz]], m, { tex: (px, py) => (fbm(px / 6, py / 6, i) - 0.5) * 0.3 });
   }

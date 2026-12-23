@@ -10,7 +10,7 @@ import type { State } from './state';
 import { snapshot } from './wake';
 
 export type Stop = EraId | 'head';
-export function stops(s: State): Stop[] { const f = s.f, o: Stop[] = []; if (f.head) o.push('head'); if (f.toReed) o.push('reed'); o.push('bell', 'mill'); if (f.toQuiet) o.push('quiet'); return o; }
+export function stops(s: State): Stop[] { const f = s.f, o: Stop[] = []; if (f.head) o.push('head'); if (f.toReed) o.push('reed'); o.push('bell', 'mill'); if (f.toQuiet) o.push('quiet'); if (f.dam && f.ambrose) o.push('sea'); return o; }
 export class River implements Scene {
   i: number; pics = new Map<Stop, HTMLCanvasElement>(); choice: Stop | null | undefined; private list: Stop[]; private x = 0; private todo: Stop[]; private boat = prop('ferry', {}, 'bell'); private crew: HTMLCanvasElement[]; private col = 0;
   constructor(private a: App, private st: State, from: Stop) {

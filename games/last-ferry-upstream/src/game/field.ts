@@ -23,7 +23,7 @@ function walkSpr(w: Who, d: Dir, f: number, still = false): Spr {
   if (!s) { const p = CAST[w], a = (still ? stilled : person)(d === 3 || !('tool' in p) || !still ? { ...p, tool: 'none' } : p, d, STEP[f]!); s = { c: a.canvas(), ox: a.ox, oy: a.oy }; cache.set(k, s); }
   return s;
 }
-function foeSpr(look: string, flip: boolean): Spr { const k = `f${look}${flip}`; let s = cache.get(k); if (!s) { const big = ['ringer', 'sunstone', 'nobody', 'engine', 'weirkeeper', 'flood'].includes(look), a = monster(look, big ? 0.62 : 0.56); s = { c: a.canvas(), ox: a.ox, oy: a.oy }; if (flip) { const c = monster(look, big ? 0.62 : 0.56); const d = new Uint8ClampedArray(c.d); c.flip(); s = { c: c.canvas(), ox: c.w - c.ox, oy: c.oy }; c.d.set(d); } cache.set(k, s); } return s; }
+function foeSpr(look: string, flip: boolean): Spr { const k = `f${look}${flip}`; let s = cache.get(k); if (!s) { const big = ['ringer', 'sunstone', 'nobody', 'engine', 'weirkeeper', 'flood', 'letgo'].includes(look), a = monster(look, big ? 0.62 : 0.56); s = { c: a.canvas(), ox: a.ox, oy: a.oy }; if (flip) { const c = monster(look, big ? 0.62 : 0.56); const d = new Uint8ClampedArray(c.d); c.flip(); s = { c: c.canvas(), ox: c.w - c.ox, oy: c.oy }; c.d.set(d); } cache.set(k, s); } return s; }
 
 export interface Body { id: string; who?: Who; x: number; y: number; dir: Dir; step: number; walking: boolean; npc?: Npc; foe?: FoeAt; hx: number; hy: number; wait: number; vx: number; vy: number; gone?: boolean; lift: number; alpha: number; still?: boolean; sleep?: boolean; bub?: string; bubT?: number; pose?: 'lie' }
 export interface StoryHooks {
@@ -56,7 +56,7 @@ export class Field implements Scene {
   /** Now and then it is a wet day. */
   private weather() { const p = this.p, m = p.mood; if (!this.rain || p.indoor || this.st.f.eve || this.st.f.night || !(p.era === 'bell' || p.era === 'mill' || (p.era === 'reed' && this.st.f.day) || (p.era === 'quiet' && this.st.f.dam)) || p.id.startsWith('weir')) return; m.air = 'rain'; m.clouds = 0.3; m.mul = p.theme === 'mill' ? '#a9a2a8' : '#c3cbdc'; }
   /** What this place sounds like when nobody is talking. */
-  private sound() { const p = this.p, f = this.st.f; if (p.id.startsWith('weir')) return 'weir'; if (p.indoor) return p.id.startsWith('mill:') && p.wild ? (f.dam ? 'cave' : 'works') : p.wild ? 'cave' : 'room'; if (p.era === 'reed' && f.night) return 'storm'; if (p.mood.air === 'rain') return 'rain'; if (p.era === 'sea') return 'surf'; if (p.era === 'quiet') return f.dam ? 'birds' : 'wind'; if (p.era === 'mill') return f.eve ? 'evening' : f.dam ? 'birds' : 'works'; return p.era === 'bell' && !f.bell ? 'tolling' : 'birds'; }
+  private sound() { const p = this.p, f = this.st.f; if (p.id.startsWith('weir')) return 'weir'; if (p.id === 'sea:light' || p.id === 'sea:lamp') return 'surf'; if (p.indoor) return p.id.startsWith('mill:') && p.wild ? (f.dam ? 'cave' : 'works') : p.wild ? 'cave' : 'room'; if (p.era === 'reed' && f.night) return 'storm'; if (p.mood.air === 'rain') return 'rain'; if (p.era === 'sea') return 'surf'; if (p.era === 'quiet') return f.dam ? 'birds' : 'wind'; if (p.era === 'mill') return f.eve ? 'evening' : f.dam ? 'birds' : 'works'; return p.era === 'bell' && !f.bell ? 'tolling' : 'birds'; }
   /** Something changed here: build the place again, where we stand. */
   refresh() { const m = this.me, gone = new Set(this.gone); this.load(this.st.place, Math.floor(m.x / T), Math.floor((m.y - 4) / T), m.dir); this.gone = gone; this.people(); this.card = 0; }
   private people() {

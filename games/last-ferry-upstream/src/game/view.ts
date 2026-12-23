@@ -121,6 +121,7 @@ export function air(g: CanvasRenderingContext2D, kind: string, cx: number, cy: n
     else if (kind === 'leaves') { if (i > 16) break; const x = mod(a * 1700 + t * 16 + Math.sin(t + i) * 14 - cx, w + 8) - 4, y = mod(b * 1900 + t * (12 + c * 12) - cy, h + 8) - 4; g.fillStyle = ['#d08a3a', '#c9a245', '#a8542f'][i % 3]!; g.fillRect(x, y, Math.sin(t * 3 + i) > 0 ? 3 : 2, Math.sin(t * 3 + i) > 0 ? 1 : 2); }
     else if (kind === 'soot') { const x = mod(a * 1700 + t * 9 - cx, w + 8) - 4, y = mod(b * 1900 - t * (5 + c * 8) - cy, h + 8) - 4; g.fillStyle = 'rgba(40,30,46,0.5)'; g.fillRect(x, y, c > 0.6 ? 2 : 1, 1); }
     else if (kind === 'embers') { const x = mod(a * 1700 + Math.sin(t * 1.5 + i) * 10 - cx, w + 8) - 4, y = mod(b * 1900 - t * (18 + c * 26) - cy, h + 8) - 4; g.fillStyle = c > 0.5 ? '#ffb24a' : '#ff7a3a'; g.fillRect(x, y, 1, 1); }
+    else if (kind === 'spray') { const x = mod(a * 1700 - t * (26 + c * 30) - cx, w + 8) - 4, y = mod(b * 1900 + Math.sin(t * 0.8 + i) * 10 - cy, h + 8) - 4; g.fillStyle = `rgba(240,252,255,${0.25 + c * 0.4})`; g.fillRect(x, y, c > 0.5 ? 2 : 1, 1); }
     else { const x = mod(a * 1700 + Math.sin(t * 0.5 + i) * 20 - cx, w + 8) - 4, y = mod(b * 1900 - t * 4 - cy, h + 8) - 4; g.fillStyle = `rgba(255,244,200,${0.25 + 0.45 * Math.abs(Math.sin(t * 0.9 + i))})`; g.fillRect(x, y, 1, 1); }
   }
 }

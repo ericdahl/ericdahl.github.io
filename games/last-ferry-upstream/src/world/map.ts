@@ -102,4 +102,5 @@ export class Place {
 /** Things you cannot walk through, and how many cells they cover. */
 export const SOLID: Record<string, [number, number]> = {
   tree: [1, 1], greattree: [3, 2], rock: [1, 1], boulder: [2, 1], menhir: [1, 1], stump: [1, 1], log: [2, 1], well: [2, 1], stall: [3, 1], crate: [1, 1], barrel: [1, 1], sacks: [1, 1], lamp: [1, 1], cross: [1, 1], shrine: [1, 1], statue: [2, 1], bench: [2, 1], cart: [2, 1], sign: [1, 1], postbox: [1, 1], bell: [2, 1], grave: [1, 1], fire: [1, 1], rack: [2, 1], hay: [2, 1], peat: [1, 1], gear: [2, 1], boiler: [2, 2], loom: [2, 1], candles: [1, 1], pillar: [1, 1], table: [2, 1], bed: [1, 2], shelf: [2, 1], stove: [1, 1], heap: [2, 1], pine: [1, 1], anvil: [1, 1], planter: [2, 1], fountain: [3, 2], bush: [1, 1], shut: [1, 1], lever: [1, 1], pipe: [1, 1], truck: [2, 1], counter: [2, 1], engine: [4, 2], altar: [2, 1], stillwall: [1, 1], block: [1, 1],
+  goldsign: [1, 1], bigbones: [5, 1], board: [2, 1], chalk: [2, 1], cords: [2, 1], case: [2, 1], net: [3, 1], buoy: [1, 1], tower: [4, 2], drift: [2, 1], lens: [2, 1],
 };

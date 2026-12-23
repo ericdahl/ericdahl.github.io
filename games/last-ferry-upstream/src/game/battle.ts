@@ -65,7 +65,7 @@ export class Battle implements Scene {
   private view(): [number, number, number] { const z = this.zoom, W = this.a.W, H = this.a.H, x = Math.max(0, Math.min(W * z - W, this.fx * z - W / 2)), y = Math.max(0, Math.min(H * z - H, this.fy * z - H / 2)); return [z, -x, -y]; }
 
   async run(): Promise<string> {
-    const { a } = this; this.zoom = 1.16; this.fx = this.toX = a.W * 0.7; this.fy = this.toY = a.H * 0.5; this.lean(1); a.snd.music(this.cfg.music ?? (GROUPS[this.cfg.group]!.some((k) => FOES[k]!.boss) ? 'boss' : 'battle'));
+    const { a } = this; this.zoom = 1.16; this.fx = this.toX = a.W * 0.7; this.fy = this.toY = a.H * 0.5; this.lean(1); a.snd.music(this.cfg.music ?? (GROUPS[this.cfg.group]!.some((k) => FOES[k]!.boss) ? 'boss' : /^(quiet|sea|weir)/.test(this.cfg.theme) ? 'battle2' : 'battle'));
     for (;;) {
       for (const b of this.bodies) void this.move(b, b.hx, b.hy, 0.5);
       await a.wait(0.65); const big = this.f.live(1).find((u) => u.def!.boss); if (big && !this.title) { this.title = { n: big.name, s: big.def!.note ?? '', t: 0 }; this.lean(1.12, a.W * 0.72, a.H * 0.45); a.snd.play('boom'); a.shake = 3; const t0 = a.t; await a.until(() => a.t - t0 > 2.3 || (a.t - t0 > 0.4 && (a.inp.hit.has('ok') || a.inp.tap))); this.title.t = 99; this.lean(1); await a.wait(0.2); }

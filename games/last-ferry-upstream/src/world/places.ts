@@ -1,5 +1,6 @@
 // Five places, four ages. The ground stays put; what people did upstream changes what stands on it.
 import { M, Place, type EraId } from './map';
+import { SEA } from './sea';
 
 export type Flags = Record<string, number | string | undefined>;
 /** How much later than the Reed Age each age is, for growing trees. */
@@ -7,6 +8,7 @@ const { grass, meadow, dirt, sand, mud, water, shallow, bed, cobble, flag, plank
 
 export const PLACE_NAMES: Record<string, Partial<Record<EraId, string>>> = {
   town: { reed: 'Reedfoot', bell: 'Osselminster', mill: 'Osselby Mills', quiet: 'What is left of Osselby', sea: 'Osselmouth' },
+  strand: { sea: 'The Long Strand' },
   hill: { reed: 'The Ring of Nine', bell: 'The Abbey Hill', mill: 'Crake’s Mill', quiet: 'The Fallen Mill' },
   wood: { reed: 'The Deep Wood', bell: 'The Prior’s Coppice', mill: 'Stumpfield', quiet: 'The Standing Dead' },
   fen: { reed: 'The Wide Fen', bell: 'Eelmarsh', mill: 'The Flats', quiet: 'The Dust' },
@@ -18,7 +20,7 @@ export const ERA_WHEN: Record<EraId, string> = { reed: 'two thousand years upstr
 const dry = (e: EraId, f: Flags) => e === 'quiet' && !f.dam;
 const wet = (e: EraId, f: Flags) => (dry(e, f) ? bed : water);
 
-function begin(kind: string, e: EraId, w: number, h: number, f: Flags) {
+export function begin(kind: string, e: EraId, w: number, h: number, f: Flags) {
   const p = new Place(`${e}:${kind}`, e, w, h, e === 'quiet' && !f.dam ? snow : grass);
   p.name = PLACE_NAMES[kind]?.[e] ?? '';
   p.theme = e === 'mill' && f.dam ? 'mill2' : e === 'quiet' && f.dam ? 'quiet2' : e;
@@ -26,6 +28,7 @@ function begin(kind: string, e: EraId, w: number, h: number, f: Flags) {
     : e === 'bell' ? { mul: '#fff0d8', air: 'leaves', clouds: 0.18 }
       : e === 'mill' ? (f.eve ? { mul: '#7f78a8', air: 'soot', fog: '#4a4260', fogA: 0.18 } : f.dam ? { mul: '#fff8ea', air: 'motes', clouds: 0.18 } : { mul: '#d3c4b0', air: 'soot', fog: '#8a7a70', fogA: 0.16 })
         : f.dam ? { mul: '#f4ffee', air: 'motes', clouds: 0.18 } : { mul: '#aab4d0', air: 'ash', fog: '#8f9ab4', fogA: 0.18 };
+  if (e === 'sea') { p.theme = 'sea'; p.music = 'sea'; return p; }
   p.music = e === 'quiet' && !f.dam ? 'quiet' : e === 'reed' && f.night ? 'storm' : e;
   return p;
 }
@@ -44,6 +47,7 @@ function town(e: EraId, f: Flags): Place {
   p.rect(30, 19, 4, 2, plank); p.block(34, 19, 1, 2);
   p.prop('ferry', 36, 21.4, { b: [1, 1], id: 'ferry' }).spot('ferry', 33, 19, 1, 2, { mark: 'boat' });
   p.spot('boulder', 21, 17, 3, 1);
+  if (f.still && !f.eve && !f.night) p.prop('rod', 32.5, 19.1).spot('rod', 32, 18);
   if (e === 'reed') {
     p.rect(30, 9, 10, 3, shallow);
     p.prop('boulder', 22.5, 17.6);
@@ -53,7 +57,8 @@ function town(e: EraId, f: Flags): Place {
     p.npc('esk', 'esk', 28, 17, 0, { hidden: !!f.day }).npc('ibb', 'ibb', 30, 17, 0, { hidden: !!f.day, wander: !f.day });
     p.npc('oda', 'oda', 18, 18, 0).npc('bram', 'bram', 29, 22, 2).npc('weaver', 'reedwoman', 11, 12, 0, { wander: true }).npc('child1', 'child', 13, 24, 0, { wander: true }).npc('trader-r', 'reedman', 20, 12, 0);
     if (!f.oru) p.npc('oru', 'oru', 24, 15, 0);
-    if (f.day) p.prop('letters', 0, 0, {}).props.pop();
+    if (f.cord) p.prop('cords', 25, 19.4, { n: 7 });
+    if (f.pike) p.prop('goldsign', 22.5, 22, {});
     if (!f.night) p.spot('save:rt', 17, 20); else { p.spot('nightspot', 23, 12, 2, 14, { auto: true }); p.npcs = []; p.lights = [{ x: 17.5, y: 20, r: 40, c: '#7f8fd0' }]; }
     p.scatter([['reeds'], ['reeds'], ['fern']], 26, 27, 0, 18, 34, [sand, grass], 1.1).scatter([['tree'], ['tree', { k: 'birch' }], ['fern'], ['bush']], 34, 0, 0, 46, 34);
   }
@@ -67,6 +72,7 @@ function town(e: EraId, f: Flags): Place {
     p.prop('well', 15, 20.6).prop('stall', 17, 24, { c: '#4a7a8c' }).prop('barrel', 20, 24).prop('cart', 9, 17.6).prop('hay', 4, 17.4).prop('sacks', 25.5, 21.6);
     p.npc('wat', 'wat', 29, 12, 2).npc('tibb', 'tibb', 13, 12, 0).npc('stallkeeper', 'farmw', 17, 22, 0).npc('fever1', 'farmer', 7, 23, 0, {}).npc('villager-b', 'farmer', 19, 15, 0, { wander: true }).npc('almoner', 'monk', 24, 20, 0);
     if (f.day) p.prop('shrine', 28.5, 18.6, { n: 6 }).spot('shrine', 28, 18);
+    if (f.pike) p.prop('goldsign', 26.5, 11.6, {}); if (f.cat) p.prop('catbowl', 14.6, 11.4, { full: 1 }).prop('catbowl', 5.4, 24.4, {});
     // the bridge
     if (f.bridge) { p.rect(30, 9, 10, 3, flag); for (let x = 30; x < 40; x++) p.prop('railing', x + 0.5, 9.2, { b: [1, 0] }).prop('railing', x + 0.5, 12.6, { b: [1, 0] }); }
     else { p.rect(30, 9, 3, 3, flag).block(33, 9, 1, 3); p.prop('crate', 29.5, 9).prop('heap', 38.5, 9.5, { v: 2 }).prop('block', 32.5, 12, {}); p.rect(38, 9, 2, 3, flag); }
@@ -83,6 +89,7 @@ function town(e: EraId, f: Flags): Place {
     p.prop('house', 27, 16, { w: 4, v: 3, roof: 'plank', wall: 'plank', b: [4, 2], chimney: -1, door: 0.7, sign: 'boat', lit: 1, col: '#5f7f80' }).exit(27, 15, 1, 1, 'mill:ferryhouse', 7, 9, 3);
     p.props.filter((q) => q.o.sign === 'letter').forEach(() => p.exit(15, 9, 1, 1, 'mill:post', 7, 9, 3));
     if (f.bridge) { p.rect(30, 9, 10, 3, cobble); for (let x = 30; x < 40; x++) p.prop('railing', x + 0.5, 9.2, { b: [1, 0] }).prop('railing', x + 0.5, 12.6, { b: [1, 0] }); p.npc('toll', 'clerk', 29, 13, 0, { name: 'Bridge clerk' }); }
+    if (f.pike) p.prop('goldsign', 24.4, 11.4, {}); if (f.cat) p.prop('catbowl', 18.6, 12.4, { full: 1 }).prop('catbowl', 28.6, 17.3, { c: '#4a8fa8' }).prop('catbowl', 7.5, 12.4, {}); if (f.read) p.prop('board', 7, 17, {}).prop('bench', 5, 18.6);
     if (f.bell) p.prop('planter', 18, 20.5);
     if (f.day) p.prop('shrine', 28.5, 18.6, { n: 6 }).spot('shrine', 28, 18).prop('bunting', 17, 14.4, { w: 8 });
     for (const [x, y] of [[13, 14], [25, 14], [13, 21.4], [25, 22], [6, 16], [28, 22]] as const) p.prop('lamp', x, y, { vane: f.lamps ? 1 : undefined }).light(x, y - 2.4, f.lamps ? 62 : 44, f.lamps ? '#d8fff4' : '#ffb65c', !f.lamps);
@@ -109,6 +116,7 @@ function town(e: EraId, f: Flags): Place {
     for (const [x, y] of [[13, 14], [25, 14], [13, 21.4], [25, 22]] as const) { p.prop('lamp', x, y, f.lamps ? { vane: 1 } : { off: 1 }); if (f.lamps) p.light(x, y - 2.4, 70, '#d8fff4', false); p.spot('lampglass', Math.floor(x), Math.ceil(y) - 1); }
     if (f.day) p.prop('shrine', 28.5, 18.6, { n: 6 }).spot('shrine', 28, 18);
     if (f.bridge) { if (g) { p.rect(30, 9, 10, 3, plank); for (let x = 30; x < 40; x++) p.prop('fence', x + 0.5, 9.2, { b: [1, 0] }).prop('fence', x + 0.5, 12.6, { b: [1, 0] }); } else p.prop('arch', 36, 9, { b: [4, 1] }); } else if (g) p.rect(30, 9, 10, 3, shallow);
+    if (f.pike) { if (g) p.prop('goldsign', 24.4, 11.4, {}); else p.prop('bigbones', 35.5, 23.6); } if (f.cat) p.prop('catbowl', 16.8, 11.8, { full: f.post ? 1 : undefined }); if (f.read) p.prop('chalk', 7, 17, {}).spot('chalk', 6, 16, 2, 1);
     if (!g) p.prop('barge', 35, 28, { b: [5, 1] });
     if (g) { p.npc('settler1', 'settler', 18, 20, 0).npc('settler2', 'settlerw', 20, 21, 1).npc('settler3', 'child', 19, 23, 0, { wander: true }).prop('fire', 17.5, 23).prop('cart', 14, 21.5).light(17.5, 22, 50); if (f.orchard) for (const [x, y] of [[27, 27], [24, 29], [28, 31], [21, 28]] as const) p.prop('tree', x, y, { k: 'apple' }); }
     if (f.heron) p.prop('heron', 30.5, 24, { id: 'heron' }).spot('heron', 30, 23);
@@ -283,6 +291,7 @@ function gorge(e: EraId, f: Flags): Place {
   if (e === 'bell') {
     cross(plank);
     p.prop('house', 4, 7, { w: 3, v: 1, wall: 'stone', roof: 'moss', b: [3, 2], wh: 22, rh: 20, chimney: 1 }).npc('hermit', 'reedman', 6, 8, 0, { name: 'The hermit' });
+    if (!f.cat) p.prop('puss', 12.5, 9.4, { b: [0, 0] }).spot('puss', 12, 8);
     p.foe('bg1', 'crows', 'crow', 34, 26).foe('bg2', 'imps', 'imp', 36, 17).foe('bg3', 'crows', 'crow', 9, 26);
     p.chest('b-gorge', 40, 16);
     p.scatter([['pine'], ['tree', { k: 'birch' }], ['tree', { k: 'autumn' }], ['rock'], ['bush']], 58, 0, 0, 44, 38);
@@ -312,7 +321,7 @@ function gorge(e: EraId, f: Flags): Place {
 }
 
 // ---- rooms -----------------------------------------------------------------
-function room(id: string, e: EraId, w: number, h: number, floor: typeof plank | typeof flag | typeof brick | typeof dirt, face: string, name: string, f: Flags): Place {
+export function room(id: string, e: EraId, w: number, h: number, floor: typeof plank | typeof flag | typeof brick | typeof dirt, face: string, name: string, f: Flags): Place {
   const p = new Place(id, e, w, h, dark);
   p.theme = e === 'mill' && f.dam ? 'mill2' : e; p.indoor = true; p.face = face; p.name = name; p.raise(0, 0, w, h, 2);
   p.raise(1, 2, w - 2, h - 3, 0).rect(1, 2, w - 2, h - 3, floor);
@@ -320,12 +329,12 @@ function room(id: string, e: EraId, w: number, h: number, floor: typeof plank | 
   return p;
 }
 /** Open a doorway in the bottom wall that leads out. */
-function wayOut(p: Place, x: number, y: number, to: string, tx: number, ty: number) {
+export function wayOut(p: Place, x: number, y: number, to: string, tx: number, ty: number) {
   p.raise(x, y, 2, p.h - y, 0).rect(x, y, 2, p.h - y, p.at(x, y - 1)); p.exit(x, p.h - 1, 2, 1, to, tx, ty, 0);
 }
 /** Carve floor out of solid ground. */
-function carve(p: Place, floor: 10 | 11 | 14 | 3 | 21 | 4, ...r: [number, number, number, number][]) { for (const [x, y, w, h] of r) p.raise(x, y, w, h, 0).rect(x, y, w, h, floor); }
-function cave(id: string, e: EraId, w: number, h: number, face: string, name: string, mul: string, theme?: string): Place {
+export function carve(p: Place, floor: 10 | 11 | 14 | 3 | 21 | 4, ...r: [number, number, number, number][]) { for (const [x, y, w, h] of r) p.raise(x, y, w, h, 0).rect(x, y, w, h, floor); }
+export function cave(id: string, e: EraId, w: number, h: number, face: string, name: string, mul: string, theme?: string): Place {
   const p = new Place(id, e, w, h, dark);
   p.raise(0, 0, w, h, 2); p.face = face; p.name = name; p.mood = { mul, air: 'motes' }; p.wild = true; p.indoor = true; if (theme) p.theme = theme;
   return p;
@@ -520,6 +529,7 @@ const names = new Map<string, string>();
 /** What a place is called, without painting it. */
 export function nameOf(id: string, f: Flags): string { let n = names.get(id); if (n === undefined) { n = build(id, f).name; names.set(id, n); } return n; }
 const OUT: Record<string, (e: EraId, f: Flags) => Place> = { town, hill, wood, fen, gorge };
+Object.assign(ROOMS, SEA);
 export const OUTDOORS = Object.keys(OUT);
 export const allPlaces = () => [...OUTDOORS.flatMap((k) => (['reed', 'bell', 'mill', 'quiet'] as EraId[]).map((e) => `${e}:${k}`)), ...Object.keys(ROOMS)];
 export function build(id: string, f: Flags): Place {

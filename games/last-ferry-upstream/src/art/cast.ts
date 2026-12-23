@@ -32,8 +32,14 @@ export const CAST = {
   child: { skin: '#a06a48', hair: '#2a2024', style: 'wild', wear: 'tunic', top: '#7ea3a8', low: '#6f5a44', tall: 0.72 },
   settler: { skin: '#b9805c', hair: '#7a4a2c', style: 'long', wear: 'coat', top: '#6d8a5a', low: '#4a4650', trim: '#e6d7b8', bag: true },
   settlerw: { skin: '#e0b090', hair: '#d9c08a', style: 'short', wear: 'tunic', top: '#b0683c', low: '#4a4650', bag: true },
+  pell: { skin: '#8d5a3c', hair: '#3a2c2c', style: 'bun', wear: 'coat', top: '#8a3f4a', low: '#3a3450', trim: '#e8d08a', specs: true, tall: 1.03, eye: '#4a3322' },
+  sula: { skin: '#c98d6b', hair: '#b8582c', style: 'curly', wear: 'coat', top: '#e0b23a', low: '#2f4a5c', trim: '#f2ead8', hat: 'bandana', hatc: '#2f6a80', build: 1.08, eye: '#3f7a5c' },
+  mudge: { skin: '#b9805c', hair: '#e3ded6', style: 'short', wear: 'coat', top: '#3f5a70', low: '#33384c', trim: '#c9b27a', beard: 'full', old: true, hat: 'cap', hatc: '#2c3a50', eye: '#55708f' },
+  jory: { skin: '#dba685', hair: '#c4692c', style: 'wild', wear: 'tunic', top: '#4a9aa8', low: '#6a5440', tall: 0.75, eye: '#3f7a5c' },
+  salter: { skin: '#935e40', hair: '#2a2024', style: 'short', wear: 'tunic', top: '#d8d0b8', low: '#3a5a70', trim: '#e07a3c', scarf: '#4a8fb0' },
+  salterw: { skin: '#d6a180', hair: '#5a3a2c', style: 'braid', wear: 'dress', top: '#4a8c8a', low: '#33485c', trim: '#f2ead8', hat: 'bandana', hatc: '#e8c15a' },
 } satisfies Record<string, Person>;
 export type Who = keyof typeof CAST;
 export const NAMES: Record<Who, string> = {
-  teal: 'Teal', hild: 'Hild', oru: 'Oru', ambrose: 'Ambrose', marl: 'Marl', esk: 'Esk', weirkeeper: 'The Weirkeeper', ibb: 'Ibb', oda: 'Old Oda', bram: 'Bram', severin: 'Prior Severin', wat: 'Wat Mason', scribe: 'Brother Lammas', tibb: 'Goodwife Tibb', crake: 'Silas Crake', nan: 'Nan Tully', juno: 'Juno Finch', pym: 'Mrs Pym', clerk: 'Bank clerk', kit: 'Kit', hand: 'Mill hand', handw: 'Mill hand', monk: 'Brother', farmer: 'Farmer', farmw: 'Farmer', reedman: 'Fisher', reedwoman: 'Weaver', child: 'Child', settler: 'Traveller', settlerw: 'Traveller',
+  teal: 'Teal', hild: 'Hild', oru: 'Oru', ambrose: 'Ambrose', marl: 'Marl', esk: 'Esk', weirkeeper: 'The Weirkeeper', ibb: 'Ibb', oda: 'Old Oda', bram: 'Bram', severin: 'Prior Severin', wat: 'Wat Mason', scribe: 'Brother Lammas', tibb: 'Goodwife Tibb', crake: 'Silas Crake', nan: 'Nan Tully', juno: 'Juno Finch', pym: 'Mrs Pym', clerk: 'Bank clerk', kit: 'Kit', hand: 'Mill hand', handw: 'Mill hand', monk: 'Brother', farmer: 'Farmer', farmw: 'Farmer', reedman: 'Fisher', reedwoman: 'Weaver', child: 'Child', settler: 'Traveller', settlerw: 'Traveller', pell: 'Pell Ames', sula: 'Sula Finch', mudge: 'Old Mudge', jory: 'Jory', salter: 'Harbour hand', salterw: 'Harbour hand',
 };

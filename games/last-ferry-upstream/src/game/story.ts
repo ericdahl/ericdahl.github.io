@@ -4,24 +4,28 @@ import type { Mood } from '../art/people';
 import type { EraId } from '../world/map';
 import type { Flags } from '../world/places';
 import type { Field, StoryHooks } from './field';
-import { TREES } from './deeds';
-import { Shop, type Letter } from './menu';
+import { POST, TREES, delivered } from './deeds';
+import { FISH, Fishing } from './fish';
+import { KEEPS, ago, becomes, keepName, keepText, kept } from './hollow';
+import { SEA_BEAT, SEA_ENTER, SEA_LOOT, SEA_SPOT, SEA_TALK } from './sea';
+import { Pick, Shop, type Letter } from './menu';
+import { ITEMS } from './rules';
 import { River } from './river';
 import { reel, type Frame } from './reel';
 import { gainXp, give, healAll, join, type State } from './state';
 import { Wake } from './wake';
 
-type Line = [Who, string, Mood?];
-const run = async (g: Field, ...l: Line[]) => { for (const [w, t, m] of l) await g.say(w, t, m ?? 'calm'); };
+export type Line = [Who, string, Mood?];
+export const run = async (g: Field, ...l: Line[]) => { for (const [w, t, m] of l) await g.say(w, t, m ?? 'calm'); };
 const f = (g: Field) => g.st.f;
 const has = (g: Field, id: string) => g.st.party.includes(id as never);
 
 /** Do a thing that changes what comes after, and watch it go. */
-async function deed(g: Field, id: string, val: number | string = 1) {
+export async function deed(g: Field, id: string, val: number | string = 1) {
   const was: Flags = { ...f(g) }; f(g)[id] = val; const now: Flags = { ...f(g) };
   await g.a.fade(1, 0.35, '#1f5a6c'); g.refresh(); const w = new Wake(g.a, id, was, now); g.a.push(w); await g.a.until(() => w.ready); await g.a.fade(0, 0.35, '#1f5a6c'); await g.a.until(() => w.finished); await g.a.fade(1, 0.3, '#1f5a6c'); g.a.pop(w); g.a.snd.music(g.p.music); await g.a.fade(0, 0.35, '#1f5a6c'); g.keep();
 }
-async function shop(g: Field, name: string, who: Who, stock: string[]) { const s = new Shop(g.a, g.st, name, stock, who); g.a.push(s); await g.a.until(() => s.done); g.a.pop(s); }
+export async function shop(g: Field, name: string, who: Who, stock: string[]) { const s = new Shop(g.a, g.st, name, stock, who); g.a.push(s); await g.a.until(() => s.done); g.a.pop(s); }
 
 export function goal(s: State): string {
   const q = s.f;
@@ -39,7 +43,7 @@ export function goal(s: State): string {
   if (!q.drain) return q.sevdrain ? 'Tell Brother Ditcher in Eelmarsh to start digging.' : 'If the Iron Weir breaks now, Osselby drowns. The water needs somewhere to go. Talk to Prior Severin, in the Bell Age.';
   if (!q.dam) return q.nanok ? 'Into Crake’s mill, and find the engine.' : 'Home. Talk to Nan Tully outside the mill.';
   if (!q.head) return 'Marl is awake. Go and find her on the landing.';
-  if (!q.won) return 'Row as far upstream as there is. Before you do, there may still be letters to deliver.';
+  if (!q.won) return q.seaseen ? 'Row as far upstream as there is. Before you do, there may still be letters to deliver.' : 'Row as far upstream as there is. First, if you like: letters, and a river that reaches the sea now.';
   return 'The river runs. Go where you like.';
 }
 export function letters(s: State): Letter[] {
@@ -51,6 +55,9 @@ export function letters(s: State): Letter[] {
     { id: 'heron', to: 'Tam, about the bird', from: 'nobody', txt: 'A drawing of a knot, by a child.', hint: 'Tam is in the Deep Wood. Kit, at home, is always playing with string.', done: !!q.heron },
     { id: 'book', to: 'Brother Lammas', from: 'the Reed Age', txt: '“You asked for songs. Nobody told you, so nobody sent any.”', hint: 'Somebody at Reedfoot will know one. Brother Lammas is up at the abbey.', done: !!q.book },
     { id: 'lamps', to: 'Miss Juno Finch', from: 'the lamps', txt: 'Just a receipt: one lamp glass, returned to maker.', hint: 'The dead street lamps of the Quiet have good glass in them.', done: !!q.lamps },
+    { id: 'cat', to: 'the cat, Hermit’s Leap', from: 'Goodwife Tibb', txt: '“Come down. There is a fire, and there are rats, and nobody will say a word about your ear.”', hint: 'She is up by the falls in the Bell Age. She won’t come for a letter. She might come for a fish, or a pie.', done: !!q.cat },
+    { id: 'read', to: 'Kit, Osselby Mills', from: 'Brother Lammas', txt: '“A is for abbot.” The other twenty-five have got damp and stuck together.', hint: 'Brother Lammas, at the abbey, could draw it again. Somebody would have to carry it.', done: !!q.read },
+    ...(q.cord || s.items.cord || q.seaseen ? [{ id: 'cord', to: 'Esk, and the small one', from: 'round the bend', txt: 'No writing at all. A cord, with knots in it.', hint: s.items.cord ? 'Old Oda, at Reedfoot, would know whose hands tied it.' : 'It never got as far as the post. It must have come down with everything else.', done: !!q.cord }] : []),
   ];
 }
 
@@ -108,8 +115,9 @@ const TALK: Record<string, (g: Field, id: string) => Promise<void>> = {
   'mill:marl-still': async (g) => { await g.say('marl', '…'); await g.tell('She has one foot on the jetty and her hand flat against nothing, where the boat was when she pushed it. She is quite warm. She is not breathing, and she is not dead. It is just that nothing is happening to her.'); if (f(g).bell && !f(g).day) await run(g, ['teal', 'One stone out, Marl. I’m going as fast as I can.', 'sad']); },
   'mill:kit': async (g) => {
     const q = f(g); if (!q.still) { await run(g, ['kit', 'Teal! My shadow stopped. I kept walking and it stopped and I had to go back for it.', 'awed']); return; }
+    if (g.st.items.abc && !q.read) { await run(g, ['teal', 'This is for you. It’s taken a while.'], ['kit', 'It’s pictures. A man with no hair. A… is that a bean? What are the squiggles?'], ['ambrose', 'The squiggle is the noise the picture starts with, young Kit. That’s the whole trick of it. There’s only twenty-six.'], ['kit', 'Abbot. Bean. Cat. C-A-T. That says CAT. That’s been written on the coal shed all my LIFE.', 'awed'], ['kit', 'It says things. Everything says things. Shut up a minute, I’ve got to go and look at the whole street.', 'glad']); give(g.st, 'abc', -1); await deed(g, 'read'); await g.give('c-chalk'); return; }
     if (q.ambrose && !q.heron && !g.st.items.knot) { await run(g, ['kit', 'Look. It goes over, under, and then you sort of tell it a secret, and it comes undone. My gran’s gran’s gran’s knot.', 'glad'], ['oru', 'That is a Reedfoot net-knot. That is how you open a net without cutting it.', 'awed']); await g.give('knot'); await run(g, ['kit', 'You can have it. I know it now.']); return; }
-    await run(g, ['kit', q.dam ? 'There’s fish! There’s actual fish! I named one!' : q.book ? '“Little boat, little boat, who’s that in you?” It’s for skipping. Everybody knows it.' : q.day ? 'It’s Reed Boat Day soon. You make a little one and let it go and you’re not allowed to be sad. I don’t know why. It’s just the rule.' : 'I’m doing cat’s cradle. I’m the best in the street. It’s a short street.', q.dam ? 'glad' : 'calm']);
+    await run(g, ['kit', q.read && !q.kitr ? 'I do lessons Tuesdays. There’s eleven of them and one’s my gran. She did the word GIN first.' : q.dam ? 'There’s fish! There’s actual fish! I named one!' : q.book ? '“Little boat, little boat, who’s that in you?” It’s for skipping. Everybody knows it.' : q.day ? 'It’s Reed Boat Day soon. You make a little one and let it go and you’re not allowed to be sad. I don’t know why. It’s just the rule.' : 'I’m doing cat’s cradle. I’m the best in the street. It’s a short street.', q.dam ? 'glad' : 'calm']);
   },
   'mill:pym': async (g) => { const q = f(g), w = q.tree === 'willow'; if (w && !q.fever && !q.pymtold) { q.pymtold = 1; await run(g, ['pym', 'Pym’s Willow Tonic. My mother’s receipt, and hers, and so on back. There’s a tree in Stumpfield nobody will let them fell.']); } else await run(g, ['pym', w ? 'It’s the bark that does it. I shouldn’t say so. It’s supposed to be a secret.' : 'Coughs, colds, and nerves. It’s mostly nerves, lately.']); await shop(g, 'Mrs Pym, Apothecary', 'pym', [...(w ? ['tonic'] : []), 'bread', 'pie', 'mint', 'salts', 'broth', 'coat3']); },
   'mill:clerk': async (g) => { const q = f(g); if (q.bank === 1) { await run(g, ['clerk', 'Teal, Teal… there’s an account in that name. It was opened by the monks. With interest over eight hundred years, less charges, less more charges…', 'awed'], ['clerk', 'Eight hundred pence. We would be very grateful if you would close it.']); g.st.coins += 800; q.bank = 2; g.a.snd.play('coin'); g.note('800 pence'); return; } await run(g, ['clerk', q.bank ? 'I still dream about that ledger.' : 'The Osselby Savings Bank. Founded by the abbey almoner, in a bucket. Any account opened then would be worth a fortune by now.']); },
@@ -161,7 +169,7 @@ const TALK: Record<string, (g: Field, id: string) => Promise<void>> = {
     }
     q.watmet = 1; await run(g, ['wat', 'Two halves of a bridge. You know what that is? That’s two piers and a grudge.', 'cross'], ['wat', 'All I want is the keystone. Cut it myself. It went off the cart somewhere in Eelmarsh, down south of the town, and I’ll not go in after it. There’s leeches the size of a dog.']);
   },
-  'bell:tibb': async (g) => { const q = f(g); await run(g, ['tibb', q.bell ? 'I slept eleven hours. I didn’t know you could. I got up and I liked my husband.' : 'Every quarter hour, day and night, since my mother’s time. I’ve not had a dream longer than fifteen minutes.', q.bell ? 'glad' : 'sad']); const o = await g.ask('A bed’s twopence, and there’s soup in it.', ['Rest here (2 pence)', 'What have you got to sell?', 'Not today'], 'tibb'); if (o === 0) { if (g.st.coins >= 2) { g.st.coins -= 2; await g.rest('You feel a good deal better.'); } else await run(g, ['tibb', 'Oh, go on. You look dreadful.'], ['tibb', 'Sit.']), healAll(g.st); } else if (o === 1) await shop(g, 'Goodwife Tibb', 'tibb', ['bread', 'pie', 'mint', 'salts']); },
+  'bell:tibb': async (g) => { const q = f(g); if (q.cat && !q.tibbc) { q.tibbc = 1; await run(g, ['tibb', 'She walked in this morning as if she’d only been out for milk. I’d a letter half written to her. I felt that foolish.', 'glad'], ['tibb', 'Not a rat in the place. She’s put four of them on my pillow.']); } await run(g, ['tibb', q.bell ? 'I slept eleven hours. I didn’t know you could. I got up and I liked my husband.' : 'Every quarter hour, day and night, since my mother’s time. I’ve not had a dream longer than fifteen minutes.', q.bell ? 'glad' : 'sad']); const o = await g.ask('A bed’s twopence, and there’s soup in it.', ['Rest here (2 pence)', 'What have you got to sell?', 'Not today'], 'tibb'); if (o === 0) { if (g.st.coins >= 2) { g.st.coins -= 2; await g.rest('You feel a good deal better.'); } else await run(g, ['tibb', 'Oh, go on. You look dreadful.'], ['tibb', 'Sit.']), healAll(g.st); } else if (o === 1) await shop(g, 'Goodwife Tibb', 'tibb', ['bread', 'pie', 'mint', 'salts']); },
   'bell:stallkeeper': async (g) => { await run(g, ['farmw', f(g).tree === 'apple' ? 'Apples from the Prior’s glade. The brothers have started singing on Tuesdays.' : 'Turnips. Turnips, and also turnips.']); await shop(g, 'Market stall', 'farmw', ['bread', 'pie', ...(f(g).tree === 'apple' ? ['apple'] : []), 'mint', 'coat1']); },
   'bell:fever1': async (g) => {
     const q = f(g);
@@ -176,6 +184,7 @@ const TALK: Record<string, (g: Field, id: string) => Promise<void>> = {
   'bell:scribe': async (g) => {
     const q = f(g);
     if (q.song && !q.book) { await run(g, ['scribe', 'A song? From before the abbey? Before writing?', 'awed'], ['oru', 'I will say it. You will write it. If you add a saint I will know.'], ['scribe', '“Little boat, little boat, who’s that in you? Nobody, nobody, only the blue. Where are you going to? Down with the day. Who’ll come and fetch you? The river knows the way.”'], ['teal', 'Marl used to sing me that.', 'sad'], ['hild', 'Everybody’s gran sings that.'], ['teal', 'It hasn’t been written down yet. How could everybody’s gran sing it?']); await deed(g, 'book'); await g.give('song'); return; }
+    if (q.ambrose && !q.read && !g.st.items.abc) { await run(g, ['ambrose', 'Brother Lammas? I’ve a letter from you, sir. I’m afraid the damp’s had most of it.'], ['scribe', 'My letters! I drew them for the novices. The novices said they had managed quite well without. So I sent them down the river, to whoever could use them.', 'sad'], ['teal', 'I know somebody. He’s eight. He’s eight hundred years off, but he’s quick.'], ['scribe', 'Then I shall do it again, and better. The G was never right. It looks like a pig that has heard something.', 'glad']); await g.give('abc'); return; }
     await run(g, ['scribe', q.book ? 'I put it between the lives of two rather dull martyrs. It cheers them up.' : 'I’m writing down everything there is. I’m up to turnips. I would so like a song or two, but nobody sends any.', q.book ? 'glad' : 'calm']);
   },
   'bell:severin': async (g) => {
@@ -212,7 +221,7 @@ const TALK: Record<string, (g: Field, id: string) => Promise<void>> = {
     else if (n === 1) await run(g, ['ibb', '“Little boat, little boat, who’s that in you?” You have to say, nobody.'], ['teal', 'Nobody, nobody. Only the blue.'], ['ibb', 'You know it!', 'awed'], ['teal', 'I don’t know how I know it.', 'awed']);
     else await run(g, ['ibb', 'I like your scarf. It’s the best colour. Papa says tomorrow.', 'glad']);
   },
-  'reed:oda': async (g) => { const q = f(g); await run(g, ['oda', q.day ? 'We have had weather. We have had a night. I had forgotten how the cold gets in your knees. I am glad of it, and I am sorry, and it is both.' : 'Such a day! I was just saying. Was I just saying?', q.day ? 'sad' : 'glad']); if (q.day && !q.tree) await run(g, ['oda', 'When we lose somebody, we plant. The seed-keeper is in the Deep Wood, over the ford. I think it should be you who chooses.']); },
+  'reed:oda': async (g) => { const q = f(g); if (g.st.items.cord && !q.cord && q.day) { await cordHome(g); return; } await run(g, ['oda', q.day ? 'We have had weather. We have had a night. I had forgotten how the cold gets in your knees. I am glad of it, and I am sorry, and it is both.' : 'Such a day! I was just saying. Was I just saying?', q.day ? 'sad' : 'glad']); if (q.day && !q.tree) await run(g, ['oda', 'When we lose somebody, we plant. The seed-keeper is in the Deep Wood, over the ford. I think it should be you who chooses.']); },
   'reed:bram': async (g) => { await run(g, ['bram', f(g).day ? 'Esk’s boat is gone. He went up. Nobody goes up.' : 'Biting well today. Same fish, I sometimes think.', f(g).day ? 'sad' : 'glad']); },
   'reed:child1': async (g) => { await run(g, ['child', f(g).day ? 'I grew! Look! I’m taller than the mark!' : 'I’ve got a wobbly tooth. It’s been wobbly for AGES.', f(g).day ? 'glad' : 'cross']); },
   'reed:weaver': async (g) => { const q = f(g); if (q.day && q.ambrose && !q.song) { await run(g, ['reedwoman', 'She was always singing it. “Little boat, little boat.” I can’t get it out of the reeds. I weave, and it’s in there.', 'sad'], ['oru', 'Tell it to me. All of it. I will keep it in knots until we find somebody with ink.']); q.song = 1; g.a.snd.play('get'); g.note('Oru has the song, in knots'); return; } await run(g, ['reedwoman', q.day ? 'I finished it. The mat. I’d been on the same row, I think, for a while.' : 'I’ll just finish this row.']); },
@@ -266,8 +275,18 @@ const SPOT: Record<string, (g: Field, id: string) => Promise<void>> = {
     if (c === null || c === undefined || c === era) { g.a.snd.music(g.p.music); void g.a.fade(0, 0.3); return; }
     g.a.snd.play('ripple'); if (c === 'head') await g.go('weir:steps', 19, 33, 3, false); else await g.go(`${c}:town`, 32, 19, 1, false); void g.a.fade(0, 0.4);
   },
-  boulder: async (g) => { const t: Record<EraId, string> = { reed: 'A boulder, with a curl scratched into it. Children have been sliding down it for years, or for one afternoon.', bell: 'The boulder. Somebody has stood a market cross behind it, and nobody has moved it. The curl is still there.', mill: 'The boulder. The council has written to itself about having it removed, eleven times.', quiet: 'The boulder. The curl is worn nearly smooth. You put your finger in it, and it fits.', sea: '' }; await g.tell(t[g.p.era]); },
-  shrine: async (g) => { const t: Record<EraId, string> = { reed: 'A small reed boat.', bell: '“Saint Ibb of the Landing.” The boats are fresh. Nobody can say who she was. They say you must let one go, and not be sad.', mill: 'Paper boats, tin boats, one very good one with a funnel. Tomorrow they all go in the river, if there is enough of it.', quiet: 'The boats have turned to stone, or the ash has set on them. Somebody still came here, right up to the end.', sea: '' }; await g.tell(t[g.p.era]); },
+  boulder: async (g) => {
+    const t: Record<EraId, string> = { reed: 'A boulder, with a curl scratched into it. Children have been sliding down it for years, or for one afternoon.', bell: 'The boulder. Somebody has stood a market cross behind it, and nobody has moved it. The curl is still there.', mill: 'The boulder. The council has written to itself about having it removed, eleven times.', quiet: 'The boulder. The curl is worn nearly smooth. You put your finger in it, and it fits.', sea: 'The boulder. There is a brass plate on it: “MOORING STONE, OR POSSIBLY ALTAR. DO NOT SLIDE.” There is a groove down one side where people have slid.' };
+    const q = f(g), era = g.p.era; if (!q[`bo${era}`] || !q.still) { q[`bo${era}`] = 1; await g.tell(t[era]); } if (!q.still) return; await hollow(g);
+  },
+  rod: async (g) => { await fishing(g); },
+  puss: async (g) => {
+    const q = f(g), s = g.st, has = s.items.fish ? 'fish' : s.items.pie ? 'pie' : ''; if (!q.ambrose) { g.a.snd.play('mew'); await g.tell('A grey cat with a torn ear, on the warm side of a rock. She is looking at a spot just past you, where somebody more interesting might be.'); return; }
+    await run(g, ['ambrose', '“To the cat, Hermit’s Leap.” That’ll be you, madam.']); await g.tell('The cat smells the letter, both sides, and then sits on it.'); if (!has) { await run(g, ['hild', 'You’ll not shift her with paper. My aunt had one like that. You want fish.']); return; }
+    const o = await g.ask('She has noticed your bag. She has noticed one thing in your bag.', [has === 'fish' ? 'Give her a fried fish' : 'Give her an eel pie', 'Not today']); if (o !== 0) return; give(s, has, -1); g.a.snd.play('purr'); await g.tell('It goes down in four bites. She washes one paw, thinks it over, and sets off down the mountain with her tail straight up. She doesn’t look back to see if you’re coming.'); await deed(g, 'cat'); await g.give('c-whisker'); await run(g, ['oru', 'She walked in front the whole way. I do not think we delivered her. I think she delivered us.', 'glad']);
+  },
+  chalk: async (g) => { await g.tell('Chalk, on the last dry wall, in a big round hand. “TUESDAY. No wind. Mr Ames stood still at the corner and did not finish his sentence. I have written it down here in case he wants it: AND ANOTHER THING.”'); if (!f(g).chalkr) { f(g).chalkr = 1; await g.tell('It goes on all the way round. The last line is lower down, where somebody was sitting. “If you can read this, then that’s all right.”'); await run(g, ['ambrose', 'I used to read a bit every morning. I never knew who taught them.', 'sad']); } },
+  shrine: async (g) => { const t: Record<EraId, string> = { reed: 'A small reed boat.', bell: '“Saint Ibb of the Landing.” The boats are fresh. Nobody can say who she was. They say you must let one go, and not be sad.', mill: 'Paper boats, tin boats, one very good one with a funnel. Tomorrow they all go in the river, if there is enough of it.', quiet: 'The boats have turned to stone, or the ash has set on them. Somebody still came here, right up to the end.', sea: '“SAINT IBB, PATRON OF PEOPLE WHO ARE JUST GOING TO SEE.” The boats are fresh. They still do it. Of course they still do it.' }; await g.tell(t[g.p.era]); },
   bed: async (g) => { if (await g.ask('Your own bed. It is exactly as you left it.', ['Sleep a bit', 'No time']) === 0) await g.rest('You slept in your own bed.'); },
   reedboat: async (g) => { await g.tell('On the shelf, between the tide tables and the tea: a little boat made of reeds, very old, very light. Marl says you came with it.'); },
   gate: async (g) => { await g.tell('The abbey gate. There is a board with a drawing of Hild on it, and the word NO.'); },
@@ -311,6 +330,46 @@ const SPOT: Record<string, (g: Field, id: string) => Promise<void>> = {
     if (i === 0) await run(g, ['oru', 'It’s Esk.', 'sad']); if (i === 1) await run(g, ['teal', 'That’s the night I broke the stone. That’s what I did.', 'sad'], ['hild', 'You let the day end, girl. The river did the rest.']); if (i === 3) await run(g, ['ambrose', 'All that way. Every age. Asking everybody he met for just a little longer.', 'sad']); g.cam.to = null;
   },
 };
+
+// ---- small occupations ----------------------------------------------------
+/** Put a thing in, go downstream, take out what has become of it. */
+async function hollow(g: Field) {
+  const q = f(g), s = g.st, k = kept(q, g.p.era);
+  if (!k) {
+    if (!q.hol1) { q.hol1 = 1; await g.tell('Round the back, near the bottom, there is a dry hollow about the size of a loaf. It is in the same place in every age.'); await run(g, ['teal', 'I used to keep things in there. Marl always said, if you want something good, put something ordinary somewhere safe and go away for a while.']); }
+    const own = Object.keys(KEEPS).filter((i) => s.items[i]); if (await g.ask('The hollow under the boulder is empty.', [own.length ? 'Put something in it' : 'You have nothing to put in it', 'Leave it be']) !== 0 || !own.length) return;
+    const p = new Pick(g.a, 'Leave what?', own.map((i) => ({ id: i, label: ITEMS[i]!.name, right: `${s.items[i]}`, tip: 'It will keep. What it keeps as is another matter.' }))); g.a.push(p); await g.a.until(() => p.done !== undefined); g.a.pop(p); if (!p.done) return;
+    give(s, p.done, -1); q.hol = `${p.done}@${g.p.era}`; g.a.snd.play('chest'); await g.tell('You push it well to the back, where it’s dry. Now all it needs is somebody to come along in a few hundred years.'); g.keep(); return;
+  }
+  const n = ITEMS[k.item]!.name;
+  if (k.steps < 0) { await g.tell(`Empty. Of course it is. You haven’t put it in yet, and won’t for another ${ago(-k.years)}.`); return; }
+  if (k.steps === 0) { if (await g.ask(`${n}, right at the back, where you left it. It hasn’t had time to become anything.`, ['Leave it there', 'Take it back']) === 1) { delete q.hol; await g.give(k.item); g.keep(); } return; }
+  const r = becomes(k.item, k.steps, s.charms); delete q.hol; g.a.snd.play('chest'); await g.tell(`You reach in. You left it here a minute ago, and ${ago(k.years)} ago.`); await g.tell(keepText(r)); if (!s.book.aged.includes(r)) s.book.aged.push(r);
+  if (r === 'soup') { await run(g, ['hild', 'Teal. What did you leave in there?'], ['teal', 'Broth.'], ['hild', 'Behind you.', 'awed']); if (await g.fight('soup', { noFlee: true, music: 'boss' }) !== 'won') return; await run(g, ['ambrose', 'I’ve had worse. In canteens.']); await g.give('c-ladle'); } else await g.give(r);
+  void keepName; g.keep();
+}
+/** A line in the water, in whichever century. */
+async function fishing(g: Field) {
+  const q = f(g), s = g.st, era = g.p.era; if (!q.rod1) { q.rod1 = 1; await g.tell('A rod, a float, and a bucket. They belong to the landing, not to anybody. There seems to have been one here in every age.'); }
+  await g.a.fade(1, 0.25, '#0f2a3a', true); let on = true, seen = false;
+  while (on) {
+    const w = new Fishing(g.a, era, q, g.p.theme, s.book.fish); g.a.push(w); if (!seen) { void g.a.fade(0, 0.25, '#0f2a3a', true); seen = true; } await g.a.until(() => w.done !== undefined); const d = w.done; if (!d) { await g.a.fade(1, 0.25, '#0f2a3a', true); g.a.pop(w); break; }
+    const c = d.fish; s.book.fish[c.id] = Math.max(s.book.fish[c.id] ?? 0, d.size);
+    if (c.id === 'gold') { const o = await g.ask('He is about as long as your finger, and he has every intention of being bigger.', ['Put him back', 'Sell him (40 pence)']); if (o === 0) { g.a.snd.play('splash'); g.a.pop(w); await deed(g, 'pike'); await run(g, ['teal', 'Go on, then. Get enormous.', 'glad']); return; } s.coins += 40; g.a.snd.play('coin'); }
+    else if (c.id === 'old') { g.a.snd.play('splash'); await g.tell('Nobody says anything about selling him. You hold him in the shallows until he has got his breath, and he goes, without hurrying, like a barge.'); if (!s.charms.includes('c-scale')) await g.give('c-scale'); }
+    else {
+      const junk = ['shape' in c.look && ['boot', 'spoon', 'bones', 'buttons', 'kettle'].includes(c.look.shape ?? '')][0], o = await g.ask(d.best && !junk ? 'What will you do with it?' : junk ? 'Well. It’s something.' : 'Another one.', junk ? [`Sell it (${c.pence} pence)`, 'Throw it back'] : ['Fry it for later', `Sell it (${c.pence} pence)`, 'Put it back']);
+      if (junk ? o === 0 : o === 1) { s.coins += c.pence; g.a.snd.play('coin'); g.note(`${c.pence} pence`); } else if (!junk && o === 0) { give(s, 'fish'); g.a.snd.play('get'); g.note('Fried fish'); } else g.a.snd.play('plop');
+    }
+    const n = FISH.filter((k) => s.book.fish[k.id]).length; if (n === 1 && !q.fish1) { q.fish1 = 1; g.note('It’s in the notebook'); } g.a.pop(w); g.keep();
+  }
+  g.a.snd.music(g.p.music); void g.a.fade(0, 0.3, '#0f2a3a', true); g.keep();
+}
+async function cordHome(g: Field) {
+  await run(g, ['oru', 'Oda. Read this. Tell me I have it wrong.'], ['oda', 'Where did you…', 'awed']); await g.tell('She runs it through her fingers once, quickly, and then again, very slowly.');
+  await run(g, ['oda', 'This is Mara’s hand. Esk’s Mara. Look, she never would tuck the ends in.', 'sad'], ['oda', 'She went down to see where it goes. Before any of this. Ibb was just walking. She said she’d send word, and no word came, and we planted for her.', 'sad'], ['oru', '“To Esk, and the small one. It is very big. Come and see.”'], ['teal', 'That’s my mother.', 'awed'], ['oda', 'Yes. You put your foot in the boat the same way.', 'glad'], ['teal', 'He said tomorrow because she’d gone round the bend and not come back.', 'sad'], ['oda', 'He did. And there it was, all that time, in the water, on its way.', 'sad']);
+  await g.tell('Oda takes a new cord out of her sleeve, and sits down, and begins to tie. After a while somebody else sits down next to her.'); g.st.f.cordkept = 1; await deed(g, 'cord'); await run(g, ['oda', 'Keep hers. You’ll be seeing him before I do.']);
+}
 
 // ---- the big scenes --------------------------------------------------------
 async function stillness(g: Field) {
@@ -377,10 +436,10 @@ async function last(g: Field) {
   const q = f(g);
   await run(g, ['weirkeeper', 'You again. It is a fine evening. We always say so.'], ['teal', 'Esk. It’s me. It’s Ibb.', 'sad'], ['weirkeeper', 'Ibb is on the landing. She is five. She has a boat.'], ['teal', 'She went round the bend. It took her a long way. She got looked after. She’s nineteen. She’s got your job.', 'sad'], ['weirkeeper', 'I have had a great many people at this door, in two thousand years, telling me whatever they thought would open it.', 'cross'], ['weirkeeper', 'If you are lying, I lose her. If you are telling the truth, I lose her. Do you see? There isn’t a tomorrow I can afford.', 'sad']);
   let r = await g.fight('weirkeeper', { noFlee: true, music: 'final' }); if (r !== 'won') return; q.keeper = 1; healAll(g.st);
-  g.busy++; g.a.shake = 8; g.a.snd.play('boom'); await run(g, ['weirkeeper', 'No. No, don’t. If I put it down now it will all come at once. I can’t. I don’t know how to put it down!', 'awed'], ['teal', 'Then let us take an end.']); g.busy--;
-  const h = [q.fever && 'Dot Brazier, and forty daughters of Braziers', q.charter && 'two hundred and eleven mill hands', q.orchard && 'somebody with an apple tree they planted themselves', q.heron && 'herons, a whole sky of them', q.book && 'every child who ever skipped to that song', q.lamps && 'a long line of white lights, coming on one at a time'].filter(Boolean) as string[];
+  g.busy++; g.a.shake = 8; g.a.snd.play('boom'); if (q.cord) await run(g, ['teal', 'She sent word, Papa. Mara did. It only took the long way round.', 'sad'], ['weirkeeper', 'That is her knot. She never would tuck the ends in.', 'awed'], ['oru', '“To Esk, and the small one. It is very big. Come and see.”']); await run(g, ['weirkeeper', 'No. No, don’t. If I put it down now it will all come at once. I can’t. I don’t know how to put it down!', 'awed'], ['teal', 'Then let us take an end.']); g.busy--;
+  const h = [q.fever && 'Dot Brazier, and forty daughters of Braziers', q.charter && 'two hundred and eleven mill hands', q.orchard && 'somebody with an apple tree they planted themselves', q.heron && 'herons, a whole sky of them', q.book && 'every child who ever skipped to that song', q.lamps && 'a long line of white lights, coming on one at a time', q.cat && 'cats, who do not haul on ropes, but have come to see it done properly', q.read && 'a whole street who can read the word HEAVE', q.cord && 'everybody who ever tied a knot and hoped', q.light && 'people off the boats, with their sleeves already rolled up'].filter(Boolean) as string[];
   if (h.length) { await g.tell('And there are people behind you. They have come up the bank from every age there is, because somebody once did them a good turn, and it ran downstream.'); await g.tell(h.map((s, i) => (i === 0 ? s[0]!.toUpperCase() + s.slice(1) : s)).join('; ') + '. They all take hold.'); }
-  r = await g.fight('flood', { noFlee: true, music: 'final', cut: h.length * 0.07 }); if (r !== 'won') return; q.flood = 1;
+  r = await g.fight('flood', { noFlee: true, music: 'final', cut: Math.min(0.45, h.length * 0.06) }); if (r !== 'won') return; q.flood = 1;
   await choice(g);
 }
 async function choice(g: Field) {
@@ -405,12 +464,15 @@ async function ending(g: Field) {
   if (q.tree) add([`${q.tree === 'oak' ? 'mill:wood' : 'mill:wood'}`, 24, 18], `There is a tree in Stumpfield that nobody would cut. ${q.charter && q.tree === 'oak' ? 'Two hundred and eleven people once stood round it, and went home at five o’clock.' : q.tree === 'apple' ? 'You can hear the cider stall from there.' : q.tree === 'willow' ? 'The bark is off as high as a person can reach. It doesn’t seem to mind.' : 'It has a good deal of shade in it.'}`);
   add(['mill:town', 28, 19], e === 'catch' ? 'In Osselby an old woman named Marl runs a ferry, next to a bridge, for no reason she can give. She keeps two cups out. She has taken on a lad called Kit.' : e === 'sing' ? 'In Osselby there is a bridge, and beside it, for people who are not in a hurry, a ferry. It has three ferrymen. One of them makes boats out of reeds, and asks everybody to supper.' : 'In Osselby there is a bridge, and beside it, for people who are not in a hurry, a ferry. Teal runs it. It goes across. If you ask nicely, it goes up.');
   add(['quiet:town', 22, 20], `And three hundred years on there is a town by the water. ${q.orchard ? 'It has apple trees. ' : ''}${q.lamps ? 'It has lights. ' : ''}It has a letterbox, and a postman with sore feet, who is late, because everybody will stop and talk.`);
+  if (q.light) add(['sea:strand', 34, 9], `And past that, where the river stops being one, there is a light. ${q.cord ? 'Under it, all along the wall, people have tied cords, and other people have answered them.' : 'It comes round every nine seconds. You can set your heart by it.'}`);
+  if (q.pike) add(['mill:town', 34, 22], 'Nobody ever landed Old Gold. A great many people nearly did, and have told a great many other people about it.');
   add(['quiet:fen', 24, 17], 'Oru keeps the tally. One mark for each day. He has started to run out of wall, and is extremely pleased about it.');
   add(['quiet:gorge', 22, 20], e === 'catch' ? 'The river Ossel has only ever run one way. Somebody must have told it otherwise, once.' : 'The river Ossel has only ever run one way. It has been told otherwise. It was very nice about it.');
-  await reel(g.a, S); g.a.dark = 1; q.day = 1; const n = Object.keys(q).filter((k) => ['fever', 'charter', 'orchard', 'heron', 'book', 'lamps'].includes(k)).length; await g.tell(`The end. You delivered ${n} of 6 letters.${e !== 'sing' ? ' There is another way for it to end.' : ''}`); await g.tell('You are back on the landing. The river is yours to wander, and the boat is called what she is called: you can always go up again, and choose differently.');
+  await reel(g.a, S); g.a.dark = 1; q.day = 1; await g.tell(`The end. You delivered ${delivered(q)} of ${POST.length} letters.${e !== 'sing' ? ' There is another way for it to end.' : ''}`); await g.tell('You are back on the landing. The river is yours to wander, and the boat is called what she is called: you can always go up again, and choose differently.');
   g.st.seen = [...new Set([...g.st.seen, `end:${e}`])]; healAll(g.st); g.me.alpha = 1; await g.go('mill:town', 28, 20, 2, false); void g.a.fade(0, 1);
 }
-const BEAT: Record<string, (g: Field) => Promise<void>> = { ringer, ninth, nobody, engine, weirkeeper: async (g) => (f(g).flood ? choice(g) : last(g)) };
+Object.assign(ENTER, SEA_ENTER); Object.assign(TALK, SEA_TALK); Object.assign(SPOT, SEA_SPOT); Object.assign(LOOT, SEA_LOOT);
+const BEAT: Record<string, (g: Field) => Promise<void>> = { ...SEA_BEAT, ringer, ninth, nobody, engine, weirkeeper: async (g) => (f(g).flood ? choice(g) : last(g)) };
 
 export const STORY: StoryHooks = {
   goal,
