@@ -62,6 +62,7 @@ export class Game {
     if (s.step === 17 && !this.bubble) this.starAt('bubble');
     if (s.step === 20) this.dropStar5(280, 60);
     if (s.step === 23) s.step = 22; // the long night starts over
+    if (s.step === 8) this.firstRound(); // so does Gus
     this.w.waterAt(s.x, s.z) && this.place(this.home());
   }
 
@@ -112,11 +113,11 @@ export class Game {
     const k = s.step;
     for (const r of RECIPES) if (r.from === k) this.emit('unlock', 0, 0, 0, 0, r.name); for (const q of Object.values(PIECE)) if (q.from === k && k > 5) this.emit('unlock', 0, 0, 0, 1, q.name);
     if (k === 2) this.say('gathered');
-    if (k === 3) { this.say('rattle'); while (this.foes.filter((f) => !f.pet && dist(f.x, f.z, 58, 58) < 50).length < 3) this.foe('bunny', 62 + this.rnd() * 14, 44 + this.rnd() * 30); }
+    if (k === 3) { this.say('rattle'); this.firstBunnies(); }
     if (k === 4) this.say('bonked');
     if (k === 5) { this.say('nest'); this.first('nest'); }
     if (k === 7) { this.say('star1'); this.first('star'); }
-    if (k === 8) { this.say('hall', () => { this.gus.st = 'patrol'; this.gus.i = 0; this.gus.scripted = true; const f = this.h.spots; void f; this.emit('rumble'); }); this.first('gus'); }
+    if (k === 8) { this.say('hall', () => this.firstRound()); this.first('gus'); }
     if (k === 9) this.say('gusgone');
     if (k === 10) { this.say('flopstart'); for (let i = 0; i < 3; i++) this.foe('bunny', 80 + i * 6, 268 + (i % 2) * 6).guard = 1; }
     if (k === 12) this.say('star2');
@@ -129,6 +130,10 @@ export class Game {
     if (k === 22) this.say('stand');
     this.emit('save');
   }
+  /** Three bunnies to practise on. */
+  private firstBunnies(): void { while (this.foes.filter((f) => !f.pet && dist(f.x, f.z, 58, 58) < 50).length < 3) this.foe('bunny', 62 + this.rnd() * 14, 44 + this.rnd() * 30); }
+  /** Gus sets off down the hall for the first time. */
+  private firstRound(): void { this.gus.st = 'patrol'; this.gus.i = 0; this.gus.scripted = true; this.emit('rumble'); }
   chat(who: Who): void {
     const k = this.s.step;
     if (who === 'moss' && k === 0) return this.say('hello', () => this.advance());
@@ -191,7 +196,7 @@ export class Game {
     // Dust bunnies at home
     this.foes = this.foes.filter((f) => f.pet);
     if (this.s.flags.pet && !this.foes.length) this.foe('bunny', this.p.x + 2, this.p.z + 2).pet = true;
-    if (this.s.step >= 4) this.populate();
+    if (this.s.step >= 4) this.populate(); else if (this.s.step === 3) this.firstBunnies();
   }
   populate(): void {
     const L: [number, number, Foe['k']][] = [[70, 80, 'bunny'], [90, 40, 'bunny'], [28, 128, 'bunny'], [180, 126, 'bunny'], [240, 128, 'bunny'], [140, 200, 'bunny'], [40, 200, 'bunny'], [90, 246, 'bunny'], [100, 205, 'fizz'], [60, 238, 'fizz'], [112, 236, 'fizz'], [215, 240, 'bunny'], [300, 200, 'bunny'], [290, 255, 'lop'], [150, 185, 'lop'], [240, 66, 'lop'], [310, 80, 'bunny'], [300, 60, 'fizz']];

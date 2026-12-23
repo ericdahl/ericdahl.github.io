@@ -168,7 +168,7 @@ export function stepGus(g: Game, dt: number, inp: Input): void {
     suck(); for (const l of g.loose) if (l.k !== 'sock' && l.k !== 'star' && l.k !== 'bundle' && l.y < 1 && dist(l.x, l.z, u.x, u.z) < GUS_R + 1) { l.amount = 0; u.ate++; }
     g.loose = g.loose.filter((l) => l.amount > 0); for (const n of g.nodes) if (!n.gone && dist(n.x, n.z, u.x, u.z) < GUS_R + (n.solid ? 3 : 1)) { n.gone = true; if (n.solid) g.w.remove(n.solid); g.emit('puff', n.x, 1, n.z); } // he tidies
     if (u.scripted && s.step === 8 && u.x < Math.min(100, p.x - 22)) g.advance();
-    if (q < 3) { u.i++; if (u.scripted && u.i === 3) u.i = 11; if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
+    if (q < 3) { u.i++; if (u.scripted && u.i === 3) u.i = 11; if (u.i >= ROUND.length || (u.scripted && u.i === 12)) { if (u.scripted && s.step === 8) g.advance(); u.st = 'off'; u.scripted = false; g.emit('beep', u.x, 2, u.z); } }
     return;
   }
   if (u.st === 'parked') {
