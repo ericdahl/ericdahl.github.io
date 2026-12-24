@@ -1,0 +1,3 @@
+// node tools/support.js   does a kind of tower help? The robot is made to like it more or less, on the later maps.
+import { shift, perksFor } from './bot.js'; import { starsOf } from '../src/sim/sim.js';
+const kinds = process.argv.slice(2); for (const k of kinds) { let row = k.padEnd(10); for (const f of [0, 1, 2, 4, 8]) { let up = 0, st = 0, n = 0, c = 0; for (let level = 8; level < 16; level++) for (let seed = 1; seed <= 3; seed++) { const S = shift({ level, skill: 0.85, shift: 'storm', seed, perks: perksFor(level * 2.2), fond: { [k]: f || 1e-6 } }); up += S.up; st += starsOf(S); n++; c += S.towers.filter(t => t.k === k).length; } row += `  x${f}: up ${(up / n).toFixed(0).padStart(3)} (${(c / n).toFixed(1)} built)`; } console.log(row); }

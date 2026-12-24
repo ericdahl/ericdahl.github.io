@@ -43,7 +43,8 @@ const say = (S, k, o) => { if (S.ev.length < 400) S.ev.push({ k, ...o }); };
 // ---- Prices and numbers -------------------------------------------------------------------------------------------
 export function price(S, k) {
   let c = TOWERS[k].cost; if ((k === 'limiter' || k === 'balancer') && P(S, k) >= 3) c *= 0.8;
-  return Math.round(c * (S.twists.includes('cheap') ? 0.75 : 1) / 5) * 5;
+  const same = S.towers.filter(t => t.k === k).length; // each copy costs more, so a mix is worth having
+  return Math.round(c * (1 + 0.16 * same) * (S.twists.includes('cheap') ? 0.75 : 1) / 5) * 5;
 }
 export const upPrice = (S, t) => (t.br ? 0 : Math.round(TOWERS[t.k].cost * STEP[t.lv === 3 ? 3 : t.lv] * (S.twists.includes('cheap') ? 1.15 : 1) / 5) * 5);
 export const worth = (S, t) => (S.t - t.born < 5 || S.phase === 'ready' ? t.spent : Math.floor(t.spent * 0.75));
@@ -130,7 +131,7 @@ function hit(S, t, f, dmg, o = {}) {
 }
 function drop(S, f, swallowed) {
   f.dead = true; const F = FOES[f.k];
-  let pay = F.boss ? 60 : F.part ? 1 : F.cost * 4 * (f.copy || f.again ? 0.25 : 1); if (f.vuln && f.hold > 0) pay *= 2;
+  let pay = F.boss ? 60 : F.part ? 1 : F.cost * 4 * (f.copy || f.again ? 0.25 : 1); if (f.vuln > 0.9 && f.hold > 0) pay *= 2;
   f.purse = pay; const whole = Math.max(1, Math.round(pay)); earn(S, whole); S.sum.dropped++; say(S, 'drop', { x: f.x, y: f.y, kind: f.k, n: whole, swallowed });
   if (swallowed) return;
   if (f.k === 'frag') for (let i = 0; i < 3; i++) arrive(S, 'shard', f.r, Math.max(0, f.d - i * 9), {});

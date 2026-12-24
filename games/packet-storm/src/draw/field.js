@@ -162,7 +162,7 @@ function drawFoe(g, S, f, t, sc) {
   g.restore(); if (F.good) { g.restore(); return; }
   const r = F.size * big;
   if (f.sh > 0) { g.beginPath(); g.arc(0, 0, r + 4.5, -1.57, -1.57 + TAU * f.sh / (F.shield * sim.toughness(S))); g.strokeStyle = '#ff6f7d'; g.lineWidth = 2.6; g.stroke(); }
-  if (f.hold > 0 && !f.again) { g.globalAlpha = 0.8; oval(g, 0, r * 0.75, r * 1.15, r * 0.5, f.vuln ? '#9be0ff' : C.gold, 0); g.globalAlpha = 1; }
+  if (f.hold > 0 && !f.again) { g.globalAlpha = 0.8; oval(g, 0, r * 0.75, r * 1.15, r * 0.5, f.vuln > 0.9 ? '#9be0ff' : C.gold, 0); g.globalAlpha = 1; }
   if (f.slow > 0) { g.globalAlpha = 0.8; for (const s of [-1, 1]) ball(g, s * r * 0.75, r * 0.7 + ((t * 9 + s) % 5), 1.7, C.sky, 0); g.globalAlpha = 1; }
   if (f.markT > 0) { const q = r + 3.5; g.strokeStyle = C.coral; g.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.45 + t; g.beginPath(); g.arc(0, 0, q, a, a + 0.65); g.stroke(); } }
   if (!hid && f.hp < f.max * 0.995) { const w = F.boss ? 46 : Math.max(16, r * 1.9), hy = -r * (F.boss ? 1.55 : 1.2) - 7; rr(g, -w / 2 - 1.5, hy - 1.5, w + 3, F.boss ? 8 : 6, 3); g.fillStyle = C.ink; g.fill(); rr(g, -w / 2, hy, Math.max(2, w * f.hp / f.max), F.boss ? 5 : 3, 1.5); g.fillStyle = f.hp > f.max * 0.5 ? '#7fd86a' : f.hp > f.max * 0.25 ? C.gold : C.coral; g.fill(); }
