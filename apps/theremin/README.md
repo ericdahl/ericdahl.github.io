@@ -39,12 +39,12 @@ A theremin you play by waving your hands at the webcam. One hand sets the pitch,
 
 ## Privacy and storage
 
-Video frames go from the camera to the hand tracker and the canvas, on the device; nothing is uploaded or recorded. The only network requests are the app itself, an anonymous ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits, and, the first time the camera is used, the tracker:
+Video frames go from the camera to the hand tracker and the canvas, on the device; nothing is uploaded or recorded. The only network requests are the app itself, a ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits, and, the first time the camera is used, the tracker:
 
 - MediaPipe's WASM runtime from jsDelivr (`cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@<version>/wasm`, about 3.5 MB compressed).
 - The `hand_landmarker.task` model from Google's model bucket (`storage.googleapis.com/mediapipe-models`, about 8 MB).
 
-The browser caches both. Settings are kept in `localStorage`; loops are kept in memory only and are gone on reload.
+The browser caches both. The ping carries the app's name and a random id that lasts until the page closes; the server's log also records your IP address and browser. Settings are kept in `localStorage`; loops are kept in memory only and are gone on reload.
 
 ## Development
 

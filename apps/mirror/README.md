@@ -42,7 +42,7 @@ The effects:
 
 ## Privacy and storage
 
-The video never leaves the device: there's no server and no upload. The app sends an anonymous ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits, and nothing else. Photos and clips go only where you send them from the share sheet, or to your downloads. `localStorage` keeps which effect was last on, the slider positions and which camera, and nothing else.
+The video never leaves the device: there's no server and no upload. The only thing the app sends is a ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits. The ping carries the app's name and a random id that lasts until the page closes; the server's log also records your IP address and browser. Photos and clips go only where you send them from the share sheet, or to your downloads. `localStorage` keeps which effect was last on, the slider positions and which camera, and nothing else.
 
 ## Development
 

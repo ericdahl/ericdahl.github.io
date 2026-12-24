@@ -73,7 +73,7 @@ export function openData(view: HTMLElement): () => void {
         h(
           'p',
           { class: 'muted small' },
-          'Everything is stored in this browser on this device. Your books never leave it. The only things sent are searches and lookups to Open Library, and an anonymous ping that counts visits. Clearing site data deletes your shelves, so export now and then.',
+          'Everything is stored in this browser on this device. Your books never leave it. The only things sent are searches and lookups to Open Library, and a ping that counts visits (the server logs your IP address and browser). Clearing site data deletes your shelves, so export now and then.',
         ),
         h(
           'div',

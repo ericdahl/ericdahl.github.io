@@ -59,7 +59,7 @@ The unit tests drive the counter with synthetic people: a small forward-kinemati
 - **Video.** The camera picture is processed on the device, frame by frame, and never uploaded or recorded.
 - **Downloads.** The pose library's JavaScript is bundled with the app. Its WebAssembly runtime (about 15 MB, less compressed) comes from jsDelivr, and the model file (`pose_landmarker_lite.task`, about 5.8 MB) from Google's `storage.googleapis.com/mediapipe-models`. Both are fetched the first time you start the camera; after that the browser usually has them cached. Apart from the visit count below, nothing else goes over the network.
 - **Storage.** Workouts and settings are kept in `localStorage` on this device and browser. Clearing site data deletes them, so export now and then.
-- **Visits.** The app sends an anonymous ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits. It says nothing about you or your workouts.
+- **Visits.** The app sends a ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits. The ping carries the app's name and a random id that lasts until the page closes; the server's log also records your IP address and browser. Nothing about your workouts is sent.
 
 ## Export format (JSONL)
 

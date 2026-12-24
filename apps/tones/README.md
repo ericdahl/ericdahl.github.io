@@ -69,7 +69,7 @@ Audio never leaves the device and is never stored: only pitch frames are kept, a
 - up to 3000 scored attempts: time, item, tones and scores;
 - the last word you were on.
 
-Clearing site data, or the buttons on the Progress page, deletes them. The only network requests are loading the page and an anonymous ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits.
+Clearing site data, or the buttons on the Progress page, deletes them. The only network requests are loading the page and a ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits. The ping carries the app's name and a random id that lasts until the page closes; the server's log also records your IP address and browser.
 
 ## Development
 
