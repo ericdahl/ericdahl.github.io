@@ -85,7 +85,7 @@ export const LEVELS = [
     say: 'I asked listeners to try again later. They all heard "now". Every one of them. At once.',
     won: 'Back on air. This next song is ten minutes of silence, for my nerves.',
     routes: [[[1, -1], [1, 2.4], [3.4, 2.4], [3.4, .8], [7, .8], [7, 3.6], [5, 3.6], [5, 5.6], [1.2, 5.6], [1.2, 8], [7, 8], [7, 10], [4, 10], [4, 11]]],
-    pads: [[2.2, 1], [5.2, 2.2], [3.8, 3.8], [2.2, 3.9], [6.3, 5], [8.2, 2.4], [2.6, 6.8], [4.2, 6.8], [5.8, 6.7], [3, 9.1], [5.5, 9.05], [8.2, 8.8], [.6, 4], [2.2, 9.6]],
+    pads: [[2.2, 1], [5.2, 2.2], [3.8, 3.8], [2.2, 3.9], [6.3, 5], [8.2, 2.4], [2.6, 6.8], [4.2, 6.8], [5.8, 6.7], [3, 9.1], [5.5, 9.05], [8.2, 8.8], [.6, 4], [1.9, 9.5]],
     waves: ['ping 1 + syn 1', 'retry 1', 'syn 2 + retry 1', 'tls 1 + jumbo 1', 'syn 4 + retry 1', 'trojan 1 + ransom 1', 'worm 1 + syn 2', 'retry 2 + jumbo 1 + syn 1', 'syn 2 + tls 1, worm 1 + trojan 1'], news: ['retry'] },
   { id: 'exchange', name: 'The Exchange', who: 'Odd and Even, engineers', start: 300, power: 2.5, pts: 15, grow: 3.4,
     say: 'Three networks meet here. One of us is worried about small questions with enormous answers. The other one is also worried.',
