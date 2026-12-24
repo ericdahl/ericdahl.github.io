@@ -93,7 +93,7 @@ export class List {
 }
 
 export class App {
-  W = 480; H = 270; S = 2; low: HTMLCanvasElement; lg: CanvasRenderingContext2D; sg: CanvasRenderingContext2D;
+  W = 480; H = 270; S = 2; low: HTMLCanvasElement; lg: CanvasRenderingContext2D; sg: CanvasRenderingContext2D; private big: HTMLCanvasElement | null = null;
   inp = new Input(); scenes: Scene[] = []; t = 0; snd: Sounds = SILENT; dark = 0; private darkTo = 0; private darkRate = 0; darkCol = '#0a0814'; private wave = false; shake = 0; hurry = false;
   private waits: { at?: number; f?: () => boolean; r: () => void }[] = [];
   constructor(public screen: HTMLCanvasElement) { this.sg = ctxOf(screen); this.low = makeCanvas(this.W, this.H); this.lg = ctxOf(this.low); }
@@ -101,6 +101,7 @@ export class App {
     this.screen.width = pw; this.screen.height = ph;
     const asp = Math.max(1.3, Math.min(2.3, pw / ph)); this.W = Math.round(270 * asp); this.S = pw / this.W; this.H = Math.ceil(ph / this.S);
     this.low = makeCanvas(this.W, this.H); this.lg = ctxOf(this.low);
+    const n = Math.ceil(this.S); this.big = n - this.S > 0.001 ? makeCanvas(this.W * n, this.H * n) : null;
   }
   get top() { return this.scenes[this.scenes.length - 1]; }
   push(s: Scene) { this.scenes.push(s); this.inp.clear(); }
@@ -125,7 +126,9 @@ export class App {
     for (let j = i; j < this.scenes.length; j++) this.scenes[j]!.draw(g, W, H);
     const s = this.sg, k = this.S, q = this.shake; s.setTransform(1, 0, 0, 1, 0, 0); s.imageSmoothingEnabled = false; s.globalAlpha = 1;
     s.fillStyle = '#0a0814'; s.fillRect(0, 0, this.screen.width, this.screen.height);
-    s.drawImage(this.low, (Math.sin(this.t * 71) * q) * k, (Math.cos(this.t * 57) * q) * k, W * k, H * k);
+    // Straight to an uneven size, some game pixels come out wider than others and crawl when the view moves. So: up to a whole number first, then smoothly down.
+    let pic = this.low; if (this.big) { const b = ctxOf(this.big); b.imageSmoothingEnabled = false; b.drawImage(this.low, 0, 0, this.big.width, this.big.height); pic = this.big; s.imageSmoothingEnabled = true; }
+    s.drawImage(pic, (Math.sin(this.t * 71) * q) * k, (Math.cos(this.t * 57) * q) * k, W * k, H * k); s.imageSmoothingEnabled = false;
     s.setTransform(k, 0, 0, k, 0, 0);
     const p = new Pen(s, W, H, this.inp, this.t);
     for (let j = i; j < this.scenes.length; j++) this.scenes[j]!.ui?.(p);
