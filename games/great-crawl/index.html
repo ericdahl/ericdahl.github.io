@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#f3d9ab" />
+    <meta name="description" content="Alex falls asleep and dreams he is four centimeters tall. Crawl across a giant house, climb the furniture, build a pillow fort, dodge the cat and the robot vacuum, and put the night-light back together. A 3D adventure in the browser, built with Three.js." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Great Crawl" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <title>Alex's Great Crawl</title>
+  </head>
+  <body>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <canvas id="hud" tabindex="0" aria-label="Alex's Great Crawl, a 3D game played with keyboard, mouse, touch or gamepad"></canvas>
+    <div id="cover"><img src="./icon.svg" alt="" /><p id="word">Falling asleep…</p></div>
+    <noscript><p style="position: fixed; inset: 0; padding: 24px; z-index: 3">Alex's Great Crawl needs JavaScript and WebGL.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

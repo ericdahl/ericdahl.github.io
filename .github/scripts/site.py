@@ -45,6 +45,7 @@ MOVED = {
     "games/hellforge/codex": "games/hellforge-codex",
     "games/realmfall/claude": "realmfall",
     "games/realmfall": "realmfall",
+    "games/sudoku/claude": "games/sudoku",
 }
 
 # Friendly top-level URLs. The game itself is published under games/.
