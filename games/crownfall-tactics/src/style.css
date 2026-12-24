@@ -1,0 +1,14 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0a14; color: #f1e9d6; font: 18px/1.4 "Alegreya Sans", "Trebuchet MS", sans-serif; overscroll-behavior: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* Keep clear of notches and rounded corners */
+canvas { left: env(safe-area-inset-left, 0px); top: env(safe-area-inset-top, 0px); width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) * 0.6); }
+#view { image-rendering: pixelated; }
+#hud { touch-action: none; outline: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#cover, #turn { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #0b0a14; gap: 14px; padding: 24px; }
+#cover p { margin: 0; max-width: 30em; color: #cfc4a8; font-style: italic; }
+#cover.gone { opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+#cover:not(.stuck) img { animation: sway 1.6s ease-in-out infinite; }
+@keyframes sway { 50% { transform: rotate(8deg) scale(1.05); } }
+#turn { display: none; font-size: 21px; }
+@media (orientation: portrait) and (max-width: 640px) { #turn { display: grid; } }
+@media (prefers-reduced-motion: reduce) { #cover img { animation: none !important; } }

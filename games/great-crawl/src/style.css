@@ -1,0 +1,9 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f7e6c8; overscroll-behavior: none; }
+body { font-family: 'Baloo 2', Nunito, system-ui, sans-serif; color: #4a3226; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+#cover { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: radial-gradient(circle at 50% 42%, #fff3d9, #f3d9ab); transition: opacity 0.8s; z-index: 2; }
+#cover.gone { opacity: 0; pointer-events: none; }
+#cover img { width: 132px; height: 132px; animation: rock 2.4s ease-in-out infinite; }
+#word { font-size: 20px; font-weight: 700; margin: 0; padding: 0 24px; text-align: center; max-width: 480px; }
+@keyframes rock { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { #cover img { animation: none; } }
