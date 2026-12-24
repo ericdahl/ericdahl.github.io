@@ -4,7 +4,7 @@ import * as sim from '../sim/sim.js'; import { spot, nearest } from '../sim/path
 import { C, THEMES, tower, foe, server, cloud, star, acorn, coin, rr, box, ball, line, oval, TAU } from './art.js';
 
 let mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-export const setMaker = f => { mk = f; };
+export const setMaker = f => { mk = f; }, maker = (w, h) => mk(w, h);
 const rand = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const WORD = '700 13px ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const themeOf = level => THEMES[(level / 4) | 0];
