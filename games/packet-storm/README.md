@@ -34,6 +34,7 @@ The game keeps your place all the time. Leave in the middle of a wave and it is 
 - [x] Every map can be won, and three stars can be had on every map, by a robot player that only does what a thumb can
 - [x] No one kind of tower gets three stars on every late map
 - [x] A script plays the first five shifts from the front door by taps alone
+- [x] The first map played and won on the live page in a real browser, with a reload in the middle
 - [x] Every page checked on eleven sizes of screen, from 320 x 454 up: nothing off the edge, nothing too small to tap or read
 - [ ] Tried on a real phone
 - [ ] Heard by a person: volume, mix, whether the tunes please
