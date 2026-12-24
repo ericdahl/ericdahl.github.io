@@ -87,7 +87,7 @@ USDA FoodData Central's API was left out because it needs an API key, and the sh
 
 ## Storage
 
-Everything is in `localStorage` on this device and browser. Nothing is sent anywhere, except Open Food Facts searches and lookups. Clearing site data deletes the log, so export now and then.
+Everything is in `localStorage` on this device and browser. Your log never leaves it. The only things sent are Open Food Facts searches and lookups, and a ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits. The ping carries the app's name and a random id that lasts until the page closes; the server's log also records your IP address and browser. Clearing site data deletes the log, so export now and then.
 
 ## Development
 

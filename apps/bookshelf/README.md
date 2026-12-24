@@ -70,7 +70,7 @@ Google Books was left out: its keyless quota is zero.
 
 ## Storage
 
-Everything is in `localStorage` in this browser on this device. Nothing is sent anywhere except searches and lookups to Open Library. Clearing site data deletes your shelves, so export now and then.
+Everything is in `localStorage` in this browser on this device. Your books never leave it. The only things sent are searches and lookups to Open Library, and a ping to `ericdahl.app` when the app opens and once a minute while it's in use, to count visits. The ping carries the app's name and a random id that lasts until the page closes; the server's log also records your IP address and browser. Clearing site data deletes your shelves, so export now and then.
 
 ## Development
 
