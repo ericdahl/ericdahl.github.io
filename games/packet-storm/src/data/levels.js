@@ -97,7 +97,7 @@ export const LEVELS = [
     say: 'Something new is in the cable. It is in no book. I have checked both books.',
     won: 'I have named it after you and then patched it. Please do not be offended.',
     routes: [[[.6, -1], [.6, 2], [3.2, 2], [3.2, 4.4], [.8, 4.4], [.8, 7], [3.4, 7], [3.4, 9.4], [6, 9.4], [6, 7], [8, 7], [8, 4.4], [5.6, 4.4], [5.6, 1.6], [7.8, 1.6], [7.8, .2], [4.4, .2], [4.4, 11]]],
-    pads: [[1.9, .6], [1.9, 3.2], [6.8, 3], [2.1, 5.7], [5.5, 5.7], [6.8, 5.7], [2, 8.3], [4.7, 8.2], [7.3, 8.3], [5.7, 10.7], [3, 10.7], [6.1, .9], [3.3, .9], [3.4, 5.7]],
+    pads: [[1.9, .6], [1.9, 3.2], [6.8, 3], [2.1, 5.7], [5.5, 5.7], [6.8, 5.7], [2, 8.3], [5.2, 8.1], [7.3, 8.3], [5.7, 10.7], [3, 10.7], [6.1, .9], [3.3, .9], [3.4, 5.7]],
     waves: ['ping 1 + syn 1', 'zero 1', 'syn 3 + tls 1', 'zero 1 + worm 1', 'syn 2 + amp 1, jumbo 1', 'ransom 1 + zero 1', 'syn 4 + trojan 1', 'zero 2 + amp 1', 'zero 1 + syn 2, retry 1 + worm 1'], news: ['zero'] },
   { id: 'tower', name: 'Name of the Storm', who: 'Everybody', start: 330, power: 2.4, pts: 16, grow: 3.6,
     say: 'The whole town is down. It is not the cables. It is not the power. Somebody said a word, and the room went quiet.',

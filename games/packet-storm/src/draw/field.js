@@ -137,7 +137,7 @@ export function draw(g, S, fx, view) {
   if (view.aiming) { m.cables.forEach(c => { trace(g, c); g.strokeStyle = C.plum; g.globalAlpha = 0.35 + Math.sin(t * 6) * 0.15; g.lineWidth = 24; g.lineCap = 'round'; g.stroke(); g.globalAlpha = 1; }); }
   fx.draw(g);
   // where it comes in
-  m.cables.forEach((c, r) => { const x = c.xs[0], y = Math.max(-2, area[1] + 14); cloud(g, x, y, 20, T.dark ? '#c9d3e6' : '#fff', C.ink); if (L.flap && next && next.includes(r) && !S.queue.length) { const b = Math.sin(t * 5) * 3; g.beginPath(); g.moveTo(x - 8, y + 24 + b); g.lineTo(x + 8, y + 24 + b); g.lineTo(x, y + 35 + b); g.closePath(); g.fillStyle = C.coral; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); } });
+  m.cables.forEach((c, r) => { const x = c.xs[0], y = Math.max(-21, area[1] + 14); cloud(g, x, y, 20, T.dark ? '#c9d3e6' : '#fff', C.ink); if (L.flap && next && next.includes(r) && !S.queue.length) { const b = Math.sin(t * 5) * 3; g.beginPath(); g.moveTo(x - 8, y + 24 + b); g.lineTo(x + 8, y + 24 + b); g.lineTo(x, y + 35 + b); g.closePath(); g.fillStyle = C.coral; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); } });
   g.restore();
   weather(g, w, h, t, T, view.calm); if (S.auto > 0) { g.strokeStyle = C.gold; g.globalAlpha = 0.5 + Math.sin(t * 10) * 0.2; g.lineWidth = 6; g.strokeRect(0, 0, w, h); g.globalAlpha = 1; }
   if (fx.flash > 0 && !view.calm) { g.globalAlpha = Math.min(0.4, fx.flash * 0.6); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
