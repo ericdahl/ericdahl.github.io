@@ -8,8 +8,10 @@ export const read = text => text.split(',').map(part => part.split('+').map(g =>
 }));
 // How big and how tough wave w (from 0) is.
 export const points = (L, w) => L.pts + L.grow * w + (w > 8 ? 0.35 * (w - 8) ** 1.5 : 0);
-export const tough = (L, w) => L.power * (1 + 0.2 * w + (w > 7 ? 0.035 * (w - 7) ** 2 : 0));
+export const tough = (L, w) => L.power * (L.steep ? 1.055 ** Math.max(0, w - 6) : 1) * (1 + 0.2 * w + (w > 7 ? 0.07 * (w - 7) ** 2 : 0));
 
+// Endless shifts are the same strength on every map, so scores can be compared.
+export const OPEN = { power: 1.2, pts: 10, grow: 2.3, steep: true };
 // Endless and daily waves make up their own mix.
 export function invent(S, w, kinds) {
   if (w > 0 && w % 8 === 7) return `${kinds[(roll(S) * kinds.length) | 0]} 1 + syn 1, BOSS ${['botnet', 'smith', 'herd', 'dns'][((w / 8) | 0) % 4]}`;

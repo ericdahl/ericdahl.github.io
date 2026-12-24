@@ -3,7 +3,7 @@ import { TOWERS, KINDS, STEP, POWERS } from '../data/towers.js';
 import { FOES } from '../data/foes.js';
 import { LEVELS, UNLOCK, TWISTS } from '../data/levels.js';
 import { cable, spot, nearest, at } from './path.js';
-import { roll, seedOf, plan, invent, tough, commonKinds, lanesOf } from './waves.js';
+import { roll, seedOf, plan, invent, tough, commonKinds, lanesOf, OPEN } from './waves.js';
 
 export const DT = 1 / 30, W = 360, H = 480, REST = 13;
 export const SHIFTS = {
@@ -32,9 +32,10 @@ export function begin({ level = 0, mode = 'story', shift = 'normal', perks = {},
   foresee(S);
   return S;
 }
+const strength = S => (S.mode === 'story' ? LEVELS[S.level] : { ...LEVELS[S.level], ...OPEN, users: 1.2 });
 // Decide the next wave now, so it can be shown before it comes.
 function foresee(S) {
-  const w = S.wave + 1, L = LEVELS[S.level]; if (w >= S.waves) { S.plan = null; return; }
+  const w = S.wave + 1, L = strength(S); if (w >= S.waves) { S.plan = null; return; }
   const text = S.mode === 'story' ? L.waves[w] : invent(S, w, commonKinds.filter(k => S.open.includes('sniffer') || k !== 'trojan'));
   S.plan = plan(S, L, w, text); S.plan.lanes = lanesOf(L, w);
 }
@@ -66,7 +67,7 @@ export function numbers(S, t) {
   if (S.auto > 0 && t.k !== 'balancer') n.haste *= 2;
   return n;
 }
-export const toughness = S => tough(LEVELS[S.level], Math.max(0, S.wave)) * SHIFTS[S.shift].hp * (S.twists.includes('thick') ? 1.5 : 1);
+export const toughness = S => tough(strength(S), Math.max(0, S.wave)) * SHIFTS[S.shift].hp * (S.twists.includes('thick') ? 1.5 : 1);
 
 // ---- What a player can do ------------------------------------------------------------------------------------------
 export const padFree = (S, i) => !S.towers.some(t => t.pad === i);
